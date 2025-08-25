@@ -1,12 +1,12 @@
-import 'package:anmol/l10n/app_localizations.dart';
 import 'package:anmol/screens/home_screen.dart';
 import 'package:anmol/screens/state_form_screen.dart';
 import 'package:anmol/screens/sync_resume_screen.dart';
 import 'package:anmol/sharedprefrence/my_secure_preferances.dart';
-import 'package:anmol/utils/locale_notifier.dart';
+
 import 'package:anmol/utils/provider.dart';
 import 'package:anmol/utils/start_api_process.dart';
 import 'package:anmol/utils/sync_state.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,7 +26,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final local = AppLocalizations.of(context)!;
+    // final local = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: Stack(
@@ -45,25 +45,27 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _customButton(
-                        text: local.select_language,
+                        text: 'select_language'.tr(),
 
-                        onPressed: () =>
-                            _showLanguageDialog(context, ref, local),
+                        onPressed: () => _showLanguageDialog(context, ref),
                       ),
                       const SizedBox(width: 6),
                       _customButton(
-                        text: local.anm_login, // Default text
+                        text: 'anm_login'.tr(), // Default text
                         onPressed: () async {
                           final loggedIn = await SyncState.isLoggedIn();
 
                           if (loggedIn) {
-
                             final syncNotifier = ref.read(
                               syncProvider.notifier,
                             );
                             final lastStep = await syncNotifier
                                 .getLastCompletedStep();
-                            await syncNotifier.startSync(context, ref, startStep: lastStep);
+                            await syncNotifier.startSync(
+                              context,
+                              ref,
+                              startStep: lastStep,
+                            );
                             // await syncNotifier.startSync(startStep: lastStep);
 
                             // final lastStep = await SyncState.getLastStep();
@@ -121,13 +123,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     );
   }
 
-  void _showLanguageDialog(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations local,
-  ) {
-    Locale selected = ref.read(localeProvider);
-
+  void _showLanguageDialog(BuildContext context, WidgetRef ref) {
+    Locale selected = context.locale; // <-- Initialize with current app locale
     showDialog(
       context: context,
       builder: (_) {
@@ -140,7 +137,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               const Icon(Icons.language, color: Colors.blueAccent),
               const SizedBox(width: 8),
               Text(
-                local.select_language,
+                'select_language'.tr(),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
@@ -150,66 +147,56 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           ),
           content: StatefulBuilder(
             builder: (context, setState) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<Locale>(
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      filled: true,
-                      fillColor: Colors.grey.shade100,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    isExpanded: true,
-                    value: selected,
-                    items: const [
-                      DropdownMenuItem(
-                        value: Locale('en'),
-                        child: Text('🇬🇧 English'),
-                      ),
-                      DropdownMenuItem(
-                        value: Locale('hi'),
-                        child: Text('🇮🇳 हिंदी'),
-                      ),
-                      DropdownMenuItem(
-                        value: Locale('te'),
-                        child: Text('🇮🇳 తెలుగు'),
-                      ),
-                      DropdownMenuItem(
-                        value: Locale('ka'),
-                        child: Text('🇮🇳 ಕನ್ನಡ'),
-                      ),
-                    ],
-                    onChanged: (Locale? locale) {
-                      if (locale != null) {
-                        setState(() => selected = locale);
-                      }
-                    },
+              return DropdownButtonFormField<Locale>(
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  filled: true,
+                  fillColor: Colors.grey.shade100,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                isExpanded: true,
+                value: selected,
+                items: const [
+                  DropdownMenuItem(
+                    value: Locale('en'),
+                    child: Text('🇬🇧 English'),
+                  ),
+                  DropdownMenuItem(
+                    value: Locale('hi'),
+                    child: Text('🇮🇳 हिंदी'),
+                  ),
+                  DropdownMenuItem(
+                    value: Locale('te'),
+                    child: Text('🇮🇳 తెలుగు'),
+                  ),
+                  DropdownMenuItem(
+                    value: Locale('ka'),
+                    child: Text('🇮🇳 ಕನ್ನಡ'),
                   ),
                 ],
+                onChanged: (Locale? locale) {
+                  if (locale != null) {
+                    setState(() => selected = locale);
+                    context.setLocale(
+                      locale,
+                    ); // App language changes immediately
+                  }
+                },
               );
             },
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.pop(context),
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: () {
-                ref
-                    .read(localeProvider.notifier)
-                    .setLocale(selected); // ✅ Global update
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
                 foregroundColor: Colors.white,

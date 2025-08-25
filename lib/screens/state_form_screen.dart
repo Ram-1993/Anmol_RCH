@@ -8,11 +8,12 @@ import 'package:anmol/sharedprefrence/my_secure_preferances.dart';
 import 'package:anmol/utils/app_logger.dart';
 import 'package:anmol/utils/request_type.dart';
 import 'package:anmol/utils/show_toast_over_dialog.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../db_helper/app_database.dart';
-import '../l10n/app_localizations.dart';
+
 import '../models/generate_mobile_otp_request_pojo.dart';
 import '../models/get_anm_auth_req_pojo.dart';
 import '../models/get_nhm_pojo.dart';
@@ -29,6 +30,7 @@ import '../utils/progress_dialog_screen.dart';
 import '../utils/provider.dart';
 import '../utils/start_api_process.dart';
 import '../utils/sync_state.dart';
+
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
   return UserRepository(ref);
@@ -162,7 +164,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
       if (_otp.isEmpty) {
         showToastOverDialog(
           context,
-          AppLocalizations.of(context)!.please_enter_otp,
+         'please_enter_otp'.tr(),
         );
         return;
       }
@@ -181,22 +183,22 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
     if (selectedStateCode == 0) {
       showToastOverDialog(
         context,
-        AppLocalizations.of(context)!.please_select_state,
+        'please_select_state'.tr(),
       );
       return false;
     } else if (_anmId.isEmpty) {
-      showToastOverDialog(context, AppLocalizations.of(context)!.lb_ma_peanmid);
+      showToastOverDialog(context, 'lb_ma_peanmid'.tr());
       return false;
     } else if (_mobile.isEmpty) {
       showToastOverDialog(
         context,
-        AppLocalizations.of(context)!.please_enter_mobile_number,
+       'please_enter_mobile_number'.tr(),
       );
       return false;
     } else if (!_mobile.startsWith(RegExp(r'[6-9]'))) {
       showToastOverDialog(
         context,
-        AppLocalizations.of(context)!.correct_mobile,
+       'correct_mobile'.tr(),
       );
       return false;
     } else if (_mobile.length != 10 ||
@@ -212,7 +214,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
         ].contains(_mobile)) {
       showToastOverDialog(
         context,
-        AppLocalizations.of(context)!.correct_mobile,
+       'correct_mobile'.tr(),
       );
       return false;
     }
@@ -640,12 +642,12 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
   // }
 
   void _showErrorDialog(String message) {
-    final local = AppLocalizations.of(context)!;
+
     CustomProgressDialog.showSafeDialog(
       context: context,
       ref: ref,
       builder: (_) => AlertDialog(
-        title:  Text(local.app_name),
+        title:  Text('app_name'.tr()),
         content:  Text(message),
         actions: [
           TextButton(
@@ -683,7 +685,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final local = AppLocalizations.of(context)!;
+
     return SizedBox(
       width: 400,
       child: SingleChildScrollView(
@@ -747,7 +749,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
                 // dropdown background
                 iconEnabledColor: Colors.white,
                 decoration: InputDecoration(
-                  labelText: local.select_state,
+                  labelText: 'select_state'.tr(),
                   labelStyle: const TextStyle(color: Colors.white),
                   enabledBorder: OutlineInputBorder(
                     borderSide: const BorderSide(color: Colors.white),
@@ -770,7 +772,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
                 style: const TextStyle(color: Colors.white),
                 // 👈 Input text color
                 decoration: InputDecoration(
-                  labelText: local.lb_ls_eanmid,
+                  labelText: 'lb_ls_eanmid'.tr(),
                   labelStyle: const TextStyle(color: Colors.white),
                   counterStyle: const TextStyle(color: Colors.white),
                   // 👈 Max length counter text
@@ -795,7 +797,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
                 maxLength: 10,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  labelText: local.enter_mobile_number,
+                  labelText: 'enter_mobile_number'.tr(),
                   prefixText: '+91 ',
                   prefixStyle: const TextStyle(color: Colors.white),
 
@@ -855,7 +857,8 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
 
               if (statusCode == "1")
                 Text(
-                  local.otp_label_anm_mobile(_mobile),
+                  'otp_label_anm_mobile'.tr(),
+                  // 'otp_label_anm_mobile'(_mobile),
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
               const SizedBox(height: 16),
