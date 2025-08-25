@@ -77,7 +77,8 @@ enum RequestType {
   location_master,
   counselling,
   fetchPractitionerInfo,
-  linkHPRId, GENERATE_OTP
+  linkHPRId,
+  GENERATE_OTP
 }
 
 

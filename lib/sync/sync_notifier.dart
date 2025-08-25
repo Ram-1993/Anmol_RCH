@@ -102,12 +102,12 @@ class SyncNotifier extends StateNotifier<AsyncValue<void>> {
   }
 
   /// API Endpoints
-  final Map<RequestType, String> apiEndpoints = {
-    RequestType.GET_NHM_DETAIL: dotenv.env['GET_NHM_DETAIL'] ?? '',
-    RequestType.GET_VILLAGE_DETAILS: dotenv.env['GET_VILLAGE_DETAILS'] ?? '',
-    RequestType.GET_ANM_MAPPED_WITH_SUBCENTRE:
-        dotenv.env['GET_ANM_MAPPED_WITH_SUBCENTRE'] ?? '',
-  };
+  // final Map<RequestType, String> apiEndpoints = {
+  //   RequestType.GET_NHM_DETAIL: dotenv.env['GET_NHM_DETAIL'] ?? '',
+  //   RequestType.GET_VILLAGE_DETAILS: dotenv.env['GET_VILLAGE_DETAILS'] ?? '',
+  //   RequestType.GET_ANM_MAPPED_WITH_SUBCENTRE:
+  //       dotenv.env['GET_ANM_MAPPED_WITH_SUBCENTRE'] ?? '',
+  // };
 
   /// Build API request body
   Future<Map<String, dynamic>> _buildRequest(RequestType type) async {

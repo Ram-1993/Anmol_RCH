@@ -409,7 +409,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
           Navigator.pop(context);
           await SyncState.setLoggedIn(true);
 
-          final syncNotifier = ref.read(syncProvider.notifier);
+          final syncNotifier = ref.read(syncProvider(RequestType.GET_NHM_DETAIL).notifier);
           final lastStep = await syncNotifier.getLastCompletedStep();
           // await syncNotifier.startSync(startStep: lastStep);
           await syncNotifier.startSync(context, ref, startStep: lastStep);

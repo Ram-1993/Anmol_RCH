@@ -7,22 +7,17 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../ApiClient/api_service.dart';
 import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';
 import '../db_helper/database_instance.dart';
 import '../models/get_anm_auth_res_pojo.dart';
-
 import '../models/response_decrypted.dart';
-import '../sharedprefrence/my_secure_preferances.dart';
 import '../utils/aes_util.dart';
 import '../utils/app_logger.dart';
-import '../utils/app_utils.dart';
 import '../utils/request_type.dart';
 
-import '../utils/sync_request_factory.dart';
-import '../utils/sync_state.dart';
+
+
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
   return UserRepository(ref);
@@ -70,12 +65,11 @@ class UserRepository {
 
   //getHealthProviderMobile
   Future<GetAnmAuthResPojo> getHealthProviderMobile(RequestPojo requestPojo,
-      RequestType requestType,) async {
+      RequestType requestType) async {
     final dio = DioClient(ref, requestType).dio;
 
     try {
-      final response = await dio.post(
-        dotenv.env['GET_HEALTH_PROVIDER_MOBILE_NO']!,
+      final response = await dio.post('${dotenv.env['GET_HEALTH_PROVIDER_MOBILE_NO']}',
         data: requestPojo.toJson(),
         options: Options(
           contentType: Headers.jsonContentType,
@@ -143,17 +137,20 @@ class UserRepository {
       String selectedStateCode,
       RequestType requestType,) async {
     final dio = DioClient(ref, requestType).dio;
-    final token = await AppUtils.getBearerToken();
+
+    // final tokenManager = ref.read(tokenManagerProvider);
+    // final token = await tokenManager.getValidToken(requestType);
+
+    // final token = await AppUtils.getBearerToken();
 
     dio.options.headers = {
-      'Authorization': 'Bearer $token',
+      // 'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
       'StateCode': selectedStateCode,
     };
 
     try {
-      final response = await dio.post(
-        '${dotenv.env['API_BASE_URL']}${dotenv.env['GENERATE_OTP']}',
+      final response = await dio.post('${dotenv.env['GENERATE_OTP']}',
         data: requestPojo.toJson(),
         options: Options(
           contentType: Headers.jsonContentType,
@@ -203,17 +200,17 @@ class UserRepository {
       String selectedStateCode,
       RequestType requestType) async {
     final dio = DioClient(ref, requestType).dio;
-    final token = await AppUtils.getBearerToken();
+    // final token = await AppUtils.getBearerToken();
 
     dio.options.headers = {
-      'Authorization': 'Bearer $token',
+      // 'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
       'StateCode': selectedStateCode,
     };
 
     try {
       final response = await dio.post(
-        '${dotenv.env['API_BASE_URL']}${dotenv.env['VERIFY_OTP']}',
+        '${dotenv.env['VERIFY_OTP']}',
         data: requestPojo.toJson(),
         options: Options(
           contentType: Headers.jsonContentType,
@@ -241,133 +238,133 @@ class UserRepository {
 
   // ANMHierarchy
 
-  Future<ResponseDecrypted?> anmHierarchy(RequestPojo requestPojo,
-      String selectedStateCode,
-      RequestType requestType,) async {
-    final dio = DioClient(ref, requestType).dio;
-    final token = await AppUtils.getBearerToken();
+  // Future<ResponseDecrypted?> anmHierarchy(RequestPojo requestPojo,
+  //     String selectedStateCode,
+  //     RequestType requestType,) async {
+  //   final dio = DioClient(ref, requestType).dio;
+  //   final token = await AppUtils.getBearerToken();
+  //
+  //   // 'StateCode': selectedStateCode,
+  //   dio.options.headers = {
+  //     'Authorization': 'Bearer $token',
+  //     'Content-Type': 'application/json',
+  //     'Connection': 'close',
+  //   };
+  //
+  //   try {
+  //     final response = await dio.post(
+  //       '${dotenv.env['API_BASE_URL']}${dotenv.env['GET_NHM_DETAIL']}',
+  //       data: requestPojo.toJson(),
+  //       options: Options(
+  //         contentType: Headers.jsonContentType,
+  //         sendTimeout: const Duration(seconds: 60),
+  //         receiveTimeout: const Duration(seconds: 60),
+  //       ),
+  //     );
+  //
+  //     if (response.statusCode == 200 &&
+  //         response.data != null &&
+  //         response.data.containsKey('response')) {
+  //       AppLogger.d('✅ Success: GET_NHM_DETAIL ${response.data}');
+  //
+  //       // final encryptedResponse = response.data['response'];
+  //       //
+  //       // if (encryptedResponse == null || encryptedResponse.toString().isEmpty) {
+  //       //   throw Exception("Encrypted response is null or empty");
+  //       // }
+  //       // // Step 2: Decrypt
+  //       // final decryptedJsonString = AESUtil.getDecryptString(encryptedResponse);
+  //       //
+  //       // if (decryptedJsonString.isEmpty) {
+  //       //   throw Exception("Decryption failed or returned empty data");
+  //       // }
+  //       //
+  //       // // Step 3: Convert decrypted JSON string into Map
+  //       // final Map<String, dynamic> responseData = jsonDecode(
+  //       //   decryptedJsonString,
+  //       // );
+  //       //
+  //       // AppLogger.d("Decrypted Data:otp $responseData");
+  //       //
+  //       // // Step 4: Convert Map to GetAnmAuthResPojo
+  //       return ResponseDecrypted.fromJson(response.data);
+  //     } else {
+  //       AppLogger.e('❌ Error Status Code: ${response.statusCode}');
+  //     }
+  //   } catch (e) {
+  //     AppLogger.e('❌ Dio Exception: $e');
+  //   }
+  //
+  //   return null;
+  // }
 
-    // 'StateCode': selectedStateCode,
-    dio.options.headers = {
-      'Authorization': 'Bearer $token',
-      'Content-Type': 'application/json',
-      'Connection': 'close',
-    };
-
-    try {
-      final response = await dio.post(
-        '${dotenv.env['API_BASE_URL']}${dotenv.env['GET_NHM_DETAIL']}',
-        data: requestPojo.toJson(),
-        options: Options(
-          contentType: Headers.jsonContentType,
-          sendTimeout: const Duration(seconds: 60),
-          receiveTimeout: const Duration(seconds: 60),
-        ),
-      );
-
-      if (response.statusCode == 200 &&
-          response.data != null &&
-          response.data.containsKey('response')) {
-        AppLogger.d('✅ Success: GET_NHM_DETAIL ${response.data}');
-
-        // final encryptedResponse = response.data['response'];
-        //
-        // if (encryptedResponse == null || encryptedResponse.toString().isEmpty) {
-        //   throw Exception("Encrypted response is null or empty");
-        // }
-        // // Step 2: Decrypt
-        // final decryptedJsonString = AESUtil.getDecryptString(encryptedResponse);
-        //
-        // if (decryptedJsonString.isEmpty) {
-        //   throw Exception("Decryption failed or returned empty data");
-        // }
-        //
-        // // Step 3: Convert decrypted JSON string into Map
-        // final Map<String, dynamic> responseData = jsonDecode(
-        //   decryptedJsonString,
-        // );
-        //
-        // AppLogger.d("Decrypted Data:otp $responseData");
-        //
-        // // Step 4: Convert Map to GetAnmAuthResPojo
-        return ResponseDecrypted.fromJson(response.data);
-      } else {
-        AppLogger.e('❌ Error Status Code: ${response.statusCode}');
-      }
-    } catch (e) {
-      AppLogger.e('❌ Dio Exception: $e');
-    }
-
-    return null;
-  }
-
-  final apiServiceProvider = Provider<ApiService>((ref) {
-    return ApiService(ref);
-  });
-
-
+  // final apiServiceProvider = Provider<ApiService>((ref) {
+  //   return ApiService(ref);
+  // });
 
 
 
-  Future<void> startSyncProcess({required int startFromStep}) async {
-    final totalSteps = 4;
 
-    final sharedData = {
-      "anmId": await MySecurePreferences.readString('AnmId'),
-      "stateCode": await MySecurePreferences.readString('selectedStateCode'),
-    };
-    for (int step = startFromStep; step < totalSteps; step++) {
-      try {
-        // final request = buildRequest(step, params);
-        final request = SyncRequestFactory.build(step, sharedData);
-        // final decryptedRequest = AESUtil.getDecryptString(request.toString());
-        // // final decryptedResponse = AESUtil.getDecryptString(response);
-        // AppLogger.d('Request:01 $decryptedRequest');
 
-        final response = await _apiCall(request.toMap(), _mapStepToRequestType(step));
+  // Future<void> startSyncProcess({required int startFromStep}) async {
+  //   final totalSteps = 4;
+  //
+  //   final sharedData = {
+  //     "anmId": await MySecurePreferences.readString('AnmId'),
+  //     "stateCode": await MySecurePreferences.readString('selectedStateCode'),
+  //   };
+  //   for (int step = startFromStep; step < totalSteps; step++) {
+  //     try {
+  //       // final request = buildRequest(step, params);
+  //       final request = SyncRequestFactory.build(step, sharedData);
+  //       // final decryptedRequest = AESUtil.getDecryptString(request.toString());
+  //       // // final decryptedResponse = AESUtil.getDecryptString(response);
+  //       // AppLogger.d('Request:01 $decryptedRequest');
+  //
+  //       final response = await _apiCall(request.toMap(), _mapStepToRequestType(step));
+  //
+  //       AppLogger.d('Response:1 $response');
+  //       // Save request & response encrypted
+  //       // await _saveApiLog(
+  //       //     step, jsonEncode(request.toMap()), jsonEncode(response));
+  //
+  //       // Update in-memory params for next step
+  //       // updateParamsFromResponse(step, response, params);
+  //
+  //       updateSharedData(step, sharedData, response);
+  //
+  //       // Save step progress
+  //       await SyncState.saveProgress(step: step + 1, totalSteps: totalSteps);
+  //     } catch (e) {
+  //       AppLogger.e('Steps:- $step');
+  //
+  //       AppLogger.e("Error at step $step: $e");
+  //       break; // stop, resume later
+  //     }
+  //   }
+  // }
 
-        AppLogger.d('Response:1 $response');
-        // Save request & response encrypted
-        // await _saveApiLog(
-        //     step, jsonEncode(request.toMap()), jsonEncode(response));
-
-        // Update in-memory params for next step
-        // updateParamsFromResponse(step, response, params);
-
-        updateSharedData(step, sharedData, response);
-
-        // Save step progress
-        await SyncState.saveProgress(step: step + 1, totalSteps: totalSteps);
-      } catch (e) {
-        AppLogger.e('Steps:- $step');
-
-        AppLogger.e("Error at step $step: $e");
-        break; // stop, resume later
-      }
-    }
-  }
-
-  void updateSharedData(int step,
-      Map<String, dynamic> sharedData,
-      Map<String, dynamic> response) {
-    // Merge all response keys
-    sharedData.addAll(response);
-
-    // Optionally extract specific fields per step
-    switch (step) {
-      case 0:
-        if (response.containsKey("districtCode")) {
-          sharedData["districtCode"] = response["districtCode"];
-        }
-        break;
-      case 1:
-        if (response.containsKey("blockCode")) {
-          sharedData["blockCode"] = response["blockCode"];
-        }
-        break;
-    // Add more per step
-    }
-  }
+  // void updateSharedData(int step,
+  //     Map<String, dynamic> sharedData,
+  //     Map<String, dynamic> response) {
+  //   // Merge all response keys
+  //   sharedData.addAll(response);
+  //
+  //   // Optionally extract specific fields per step
+  //   switch (step) {
+  //     case 0:
+  //       if (response.containsKey("districtCode")) {
+  //         sharedData["districtCode"] = response["districtCode"];
+  //       }
+  //       break;
+  //     case 1:
+  //       if (response.containsKey("blockCode")) {
+  //         sharedData["blockCode"] = response["blockCode"];
+  //       }
+  //       break;
+  //   // Add more per step
+  //   }
+  // }
 
 
   // Future<void> _saveApiLog(int step, String request, String response) async {
@@ -596,31 +593,31 @@ class UserRepository {
     }
   }
 
-  String getEndpoint(RequestType type) {
-    final key = type
-        .toString()
-        .split('.')
-        .last; // e.g., GET_NHM_DETAIL
-    final endpoint = dotenv.env[key];
-
-    if (endpoint == null || endpoint.isEmpty) {
-      throw Exception("Endpoint not found in .env for $key");
-    }
-    return endpoint;
-  }
+  // String getEndpoint(RequestType type) {
+  //   final key = type
+  //       .toString()
+  //       .split('.')
+  //       .last; // e.g., GET_NHM_DETAIL
+  //   final endpoint = dotenv.env[key];
+  //
+  //   if (endpoint == null || endpoint.isEmpty) {
+  //     throw Exception("Endpoint not found in .env for $key");
+  //   }
+  //   return endpoint;
+  // }
 
   /// Main sync process
-  Future<dynamic> _apiCall(Map<String, dynamic> params, RequestType type) async {
-    final endpoint = getEndpoint(type);
-
-    final apiService = ref.read(apiServiceProvider);
-    final response = await apiService.postRequest(endpoint, type, params);
-
-    // Save both request and response to local DB
-    // await _saveApiLog(request, response);
-
-    return response.data;
-  }
+  // Future<dynamic> _apiCall(Map<String, dynamic> params, RequestType type) async {
+  //   final endpoint = getEndpoint(type);
+  //
+  //   final apiService = ref.read(apiServiceProvider);
+  //   final response = await apiService.postRequest(endpoint, type, params);
+  //
+  //   // Save both request and response to local DB
+  //   // await _saveApiLog(request, response);
+  //
+  //   return response.data;
+  // }
 
 // Future<void> _saveApiLog(RequestPojo request, Response response) async {
 //   final db = DatabaseInstance.instance.db;

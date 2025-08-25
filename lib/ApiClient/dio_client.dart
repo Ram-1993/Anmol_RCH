@@ -14,8 +14,10 @@ class DioClient {
     connectTimeout: const Duration(seconds: 60),
     receiveTimeout: const Duration(seconds: 60),
   )) {
+    dio.interceptors.clear(); // prevent multiple interceptors
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        // ✅ Ensure valid token
         final tokenManager = ref.read(tokenManagerProvider);
         final token = await tokenManager.getValidToken(requestType);
 
@@ -25,25 +27,93 @@ class DioClient {
 
         return handler.next(options);
       },
-      onResponse: (response, handler) => handler.next(response),
+      onResponse: (response, handler) {
+        return handler.next(response);
+      },
       onError: (DioException e, handler) async {
-        // Optional: retry once if token expired (401)
+        // 🔹 Token expired: 401 -> refresh and retry
         if (e.response?.statusCode == 401) {
           final tokenManager = ref.read(tokenManagerProvider);
           final newToken = await tokenManager.getValidToken(requestType);
-
           if (newToken != null) {
             e.requestOptions.headers['Authorization'] = 'Bearer $newToken';
-            final clonedRequest = await dio.fetch(e.requestOptions);
-            return handler.resolve(clonedRequest);
+            try {
+              final clonedResponse = await dio.fetch(e.requestOptions);
+              return handler.resolve(clonedResponse);
+            } catch (err) {
+              return handler.next(e);
+            }
           }
         }
+
+        // 🔹 Network error -> retry with exponential backoff
+        if (e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.receiveTimeout) {
+          final response = await _retryRequest(e.requestOptions, retries: 3);
+          if (response != null) return handler.resolve(response);
+        }
+
         return handler.next(e);
       },
     ));
   }
+
+  // Retry helper with exponential backoff
+  Future<Response?> _retryRequest(RequestOptions requestOptions,
+      {int retries = 3}) async {
+    for (int attempt = 0; attempt < retries; attempt++) {
+      try {
+        if (attempt > 0) {
+          await Future.delayed(Duration(seconds: 2 * attempt)); // backoff
+        }
+        return await dio.fetch(requestOptions);
+      } catch (e) {
+        if (attempt == retries - 1) return null;
+      }
+    }
+    return null;
+  }
 }
 
+// class DioClient {
+//   final Ref ref;
+//   final Dio dio;
+//
+//   DioClient(this.ref, RequestType requestType)
+//       : dio = Dio(BaseOptions(
+//     baseUrl: dotenv.env['API_BASE_URL'] ?? '',
+//     connectTimeout: const Duration(seconds: 60),
+//     receiveTimeout: const Duration(seconds: 60),
+//   )) {
+//     dio.interceptors.add(InterceptorsWrapper(
+//       onRequest: (options, handler) async {
+//         final tokenManager = ref.read(tokenManagerProvider);
+//         final token = await tokenManager.getValidToken(requestType);
+//
+//         if (token != null) {
+//           options.headers['Authorization'] = 'Bearer $token';
+//         }
+//
+//         return handler.next(options);
+//       },
+//       onResponse: (response, handler) => handler.next(response),
+//       onError: (DioException e, handler) async {
+//         // Optional: retry once if token expired (401)
+//         if (e.response?.statusCode == 401) {
+//           final tokenManager = ref.read(tokenManagerProvider);
+//           final newToken = await tokenManager.getValidToken(requestType);
+//
+//           if (newToken != null) {
+//             e.requestOptions.headers['Authorization'] = 'Bearer $newToken';
+//             final clonedRequest = await dio.fetch(e.requestOptions);
+//             return handler.resolve(clonedRequest);
+//           }
+//         }
+//         return handler.next(e);
+//       },
+//     ));
+//   }
+// }
 
 // class DioClient {
 //   final Ref ref;
