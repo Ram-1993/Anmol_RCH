@@ -11,6 +11,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../utils/request_type.dart';
+
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -56,16 +58,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                           final loggedIn = await SyncState.isLoggedIn();
 
                           if (loggedIn) {
-                            final syncNotifier = ref.read(
-                              syncProvider.notifier,
-                            );
-                            final lastStep = await syncNotifier
-                                .getLastCompletedStep();
-                            await syncNotifier.startSync(
-                              context,
-                              ref,
-                              startStep: lastStep,
-                            );
+
+                            final syncNotifier = ref.read(syncProvider(RequestType.GET_NHM_DETAIL).notifier);
+                            final lastStep = await syncNotifier.getLastCompletedStep();
+                            // await syncNotifier.startSync(startStep: lastStep);
+                            await syncNotifier.startSync(context, ref, startStep: lastStep);
                             // await syncNotifier.startSync(startStep: lastStep);
 
                             // final lastStep = await SyncState.getLastStep();
