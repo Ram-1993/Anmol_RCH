@@ -833,7 +833,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
                       style: const TextStyle(color: Colors.white),
                       cursorColor: Colors.white,
                       decoration: InputDecoration(
-                        labelText: 'Enter OTP',
+                        labelText: 'enter_otp'.tr(),
                         labelStyle: const TextStyle(color: Colors.white),
                         counterStyle: const TextStyle(color: Colors.white),
                         filled: true,
@@ -876,7 +876,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: Text(
-                      showOtpField ? 'VERIFY OTP' : 'SUBMIT',
+                      showOtpField ? 'verifying_otp'.tr() : 'lb_ecs2_submit'.tr(),
                       style: const TextStyle(fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
@@ -894,8 +894,8 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
                             foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
-                          child: const Text(
-                            'RESET',
+                          child: Text(
+                            'reset'.tr(),
                             style: TextStyle(fontSize: 14),
                             textAlign: TextAlign.center,
                           ),
@@ -910,8 +910,8 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
                             foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
-                          child: const Text(
-                            'CANCEL',
+                          child: Text(
+                            'cancel'.tr(),
                             style: TextStyle(fontSize: 14),
                             textAlign: TextAlign.center,
                           ),

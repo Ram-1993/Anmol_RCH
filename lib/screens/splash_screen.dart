@@ -190,7 +190,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text('lb_dd_cancel'.tr()),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
@@ -201,7 +201,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text('OK'),
+              child: Text('lb_deh_OK'.tr()),
             ),
           ],
         );
