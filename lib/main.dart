@@ -1,4 +1,5 @@
 
+import 'package:drift/drift.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -6,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'screens/splash_screen.dart';
 import 'db_helper/database_instance.dart';
 
-
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +21,7 @@ void main() async {
 
   // Initialize EasyLocalization
   await EasyLocalization.ensureInitialized();
-
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   runApp(
     EasyLocalization(
       supportedLocales: const [
@@ -47,6 +48,7 @@ class MyApp extends ConsumerWidget {
     // final provider = ref.watch(localeProvider);
 
     return MaterialApp(
+      navigatorKey: navigatorKey,
     debugShowCheckedModeBanner: false,
     locale: context.locale, // from EasyLocalization
     supportedLocales: context.supportedLocales,

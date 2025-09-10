@@ -59,6 +59,7 @@ Map<String, dynamic> _$AshaDetailToJson(AshaDetail instance) =>
 
 VillageDetail _$VillageDetailFromJson(Map<String, dynamic> json) =>
     VillageDetail(
+      stateCode: (json['State_Code'] as num).toInt(),
       districtCode: json['District_Code'] as String,
       districtName: json['District_Name'] as String,
       tCode: json['TCode'] as String,
@@ -71,10 +72,12 @@ VillageDetail _$VillageDetailFromJson(Map<String, dynamic> json) =>
       subCentreName: json['SubCentre_Name'] as String,
       villageCode: json['Village_Code'] as String,
       villageName: json['Village_Name'] as String,
+      healthFacilityType: (json['HealthFacilty_Type'] as num).toInt(),
     );
 
 Map<String, dynamic> _$VillageDetailToJson(VillageDetail instance) =>
     <String, dynamic>{
+      'State_Code': instance.stateCode,
       'District_Code': instance.districtCode,
       'District_Name': instance.districtName,
       'TCode': instance.tCode,
@@ -87,4 +90,5 @@ Map<String, dynamic> _$VillageDetailToJson(VillageDetail instance) =>
       'SubCentre_Name': instance.subCentreName,
       'Village_Code': instance.villageCode,
       'Village_Name': instance.villageName,
+      'HealthFacilty_Type': instance.healthFacilityType,
     };

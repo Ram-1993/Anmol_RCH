@@ -32,6 +32,8 @@ class AshaDetsNic extends Table {
   TextColumn get ANM_ID => text().named("ANM_ID")();
   TextColumn get hprId => text().named("HPR_ID")();
   TextColumn get gender => text().named("Gender")();
+  TextColumn get healthSubFacilityMapped => text().named("HealthSubFacilityMapped")();
+  TextColumn get totalVillageMapped => text().named("TotalVillageMapped")();
 
 }
 

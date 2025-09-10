@@ -3,6 +3,410 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $SyncProgressTableTable extends SyncProgressTable
+    with TableInfo<$SyncProgressTableTable, SyncProgress> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncProgressTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _apiNameMeta = const VerificationMeta(
+    'apiName',
+  );
+  @override
+  late final GeneratedColumn<String> apiName = GeneratedColumn<String>(
+    'api_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepIndexMeta = const VerificationMeta(
+    'stepIndex',
+  );
+  @override
+  late final GeneratedColumn<int> stepIndex = GeneratedColumn<int>(
+    'step_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _innerIndexMeta = const VerificationMeta(
+    'innerIndex',
+  );
+  @override
+  late final GeneratedColumn<int> innerIndex = GeneratedColumn<int>(
+    'inner_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isCompletedMeta = const VerificationMeta(
+    'isCompleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isCompleted = GeneratedColumn<bool>(
+    'is_completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    apiName,
+    stepIndex,
+    innerIndex,
+    isCompleted,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_progress_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncProgress> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('api_name')) {
+      context.handle(
+        _apiNameMeta,
+        apiName.isAcceptableOrUnknown(data['api_name']!, _apiNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_apiNameMeta);
+    }
+    if (data.containsKey('step_index')) {
+      context.handle(
+        _stepIndexMeta,
+        stepIndex.isAcceptableOrUnknown(data['step_index']!, _stepIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepIndexMeta);
+    }
+    if (data.containsKey('inner_index')) {
+      context.handle(
+        _innerIndexMeta,
+        innerIndex.isAcceptableOrUnknown(data['inner_index']!, _innerIndexMeta),
+      );
+    }
+    if (data.containsKey('is_completed')) {
+      context.handle(
+        _isCompletedMeta,
+        isCompleted.isAcceptableOrUnknown(
+          data['is_completed']!,
+          _isCompletedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncProgress map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncProgress(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      apiName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}api_name'],
+      )!,
+      stepIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step_index'],
+      )!,
+      innerIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}inner_index'],
+      )!,
+      isCompleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_completed'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncProgressTableTable createAlias(String alias) {
+    return $SyncProgressTableTable(attachedDatabase, alias);
+  }
+}
+
+class SyncProgress extends DataClass implements Insertable<SyncProgress> {
+  final int id;
+  final String apiName;
+  final int stepIndex;
+  final int innerIndex;
+  final bool isCompleted;
+  final DateTime updatedAt;
+  const SyncProgress({
+    required this.id,
+    required this.apiName,
+    required this.stepIndex,
+    required this.innerIndex,
+    required this.isCompleted,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['api_name'] = Variable<String>(apiName);
+    map['step_index'] = Variable<int>(stepIndex);
+    map['inner_index'] = Variable<int>(innerIndex);
+    map['is_completed'] = Variable<bool>(isCompleted);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SyncProgressTableCompanion toCompanion(bool nullToAbsent) {
+    return SyncProgressTableCompanion(
+      id: Value(id),
+      apiName: Value(apiName),
+      stepIndex: Value(stepIndex),
+      innerIndex: Value(innerIndex),
+      isCompleted: Value(isCompleted),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SyncProgress.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncProgress(
+      id: serializer.fromJson<int>(json['id']),
+      apiName: serializer.fromJson<String>(json['apiName']),
+      stepIndex: serializer.fromJson<int>(json['stepIndex']),
+      innerIndex: serializer.fromJson<int>(json['innerIndex']),
+      isCompleted: serializer.fromJson<bool>(json['isCompleted']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'apiName': serializer.toJson<String>(apiName),
+      'stepIndex': serializer.toJson<int>(stepIndex),
+      'innerIndex': serializer.toJson<int>(innerIndex),
+      'isCompleted': serializer.toJson<bool>(isCompleted),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SyncProgress copyWith({
+    int? id,
+    String? apiName,
+    int? stepIndex,
+    int? innerIndex,
+    bool? isCompleted,
+    DateTime? updatedAt,
+  }) => SyncProgress(
+    id: id ?? this.id,
+    apiName: apiName ?? this.apiName,
+    stepIndex: stepIndex ?? this.stepIndex,
+    innerIndex: innerIndex ?? this.innerIndex,
+    isCompleted: isCompleted ?? this.isCompleted,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SyncProgress copyWithCompanion(SyncProgressTableCompanion data) {
+    return SyncProgress(
+      id: data.id.present ? data.id.value : this.id,
+      apiName: data.apiName.present ? data.apiName.value : this.apiName,
+      stepIndex: data.stepIndex.present ? data.stepIndex.value : this.stepIndex,
+      innerIndex: data.innerIndex.present
+          ? data.innerIndex.value
+          : this.innerIndex,
+      isCompleted: data.isCompleted.present
+          ? data.isCompleted.value
+          : this.isCompleted,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncProgress(')
+          ..write('id: $id, ')
+          ..write('apiName: $apiName, ')
+          ..write('stepIndex: $stepIndex, ')
+          ..write('innerIndex: $innerIndex, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, apiName, stepIndex, innerIndex, isCompleted, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncProgress &&
+          other.id == this.id &&
+          other.apiName == this.apiName &&
+          other.stepIndex == this.stepIndex &&
+          other.innerIndex == this.innerIndex &&
+          other.isCompleted == this.isCompleted &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SyncProgressTableCompanion extends UpdateCompanion<SyncProgress> {
+  final Value<int> id;
+  final Value<String> apiName;
+  final Value<int> stepIndex;
+  final Value<int> innerIndex;
+  final Value<bool> isCompleted;
+  final Value<DateTime> updatedAt;
+  const SyncProgressTableCompanion({
+    this.id = const Value.absent(),
+    this.apiName = const Value.absent(),
+    this.stepIndex = const Value.absent(),
+    this.innerIndex = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  SyncProgressTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String apiName,
+    required int stepIndex,
+    this.innerIndex = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : apiName = Value(apiName),
+       stepIndex = Value(stepIndex);
+  static Insertable<SyncProgress> custom({
+    Expression<int>? id,
+    Expression<String>? apiName,
+    Expression<int>? stepIndex,
+    Expression<int>? innerIndex,
+    Expression<bool>? isCompleted,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (apiName != null) 'api_name': apiName,
+      if (stepIndex != null) 'step_index': stepIndex,
+      if (innerIndex != null) 'inner_index': innerIndex,
+      if (isCompleted != null) 'is_completed': isCompleted,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  SyncProgressTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? apiName,
+    Value<int>? stepIndex,
+    Value<int>? innerIndex,
+    Value<bool>? isCompleted,
+    Value<DateTime>? updatedAt,
+  }) {
+    return SyncProgressTableCompanion(
+      id: id ?? this.id,
+      apiName: apiName ?? this.apiName,
+      stepIndex: stepIndex ?? this.stepIndex,
+      innerIndex: innerIndex ?? this.innerIndex,
+      isCompleted: isCompleted ?? this.isCompleted,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (apiName.present) {
+      map['api_name'] = Variable<String>(apiName.value);
+    }
+    if (stepIndex.present) {
+      map['step_index'] = Variable<int>(stepIndex.value);
+    }
+    if (innerIndex.present) {
+      map['inner_index'] = Variable<int>(innerIndex.value);
+    }
+    if (isCompleted.present) {
+      map['is_completed'] = Variable<bool>(isCompleted.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncProgressTableCompanion(')
+          ..write('id: $id, ')
+          ..write('apiName: $apiName, ')
+          ..write('stepIndex: $stepIndex, ')
+          ..write('innerIndex: $innerIndex, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $StateTable extends State with TableInfo<$StateTable, StateData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -1715,6 +2119,28 @@ class $AshaDetsNicTable extends AshaDetsNic
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _healthSubFacilityMappedMeta =
+      const VerificationMeta('healthSubFacilityMapped');
+  @override
+  late final GeneratedColumn<String> healthSubFacilityMapped =
+      GeneratedColumn<String>(
+        'HealthSubFacilityMapped',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _totalVillageMappedMeta =
+      const VerificationMeta('totalVillageMapped');
+  @override
+  late final GeneratedColumn<String> totalVillageMapped =
+      GeneratedColumn<String>(
+        'TotalVillageMapped',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     stateCode,
@@ -1746,6 +2172,8 @@ class $AshaDetsNicTable extends AshaDetsNic
     ANM_ID,
     hprId,
     gender,
+    healthSubFacilityMapped,
+    totalVillageMapped,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2022,6 +2450,28 @@ class $AshaDetsNicTable extends AshaDetsNic
     } else if (isInserting) {
       context.missing(_genderMeta);
     }
+    if (data.containsKey('HealthSubFacilityMapped')) {
+      context.handle(
+        _healthSubFacilityMappedMeta,
+        healthSubFacilityMapped.isAcceptableOrUnknown(
+          data['HealthSubFacilityMapped']!,
+          _healthSubFacilityMappedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_healthSubFacilityMappedMeta);
+    }
+    if (data.containsKey('TotalVillageMapped')) {
+      context.handle(
+        _totalVillageMappedMeta,
+        totalVillageMapped.isAcceptableOrUnknown(
+          data['TotalVillageMapped']!,
+          _totalVillageMappedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalVillageMappedMeta);
+    }
     return context;
   }
 
@@ -2147,6 +2597,14 @@ class $AshaDetsNicTable extends AshaDetsNic
         DriftSqlType.string,
         data['${effectivePrefix}Gender'],
       )!,
+      healthSubFacilityMapped: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}HealthSubFacilityMapped'],
+      )!,
+      totalVillageMapped: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}TotalVillageMapped'],
+      )!,
     );
   }
 
@@ -2186,6 +2644,8 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
   final String ANM_ID;
   final String hprId;
   final String gender;
+  final String healthSubFacilityMapped;
+  final String totalVillageMapped;
   const AshaDetsNicData({
     required this.stateCode,
     required this.stateName,
@@ -2216,6 +2676,8 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
     required this.ANM_ID,
     required this.hprId,
     required this.gender,
+    required this.healthSubFacilityMapped,
+    required this.totalVillageMapped,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2251,6 +2713,8 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
     map['ANM_ID'] = Variable<String>(ANM_ID);
     map['HPR_ID'] = Variable<String>(hprId);
     map['Gender'] = Variable<String>(gender);
+    map['HealthSubFacilityMapped'] = Variable<String>(healthSubFacilityMapped);
+    map['TotalVillageMapped'] = Variable<String>(totalVillageMapped);
     return map;
   }
 
@@ -2287,6 +2751,8 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
       ANM_ID: Value(ANM_ID),
       hprId: Value(hprId),
       gender: Value(gender),
+      healthSubFacilityMapped: Value(healthSubFacilityMapped),
+      totalVillageMapped: Value(totalVillageMapped),
     );
   }
 
@@ -2331,6 +2797,12 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
       ANM_ID: serializer.fromJson<String>(json['ANM_ID']),
       hprId: serializer.fromJson<String>(json['hprId']),
       gender: serializer.fromJson<String>(json['gender']),
+      healthSubFacilityMapped: serializer.fromJson<String>(
+        json['healthSubFacilityMapped'],
+      ),
+      totalVillageMapped: serializer.fromJson<String>(
+        json['totalVillageMapped'],
+      ),
     );
   }
   @override
@@ -2366,6 +2838,10 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
       'ANM_ID': serializer.toJson<String>(ANM_ID),
       'hprId': serializer.toJson<String>(hprId),
       'gender': serializer.toJson<String>(gender),
+      'healthSubFacilityMapped': serializer.toJson<String>(
+        healthSubFacilityMapped,
+      ),
+      'totalVillageMapped': serializer.toJson<String>(totalVillageMapped),
     };
   }
 
@@ -2399,6 +2875,8 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
     String? ANM_ID,
     String? hprId,
     String? gender,
+    String? healthSubFacilityMapped,
+    String? totalVillageMapped,
   }) => AshaDetsNicData(
     stateCode: stateCode ?? this.stateCode,
     stateName: stateName ?? this.stateName,
@@ -2429,6 +2907,9 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
     ANM_ID: ANM_ID ?? this.ANM_ID,
     hprId: hprId ?? this.hprId,
     gender: gender ?? this.gender,
+    healthSubFacilityMapped:
+        healthSubFacilityMapped ?? this.healthSubFacilityMapped,
+    totalVillageMapped: totalVillageMapped ?? this.totalVillageMapped,
   );
   AshaDetsNicData copyWithCompanion(AshaDetsNicCompanion data) {
     return AshaDetsNicData(
@@ -2491,6 +2972,12 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
       ANM_ID: data.ANM_ID.present ? data.ANM_ID.value : this.ANM_ID,
       hprId: data.hprId.present ? data.hprId.value : this.hprId,
       gender: data.gender.present ? data.gender.value : this.gender,
+      healthSubFacilityMapped: data.healthSubFacilityMapped.present
+          ? data.healthSubFacilityMapped.value
+          : this.healthSubFacilityMapped,
+      totalVillageMapped: data.totalVillageMapped.present
+          ? data.totalVillageMapped.value
+          : this.totalVillageMapped,
     );
   }
 
@@ -2525,7 +3012,9 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
           ..write('districtMddsCode: $districtMddsCode, ')
           ..write('ANM_ID: $ANM_ID, ')
           ..write('hprId: $hprId, ')
-          ..write('gender: $gender')
+          ..write('gender: $gender, ')
+          ..write('healthSubFacilityMapped: $healthSubFacilityMapped, ')
+          ..write('totalVillageMapped: $totalVillageMapped')
           ..write(')'))
         .toString();
   }
@@ -2561,6 +3050,8 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
     ANM_ID,
     hprId,
     gender,
+    healthSubFacilityMapped,
+    totalVillageMapped,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2594,7 +3085,9 @@ class AshaDetsNicData extends DataClass implements Insertable<AshaDetsNicData> {
           other.districtMddsCode == this.districtMddsCode &&
           other.ANM_ID == this.ANM_ID &&
           other.hprId == this.hprId &&
-          other.gender == this.gender);
+          other.gender == this.gender &&
+          other.healthSubFacilityMapped == this.healthSubFacilityMapped &&
+          other.totalVillageMapped == this.totalVillageMapped);
 }
 
 class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
@@ -2627,6 +3120,8 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
   final Value<String> ANM_ID;
   final Value<String> hprId;
   final Value<String> gender;
+  final Value<String> healthSubFacilityMapped;
+  final Value<String> totalVillageMapped;
   final Value<int> rowid;
   const AshaDetsNicCompanion({
     this.stateCode = const Value.absent(),
@@ -2658,6 +3153,8 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
     this.ANM_ID = const Value.absent(),
     this.hprId = const Value.absent(),
     this.gender = const Value.absent(),
+    this.healthSubFacilityMapped = const Value.absent(),
+    this.totalVillageMapped = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AshaDetsNicCompanion.insert({
@@ -2690,6 +3187,8 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
     required String ANM_ID,
     required String hprId,
     required String gender,
+    required String healthSubFacilityMapped,
+    required String totalVillageMapped,
     this.rowid = const Value.absent(),
   }) : stateCode = Value(stateCode),
        stateName = Value(stateName),
@@ -2718,7 +3217,9 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
        districtMddsCode = Value(districtMddsCode),
        ANM_ID = Value(ANM_ID),
        hprId = Value(hprId),
-       gender = Value(gender);
+       gender = Value(gender),
+       healthSubFacilityMapped = Value(healthSubFacilityMapped),
+       totalVillageMapped = Value(totalVillageMapped);
   static Insertable<AshaDetsNicData> custom({
     Expression<String>? stateCode,
     Expression<String>? stateName,
@@ -2749,6 +3250,8 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
     Expression<String>? ANM_ID,
     Expression<String>? hprId,
     Expression<String>? gender,
+    Expression<String>? healthSubFacilityMapped,
+    Expression<String>? totalVillageMapped,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2782,6 +3285,9 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
       if (ANM_ID != null) 'ANM_ID': ANM_ID,
       if (hprId != null) 'HPR_ID': hprId,
       if (gender != null) 'Gender': gender,
+      if (healthSubFacilityMapped != null)
+        'HealthSubFacilityMapped': healthSubFacilityMapped,
+      if (totalVillageMapped != null) 'TotalVillageMapped': totalVillageMapped,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2816,6 +3322,8 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
     Value<String>? ANM_ID,
     Value<String>? hprId,
     Value<String>? gender,
+    Value<String>? healthSubFacilityMapped,
+    Value<String>? totalVillageMapped,
     Value<int>? rowid,
   }) {
     return AshaDetsNicCompanion(
@@ -2849,6 +3357,9 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
       ANM_ID: ANM_ID ?? this.ANM_ID,
       hprId: hprId ?? this.hprId,
       gender: gender ?? this.gender,
+      healthSubFacilityMapped:
+          healthSubFacilityMapped ?? this.healthSubFacilityMapped,
+      totalVillageMapped: totalVillageMapped ?? this.totalVillageMapped,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2945,6 +3456,14 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
     if (gender.present) {
       map['Gender'] = Variable<String>(gender.value);
     }
+    if (healthSubFacilityMapped.present) {
+      map['HealthSubFacilityMapped'] = Variable<String>(
+        healthSubFacilityMapped.value,
+      );
+    }
+    if (totalVillageMapped.present) {
+      map['TotalVillageMapped'] = Variable<String>(totalVillageMapped.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2983,6 +3502,8 @@ class AshaDetsNicCompanion extends UpdateCompanion<AshaDetsNicData> {
           ..write('ANM_ID: $ANM_ID, ')
           ..write('hprId: $hprId, ')
           ..write('gender: $gender, ')
+          ..write('healthSubFacilityMapped: $healthSubFacilityMapped, ')
+          ..write('totalVillageMapped: $totalVillageMapped, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3174,11 +3695,11 @@ class $VillageDetsTable extends VillageDets
     'createdOn',
   );
   @override
-  late final GeneratedColumn<DateTime> createdOn = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<String> createdOn = GeneratedColumn<String>(
     'created_on',
     aliasedName,
     true,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _updatedByMeta = const VerificationMeta(
@@ -3196,11 +3717,11 @@ class $VillageDetsTable extends VillageDets
     'updatedOn',
   );
   @override
-  late final GeneratedColumn<DateTime> updatedOn = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<String> updatedOn = GeneratedColumn<String>(
     'updated_on',
     aliasedName,
     true,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _phcNameMeta = const VerificationMeta(
@@ -3714,6 +4235,28 @@ class $VillageDetsTable extends VillageDets
         requiredDuringInsert: false,
         defaultValue: const Constant(0),
       );
+  static const VerificationMeta _stateCodeMeta = const VerificationMeta(
+    'stateCode',
+  );
+  @override
+  late final GeneratedColumn<String> stateCode = GeneratedColumn<String>(
+    'StateCode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _healthFacilityTypeMeta =
+      const VerificationMeta('healthFacilityType');
+  @override
+  late final GeneratedColumn<String> healthFacilityType =
+      GeneratedColumn<String>(
+        'HealthFacilityType',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3780,6 +4323,8 @@ class $VillageDetsTable extends VillageDets
     districtCode,
     districtName,
     abhaCountDownloadStatus,
+    stateCode,
+    healthFacilityType,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4288,6 +4833,21 @@ class $VillageDetsTable extends VillageDets
         ),
       );
     }
+    if (data.containsKey('StateCode')) {
+      context.handle(
+        _stateCodeMeta,
+        stateCode.isAcceptableOrUnknown(data['StateCode']!, _stateCodeMeta),
+      );
+    }
+    if (data.containsKey('HealthFacilityType')) {
+      context.handle(
+        _healthFacilityTypeMeta,
+        healthFacilityType.isAcceptableOrUnknown(
+          data['HealthFacilityType']!,
+          _healthFacilityTypeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4362,7 +4922,7 @@ class $VillageDetsTable extends VillageDets
         data['${effectivePrefix}created_by'],
       ),
       createdOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
+        DriftSqlType.string,
         data['${effectivePrefix}created_on'],
       ),
       updatedBy: attachedDatabase.typeMapping.read(
@@ -4370,7 +4930,7 @@ class $VillageDetsTable extends VillageDets
         data['${effectivePrefix}updated_by'],
       ),
       updatedOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
+        DriftSqlType.string,
         data['${effectivePrefix}updated_on'],
       ),
       phcName: attachedDatabase.typeMapping.read(
@@ -4553,6 +5113,14 @@ class $VillageDetsTable extends VillageDets
         DriftSqlType.int,
         data['${effectivePrefix}abha_count_download_status'],
       )!,
+      stateCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}StateCode'],
+      ),
+      healthFacilityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}HealthFacilityType'],
+      ),
     );
   }
 
@@ -4579,9 +5147,9 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
   final String? transportMob;
   final String? transportLandline;
   final String? createdBy;
-  final DateTime? createdOn;
+  final String? createdOn;
   final String? updatedBy;
-  final DateTime? updatedOn;
+  final String? updatedOn;
   final String? phcName;
   final String? phcAddress;
   final String? fruAddress;
@@ -4627,6 +5195,8 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
   final String? districtCode;
   final String? districtName;
   final int abhaCountDownloadStatus;
+  final String? stateCode;
+  final String? healthFacilityType;
   const VillageDet({
     required this.id,
     this.villageCode,
@@ -4692,6 +5262,8 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
     this.districtCode,
     this.districtName,
     required this.abhaCountDownloadStatus,
+    this.stateCode,
+    this.healthFacilityType,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4743,13 +5315,13 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
       map['created_by'] = Variable<String>(createdBy);
     }
     if (!nullToAbsent || createdOn != null) {
-      map['created_on'] = Variable<DateTime>(createdOn);
+      map['created_on'] = Variable<String>(createdOn);
     }
     if (!nullToAbsent || updatedBy != null) {
       map['updated_by'] = Variable<String>(updatedBy);
     }
     if (!nullToAbsent || updatedOn != null) {
-      map['updated_on'] = Variable<DateTime>(updatedOn);
+      map['updated_on'] = Variable<String>(updatedOn);
     }
     if (!nullToAbsent || phcName != null) {
       map['phc_name'] = Variable<String>(phcName);
@@ -4850,6 +5422,12 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
       map['DISTRICT_NAME'] = Variable<String>(districtName);
     }
     map['abha_count_download_status'] = Variable<int>(abhaCountDownloadStatus);
+    if (!nullToAbsent || stateCode != null) {
+      map['StateCode'] = Variable<String>(stateCode);
+    }
+    if (!nullToAbsent || healthFacilityType != null) {
+      map['HealthFacilityType'] = Variable<String>(healthFacilityType);
+    }
     return map;
   }
 
@@ -4989,6 +5567,12 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
           ? const Value.absent()
           : Value(districtName),
       abhaCountDownloadStatus: Value(abhaCountDownloadStatus),
+      stateCode: stateCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stateCode),
+      healthFacilityType: healthFacilityType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(healthFacilityType),
     );
   }
 
@@ -5016,9 +5600,9 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
         json['transportLandline'],
       ),
       createdBy: serializer.fromJson<String?>(json['createdBy']),
-      createdOn: serializer.fromJson<DateTime?>(json['createdOn']),
+      createdOn: serializer.fromJson<String?>(json['createdOn']),
       updatedBy: serializer.fromJson<String?>(json['updatedBy']),
-      updatedOn: serializer.fromJson<DateTime?>(json['updatedOn']),
+      updatedOn: serializer.fromJson<String?>(json['updatedOn']),
       phcName: serializer.fromJson<String?>(json['phcName']),
       phcAddress: serializer.fromJson<String?>(json['phcAddress']),
       fruAddress: serializer.fromJson<String?>(json['fruAddress']),
@@ -5094,6 +5678,10 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
       abhaCountDownloadStatus: serializer.fromJson<int>(
         json['abhaCountDownloadStatus'],
       ),
+      stateCode: serializer.fromJson<String?>(json['stateCode']),
+      healthFacilityType: serializer.fromJson<String?>(
+        json['healthFacilityType'],
+      ),
     );
   }
   @override
@@ -5116,9 +5704,9 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
       'transportMob': serializer.toJson<String?>(transportMob),
       'transportLandline': serializer.toJson<String?>(transportLandline),
       'createdBy': serializer.toJson<String?>(createdBy),
-      'createdOn': serializer.toJson<DateTime?>(createdOn),
+      'createdOn': serializer.toJson<String?>(createdOn),
       'updatedBy': serializer.toJson<String?>(updatedBy),
-      'updatedOn': serializer.toJson<DateTime?>(updatedOn),
+      'updatedOn': serializer.toJson<String?>(updatedOn),
       'phcName': serializer.toJson<String?>(phcName),
       'phcAddress': serializer.toJson<String?>(phcAddress),
       'fruAddress': serializer.toJson<String?>(fruAddress),
@@ -5182,6 +5770,8 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
       'abhaCountDownloadStatus': serializer.toJson<int>(
         abhaCountDownloadStatus,
       ),
+      'stateCode': serializer.toJson<String?>(stateCode),
+      'healthFacilityType': serializer.toJson<String?>(healthFacilityType),
     };
   }
 
@@ -5202,9 +5792,9 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
     Value<String?> transportMob = const Value.absent(),
     Value<String?> transportLandline = const Value.absent(),
     Value<String?> createdBy = const Value.absent(),
-    Value<DateTime?> createdOn = const Value.absent(),
+    Value<String?> createdOn = const Value.absent(),
     Value<String?> updatedBy = const Value.absent(),
-    Value<DateTime?> updatedOn = const Value.absent(),
+    Value<String?> updatedOn = const Value.absent(),
     Value<String?> phcName = const Value.absent(),
     Value<String?> phcAddress = const Value.absent(),
     Value<String?> fruAddress = const Value.absent(),
@@ -5250,6 +5840,8 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
     Value<String?> districtCode = const Value.absent(),
     Value<String?> districtName = const Value.absent(),
     int? abhaCountDownloadStatus,
+    Value<String?> stateCode = const Value.absent(),
+    Value<String?> healthFacilityType = const Value.absent(),
   }) => VillageDet(
     id: id ?? this.id,
     villageCode: villageCode.present ? villageCode.value : this.villageCode,
@@ -5341,6 +5933,10 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
     districtName: districtName.present ? districtName.value : this.districtName,
     abhaCountDownloadStatus:
         abhaCountDownloadStatus ?? this.abhaCountDownloadStatus,
+    stateCode: stateCode.present ? stateCode.value : this.stateCode,
+    healthFacilityType: healthFacilityType.present
+        ? healthFacilityType.value
+        : this.healthFacilityType,
   );
   VillageDet copyWithCompanion(VillageDetsCompanion data) {
     return VillageDet(
@@ -5496,6 +6092,10 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
       abhaCountDownloadStatus: data.abhaCountDownloadStatus.present
           ? data.abhaCountDownloadStatus.value
           : this.abhaCountDownloadStatus,
+      stateCode: data.stateCode.present ? data.stateCode.value : this.stateCode,
+      healthFacilityType: data.healthFacilityType.present
+          ? data.healthFacilityType.value
+          : this.healthFacilityType,
     );
   }
 
@@ -5575,7 +6175,9 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
           ..write('blockName: $blockName, ')
           ..write('districtCode: $districtCode, ')
           ..write('districtName: $districtName, ')
-          ..write('abhaCountDownloadStatus: $abhaCountDownloadStatus')
+          ..write('abhaCountDownloadStatus: $abhaCountDownloadStatus, ')
+          ..write('stateCode: $stateCode, ')
+          ..write('healthFacilityType: $healthFacilityType')
           ..write(')'))
         .toString();
   }
@@ -5646,6 +6248,8 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
     districtCode,
     districtName,
     abhaCountDownloadStatus,
+    stateCode,
+    healthFacilityType,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5721,7 +6325,9 @@ class VillageDet extends DataClass implements Insertable<VillageDet> {
           other.blockName == this.blockName &&
           other.districtCode == this.districtCode &&
           other.districtName == this.districtName &&
-          other.abhaCountDownloadStatus == this.abhaCountDownloadStatus);
+          other.abhaCountDownloadStatus == this.abhaCountDownloadStatus &&
+          other.stateCode == this.stateCode &&
+          other.healthFacilityType == this.healthFacilityType);
 }
 
 class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
@@ -5741,9 +6347,9 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
   final Value<String?> transportMob;
   final Value<String?> transportLandline;
   final Value<String?> createdBy;
-  final Value<DateTime?> createdOn;
+  final Value<String?> createdOn;
   final Value<String?> updatedBy;
-  final Value<DateTime?> updatedOn;
+  final Value<String?> updatedOn;
   final Value<String?> phcName;
   final Value<String?> phcAddress;
   final Value<String?> fruAddress;
@@ -5789,6 +6395,8 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
   final Value<String?> districtCode;
   final Value<String?> districtName;
   final Value<int> abhaCountDownloadStatus;
+  final Value<String?> stateCode;
+  final Value<String?> healthFacilityType;
   const VillageDetsCompanion({
     this.id = const Value.absent(),
     this.villageCode = const Value.absent(),
@@ -5854,6 +6462,8 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
     this.districtCode = const Value.absent(),
     this.districtName = const Value.absent(),
     this.abhaCountDownloadStatus = const Value.absent(),
+    this.stateCode = const Value.absent(),
+    this.healthFacilityType = const Value.absent(),
   });
   VillageDetsCompanion.insert({
     this.id = const Value.absent(),
@@ -5920,6 +6530,8 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
     this.districtCode = const Value.absent(),
     this.districtName = const Value.absent(),
     this.abhaCountDownloadStatus = const Value.absent(),
+    this.stateCode = const Value.absent(),
+    this.healthFacilityType = const Value.absent(),
   });
   static Insertable<VillageDet> custom({
     Expression<int>? id,
@@ -5938,9 +6550,9 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
     Expression<String>? transportMob,
     Expression<String>? transportLandline,
     Expression<String>? createdBy,
-    Expression<DateTime>? createdOn,
+    Expression<String>? createdOn,
     Expression<String>? updatedBy,
-    Expression<DateTime>? updatedOn,
+    Expression<String>? updatedOn,
     Expression<String>? phcName,
     Expression<String>? phcAddress,
     Expression<String>? fruAddress,
@@ -5986,6 +6598,8 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
     Expression<String>? districtCode,
     Expression<String>? districtName,
     Expression<int>? abhaCountDownloadStatus,
+    Expression<String>? stateCode,
+    Expression<String>? healthFacilityType,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6067,6 +6681,8 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
       if (districtName != null) 'DISTRICT_NAME': districtName,
       if (abhaCountDownloadStatus != null)
         'abha_count_download_status': abhaCountDownloadStatus,
+      if (stateCode != null) 'StateCode': stateCode,
+      if (healthFacilityType != null) 'HealthFacilityType': healthFacilityType,
     });
   }
 
@@ -6087,9 +6703,9 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
     Value<String?>? transportMob,
     Value<String?>? transportLandline,
     Value<String?>? createdBy,
-    Value<DateTime?>? createdOn,
+    Value<String?>? createdOn,
     Value<String?>? updatedBy,
-    Value<DateTime?>? updatedOn,
+    Value<String?>? updatedOn,
     Value<String?>? phcName,
     Value<String?>? phcAddress,
     Value<String?>? fruAddress,
@@ -6135,6 +6751,8 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
     Value<String?>? districtCode,
     Value<String?>? districtName,
     Value<int>? abhaCountDownloadStatus,
+    Value<String?>? stateCode,
+    Value<String?>? healthFacilityType,
   }) {
     return VillageDetsCompanion(
       id: id ?? this.id,
@@ -6216,6 +6834,8 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
       districtName: districtName ?? this.districtName,
       abhaCountDownloadStatus:
           abhaCountDownloadStatus ?? this.abhaCountDownloadStatus,
+      stateCode: stateCode ?? this.stateCode,
+      healthFacilityType: healthFacilityType ?? this.healthFacilityType,
     );
   }
 
@@ -6271,13 +6891,13 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
       map['created_by'] = Variable<String>(createdBy.value);
     }
     if (createdOn.present) {
-      map['created_on'] = Variable<DateTime>(createdOn.value);
+      map['created_on'] = Variable<String>(createdOn.value);
     }
     if (updatedBy.present) {
       map['updated_by'] = Variable<String>(updatedBy.value);
     }
     if (updatedOn.present) {
-      map['updated_on'] = Variable<DateTime>(updatedOn.value);
+      map['updated_on'] = Variable<String>(updatedOn.value);
     }
     if (phcName.present) {
       map['phc_name'] = Variable<String>(phcName.value);
@@ -6442,6 +7062,12 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
         abhaCountDownloadStatus.value,
       );
     }
+    if (stateCode.present) {
+      map['StateCode'] = Variable<String>(stateCode.value);
+    }
+    if (healthFacilityType.present) {
+      map['HealthFacilityType'] = Variable<String>(healthFacilityType.value);
+    }
     return map;
   }
 
@@ -6521,7 +7147,9 @@ class VillageDetsCompanion extends UpdateCompanion<VillageDet> {
           ..write('blockName: $blockName, ')
           ..write('districtCode: $districtCode, ')
           ..write('districtName: $districtName, ')
-          ..write('abhaCountDownloadStatus: $abhaCountDownloadStatus')
+          ..write('abhaCountDownloadStatus: $abhaCountDownloadStatus, ')
+          ..write('stateCode: $stateCode, ')
+          ..write('healthFacilityType: $healthFacilityType')
           ..write(')'))
         .toString();
   }
@@ -6965,29 +7593,2843 @@ class AshaDetailsCompanion extends UpdateCompanion<AshaDetail> {
   }
 }
 
+class $VillagesTable extends Villages with TableInfo<$VillagesTable, Village> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VillagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _distCdMeta = const VerificationMeta('distCd');
+  @override
+  late final GeneratedColumn<String> distCd = GeneratedColumn<String>(
+    'DIST_CD',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _talCdMeta = const VerificationMeta('talCd');
+  @override
+  late final GeneratedColumn<String> talCd = GeneratedColumn<String>(
+    'TAL_CD',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phcCdMeta = const VerificationMeta('phcCd');
+  @override
+  late final GeneratedColumn<String> phcCd = GeneratedColumn<String>(
+    'PHC_CD',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subPhcCdMeta = const VerificationMeta(
+    'subPhcCd',
+  );
+  @override
+  late final GeneratedColumn<String> subPhcCd = GeneratedColumn<String>(
+    'SUBPHC_CD',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _villageCdMeta = const VerificationMeta(
+    'villageCd',
+  );
+  @override
+  late final GeneratedColumn<String> villageCd = GeneratedColumn<String>(
+    'VILLAGE_CD',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameEMeta = const VerificationMeta('nameE');
+  @override
+  late final GeneratedColumn<String> nameE = GeneratedColumn<String>(
+    'name_e',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _villages1Meta = const VerificationMeta(
+    'villages1',
+  );
+  @override
+  late final GeneratedColumn<String> villages1 = GeneratedColumn<String>(
+    'villages1',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateCodeMeta = const VerificationMeta(
+    'stateCode',
+  );
+  @override
+  late final GeneratedColumn<String> stateCode = GeneratedColumn<String>(
+    'StateCode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _healthFacilityTypeMeta =
+      const VerificationMeta('healthFacilityType');
+  @override
+  late final GeneratedColumn<String> healthFacilityType =
+      GeneratedColumn<String>(
+        'HealthFacilityType',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    distCd,
+    talCd,
+    phcCd,
+    subPhcCd,
+    villageCd,
+    nameE,
+    villages1,
+    stateCode,
+    healthFacilityType,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'villages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Village> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('DIST_CD')) {
+      context.handle(
+        _distCdMeta,
+        distCd.isAcceptableOrUnknown(data['DIST_CD']!, _distCdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_distCdMeta);
+    }
+    if (data.containsKey('TAL_CD')) {
+      context.handle(
+        _talCdMeta,
+        talCd.isAcceptableOrUnknown(data['TAL_CD']!, _talCdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_talCdMeta);
+    }
+    if (data.containsKey('PHC_CD')) {
+      context.handle(
+        _phcCdMeta,
+        phcCd.isAcceptableOrUnknown(data['PHC_CD']!, _phcCdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phcCdMeta);
+    }
+    if (data.containsKey('SUBPHC_CD')) {
+      context.handle(
+        _subPhcCdMeta,
+        subPhcCd.isAcceptableOrUnknown(data['SUBPHC_CD']!, _subPhcCdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subPhcCdMeta);
+    }
+    if (data.containsKey('VILLAGE_CD')) {
+      context.handle(
+        _villageCdMeta,
+        villageCd.isAcceptableOrUnknown(data['VILLAGE_CD']!, _villageCdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_villageCdMeta);
+    }
+    if (data.containsKey('name_e')) {
+      context.handle(
+        _nameEMeta,
+        nameE.isAcceptableOrUnknown(data['name_e']!, _nameEMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameEMeta);
+    }
+    if (data.containsKey('villages1')) {
+      context.handle(
+        _villages1Meta,
+        villages1.isAcceptableOrUnknown(data['villages1']!, _villages1Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_villages1Meta);
+    }
+    if (data.containsKey('StateCode')) {
+      context.handle(
+        _stateCodeMeta,
+        stateCode.isAcceptableOrUnknown(data['StateCode']!, _stateCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateCodeMeta);
+    }
+    if (data.containsKey('HealthFacilityType')) {
+      context.handle(
+        _healthFacilityTypeMeta,
+        healthFacilityType.isAcceptableOrUnknown(
+          data['HealthFacilityType']!,
+          _healthFacilityTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_healthFacilityTypeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {villageCd};
+  @override
+  Village map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Village(
+      distCd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}DIST_CD'],
+      )!,
+      talCd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}TAL_CD'],
+      )!,
+      phcCd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}PHC_CD'],
+      )!,
+      subPhcCd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}SUBPHC_CD'],
+      )!,
+      villageCd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}VILLAGE_CD'],
+      )!,
+      nameE: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_e'],
+      )!,
+      villages1: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}villages1'],
+      )!,
+      stateCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}StateCode'],
+      )!,
+      healthFacilityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}HealthFacilityType'],
+      )!,
+    );
+  }
+
+  @override
+  $VillagesTable createAlias(String alias) {
+    return $VillagesTable(attachedDatabase, alias);
+  }
+}
+
+class Village extends DataClass implements Insertable<Village> {
+  final String distCd;
+  final String talCd;
+  final String phcCd;
+  final String subPhcCd;
+  final String villageCd;
+  final String nameE;
+  final String villages1;
+  final String stateCode;
+  final String healthFacilityType;
+  const Village({
+    required this.distCd,
+    required this.talCd,
+    required this.phcCd,
+    required this.subPhcCd,
+    required this.villageCd,
+    required this.nameE,
+    required this.villages1,
+    required this.stateCode,
+    required this.healthFacilityType,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['DIST_CD'] = Variable<String>(distCd);
+    map['TAL_CD'] = Variable<String>(talCd);
+    map['PHC_CD'] = Variable<String>(phcCd);
+    map['SUBPHC_CD'] = Variable<String>(subPhcCd);
+    map['VILLAGE_CD'] = Variable<String>(villageCd);
+    map['name_e'] = Variable<String>(nameE);
+    map['villages1'] = Variable<String>(villages1);
+    map['StateCode'] = Variable<String>(stateCode);
+    map['HealthFacilityType'] = Variable<String>(healthFacilityType);
+    return map;
+  }
+
+  VillagesCompanion toCompanion(bool nullToAbsent) {
+    return VillagesCompanion(
+      distCd: Value(distCd),
+      talCd: Value(talCd),
+      phcCd: Value(phcCd),
+      subPhcCd: Value(subPhcCd),
+      villageCd: Value(villageCd),
+      nameE: Value(nameE),
+      villages1: Value(villages1),
+      stateCode: Value(stateCode),
+      healthFacilityType: Value(healthFacilityType),
+    );
+  }
+
+  factory Village.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Village(
+      distCd: serializer.fromJson<String>(json['distCd']),
+      talCd: serializer.fromJson<String>(json['talCd']),
+      phcCd: serializer.fromJson<String>(json['phcCd']),
+      subPhcCd: serializer.fromJson<String>(json['subPhcCd']),
+      villageCd: serializer.fromJson<String>(json['villageCd']),
+      nameE: serializer.fromJson<String>(json['nameE']),
+      villages1: serializer.fromJson<String>(json['villages1']),
+      stateCode: serializer.fromJson<String>(json['stateCode']),
+      healthFacilityType: serializer.fromJson<String>(
+        json['healthFacilityType'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'distCd': serializer.toJson<String>(distCd),
+      'talCd': serializer.toJson<String>(talCd),
+      'phcCd': serializer.toJson<String>(phcCd),
+      'subPhcCd': serializer.toJson<String>(subPhcCd),
+      'villageCd': serializer.toJson<String>(villageCd),
+      'nameE': serializer.toJson<String>(nameE),
+      'villages1': serializer.toJson<String>(villages1),
+      'stateCode': serializer.toJson<String>(stateCode),
+      'healthFacilityType': serializer.toJson<String>(healthFacilityType),
+    };
+  }
+
+  Village copyWith({
+    String? distCd,
+    String? talCd,
+    String? phcCd,
+    String? subPhcCd,
+    String? villageCd,
+    String? nameE,
+    String? villages1,
+    String? stateCode,
+    String? healthFacilityType,
+  }) => Village(
+    distCd: distCd ?? this.distCd,
+    talCd: talCd ?? this.talCd,
+    phcCd: phcCd ?? this.phcCd,
+    subPhcCd: subPhcCd ?? this.subPhcCd,
+    villageCd: villageCd ?? this.villageCd,
+    nameE: nameE ?? this.nameE,
+    villages1: villages1 ?? this.villages1,
+    stateCode: stateCode ?? this.stateCode,
+    healthFacilityType: healthFacilityType ?? this.healthFacilityType,
+  );
+  Village copyWithCompanion(VillagesCompanion data) {
+    return Village(
+      distCd: data.distCd.present ? data.distCd.value : this.distCd,
+      talCd: data.talCd.present ? data.talCd.value : this.talCd,
+      phcCd: data.phcCd.present ? data.phcCd.value : this.phcCd,
+      subPhcCd: data.subPhcCd.present ? data.subPhcCd.value : this.subPhcCd,
+      villageCd: data.villageCd.present ? data.villageCd.value : this.villageCd,
+      nameE: data.nameE.present ? data.nameE.value : this.nameE,
+      villages1: data.villages1.present ? data.villages1.value : this.villages1,
+      stateCode: data.stateCode.present ? data.stateCode.value : this.stateCode,
+      healthFacilityType: data.healthFacilityType.present
+          ? data.healthFacilityType.value
+          : this.healthFacilityType,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Village(')
+          ..write('distCd: $distCd, ')
+          ..write('talCd: $talCd, ')
+          ..write('phcCd: $phcCd, ')
+          ..write('subPhcCd: $subPhcCd, ')
+          ..write('villageCd: $villageCd, ')
+          ..write('nameE: $nameE, ')
+          ..write('villages1: $villages1, ')
+          ..write('stateCode: $stateCode, ')
+          ..write('healthFacilityType: $healthFacilityType')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    distCd,
+    talCd,
+    phcCd,
+    subPhcCd,
+    villageCd,
+    nameE,
+    villages1,
+    stateCode,
+    healthFacilityType,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Village &&
+          other.distCd == this.distCd &&
+          other.talCd == this.talCd &&
+          other.phcCd == this.phcCd &&
+          other.subPhcCd == this.subPhcCd &&
+          other.villageCd == this.villageCd &&
+          other.nameE == this.nameE &&
+          other.villages1 == this.villages1 &&
+          other.stateCode == this.stateCode &&
+          other.healthFacilityType == this.healthFacilityType);
+}
+
+class VillagesCompanion extends UpdateCompanion<Village> {
+  final Value<String> distCd;
+  final Value<String> talCd;
+  final Value<String> phcCd;
+  final Value<String> subPhcCd;
+  final Value<String> villageCd;
+  final Value<String> nameE;
+  final Value<String> villages1;
+  final Value<String> stateCode;
+  final Value<String> healthFacilityType;
+  final Value<int> rowid;
+  const VillagesCompanion({
+    this.distCd = const Value.absent(),
+    this.talCd = const Value.absent(),
+    this.phcCd = const Value.absent(),
+    this.subPhcCd = const Value.absent(),
+    this.villageCd = const Value.absent(),
+    this.nameE = const Value.absent(),
+    this.villages1 = const Value.absent(),
+    this.stateCode = const Value.absent(),
+    this.healthFacilityType = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VillagesCompanion.insert({
+    required String distCd,
+    required String talCd,
+    required String phcCd,
+    required String subPhcCd,
+    required String villageCd,
+    required String nameE,
+    required String villages1,
+    required String stateCode,
+    required String healthFacilityType,
+    this.rowid = const Value.absent(),
+  }) : distCd = Value(distCd),
+       talCd = Value(talCd),
+       phcCd = Value(phcCd),
+       subPhcCd = Value(subPhcCd),
+       villageCd = Value(villageCd),
+       nameE = Value(nameE),
+       villages1 = Value(villages1),
+       stateCode = Value(stateCode),
+       healthFacilityType = Value(healthFacilityType);
+  static Insertable<Village> custom({
+    Expression<String>? distCd,
+    Expression<String>? talCd,
+    Expression<String>? phcCd,
+    Expression<String>? subPhcCd,
+    Expression<String>? villageCd,
+    Expression<String>? nameE,
+    Expression<String>? villages1,
+    Expression<String>? stateCode,
+    Expression<String>? healthFacilityType,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (distCd != null) 'DIST_CD': distCd,
+      if (talCd != null) 'TAL_CD': talCd,
+      if (phcCd != null) 'PHC_CD': phcCd,
+      if (subPhcCd != null) 'SUBPHC_CD': subPhcCd,
+      if (villageCd != null) 'VILLAGE_CD': villageCd,
+      if (nameE != null) 'name_e': nameE,
+      if (villages1 != null) 'villages1': villages1,
+      if (stateCode != null) 'StateCode': stateCode,
+      if (healthFacilityType != null) 'HealthFacilityType': healthFacilityType,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VillagesCompanion copyWith({
+    Value<String>? distCd,
+    Value<String>? talCd,
+    Value<String>? phcCd,
+    Value<String>? subPhcCd,
+    Value<String>? villageCd,
+    Value<String>? nameE,
+    Value<String>? villages1,
+    Value<String>? stateCode,
+    Value<String>? healthFacilityType,
+    Value<int>? rowid,
+  }) {
+    return VillagesCompanion(
+      distCd: distCd ?? this.distCd,
+      talCd: talCd ?? this.talCd,
+      phcCd: phcCd ?? this.phcCd,
+      subPhcCd: subPhcCd ?? this.subPhcCd,
+      villageCd: villageCd ?? this.villageCd,
+      nameE: nameE ?? this.nameE,
+      villages1: villages1 ?? this.villages1,
+      stateCode: stateCode ?? this.stateCode,
+      healthFacilityType: healthFacilityType ?? this.healthFacilityType,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (distCd.present) {
+      map['DIST_CD'] = Variable<String>(distCd.value);
+    }
+    if (talCd.present) {
+      map['TAL_CD'] = Variable<String>(talCd.value);
+    }
+    if (phcCd.present) {
+      map['PHC_CD'] = Variable<String>(phcCd.value);
+    }
+    if (subPhcCd.present) {
+      map['SUBPHC_CD'] = Variable<String>(subPhcCd.value);
+    }
+    if (villageCd.present) {
+      map['VILLAGE_CD'] = Variable<String>(villageCd.value);
+    }
+    if (nameE.present) {
+      map['name_e'] = Variable<String>(nameE.value);
+    }
+    if (villages1.present) {
+      map['villages1'] = Variable<String>(villages1.value);
+    }
+    if (stateCode.present) {
+      map['StateCode'] = Variable<String>(stateCode.value);
+    }
+    if (healthFacilityType.present) {
+      map['HealthFacilityType'] = Variable<String>(healthFacilityType.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VillagesCompanion(')
+          ..write('distCd: $distCd, ')
+          ..write('talCd: $talCd, ')
+          ..write('phcCd: $phcCd, ')
+          ..write('subPhcCd: $subPhcCd, ')
+          ..write('villageCd: $villageCd, ')
+          ..write('nameE: $nameE, ')
+          ..write('villages1: $villages1, ')
+          ..write('stateCode: $stateCode, ')
+          ..write('healthFacilityType: $healthFacilityType, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HealthSubFacilityTable extends HealthSubFacility
+    with TableInfo<$HealthSubFacilityTable, HealthSubFacilityData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HealthSubFacilityTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sidMeta = const VerificationMeta('sid');
+  @override
+  late final GeneratedColumn<int> sid = GeneratedColumn<int>(
+    'sid',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameEMeta = const VerificationMeta('nameE');
+  @override
+  late final GeneratedColumn<String> nameE = GeneratedColumn<String>(
+    'name_e',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameGMeta = const VerificationMeta('nameG');
+  @override
+  late final GeneratedColumn<String> nameG = GeneratedColumn<String>(
+    'name_g',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pidMeta = const VerificationMeta('pid');
+  @override
+  late final GeneratedColumn<String> pid = GeneratedColumn<String>(
+    'pid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tCodeMeta = const VerificationMeta('tCode');
+  @override
+  late final GeneratedColumn<String> tCode = GeneratedColumn<String>(
+    't_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dCodeMeta = const VerificationMeta('dCode');
+  @override
+  late final GeneratedColumn<String> dCode = GeneratedColumn<String>(
+    'd_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _code16Meta = const VerificationMeta('code16');
+  @override
+  late final GeneratedColumn<String> code16 = GeneratedColumn<String>(
+    'code_16',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phyVcodeMeta = const VerificationMeta(
+    'phyVcode',
+  );
+  @override
+  late final GeneratedColumn<String> phyVcode = GeneratedColumn<String>(
+    'phy_vcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isTribleMeta = const VerificationMeta(
+    'isTrible',
+  );
+  @override
+  late final GeneratedColumn<String> isTrible = GeneratedColumn<String>(
+    'is_trible',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isNotionalMeta = const VerificationMeta(
+    'isNotional',
+  );
+  @override
+  late final GeneratedColumn<String> isNotional = GeneratedColumn<String>(
+    'is_notional',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subfacilityEx1Meta = const VerificationMeta(
+    'subfacilityEx1',
+  );
+  @override
+  late final GeneratedColumn<String> subfacilityEx1 = GeneratedColumn<String>(
+    'subfacility_ex1',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subHfrIdMeta = const VerificationMeta(
+    'subHfrId',
+  );
+  @override
+  late final GeneratedColumn<String> subHfrId = GeneratedColumn<String>(
+    'SUB_HFR_ID',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sid,
+    nameE,
+    nameG,
+    pid,
+    tCode,
+    dCode,
+    code16,
+    phyVcode,
+    isTrible,
+    isNotional,
+    subfacilityEx1,
+    subHfrId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'healthsubfaclility';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HealthSubFacilityData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sid')) {
+      context.handle(
+        _sidMeta,
+        sid.isAcceptableOrUnknown(data['sid']!, _sidMeta),
+      );
+    }
+    if (data.containsKey('name_e')) {
+      context.handle(
+        _nameEMeta,
+        nameE.isAcceptableOrUnknown(data['name_e']!, _nameEMeta),
+      );
+    }
+    if (data.containsKey('name_g')) {
+      context.handle(
+        _nameGMeta,
+        nameG.isAcceptableOrUnknown(data['name_g']!, _nameGMeta),
+      );
+    }
+    if (data.containsKey('pid')) {
+      context.handle(
+        _pidMeta,
+        pid.isAcceptableOrUnknown(data['pid']!, _pidMeta),
+      );
+    }
+    if (data.containsKey('t_code')) {
+      context.handle(
+        _tCodeMeta,
+        tCode.isAcceptableOrUnknown(data['t_code']!, _tCodeMeta),
+      );
+    }
+    if (data.containsKey('d_code')) {
+      context.handle(
+        _dCodeMeta,
+        dCode.isAcceptableOrUnknown(data['d_code']!, _dCodeMeta),
+      );
+    }
+    if (data.containsKey('code_16')) {
+      context.handle(
+        _code16Meta,
+        code16.isAcceptableOrUnknown(data['code_16']!, _code16Meta),
+      );
+    }
+    if (data.containsKey('phy_vcode')) {
+      context.handle(
+        _phyVcodeMeta,
+        phyVcode.isAcceptableOrUnknown(data['phy_vcode']!, _phyVcodeMeta),
+      );
+    }
+    if (data.containsKey('is_trible')) {
+      context.handle(
+        _isTribleMeta,
+        isTrible.isAcceptableOrUnknown(data['is_trible']!, _isTribleMeta),
+      );
+    }
+    if (data.containsKey('is_notional')) {
+      context.handle(
+        _isNotionalMeta,
+        isNotional.isAcceptableOrUnknown(data['is_notional']!, _isNotionalMeta),
+      );
+    }
+    if (data.containsKey('subfacility_ex1')) {
+      context.handle(
+        _subfacilityEx1Meta,
+        subfacilityEx1.isAcceptableOrUnknown(
+          data['subfacility_ex1']!,
+          _subfacilityEx1Meta,
+        ),
+      );
+    }
+    if (data.containsKey('SUB_HFR_ID')) {
+      context.handle(
+        _subHfrIdMeta,
+        subHfrId.isAcceptableOrUnknown(data['SUB_HFR_ID']!, _subHfrIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sid};
+  @override
+  HealthSubFacilityData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HealthSubFacilityData(
+      sid: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sid'],
+      )!,
+      nameE: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_e'],
+      ),
+      nameG: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_g'],
+      ),
+      pid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pid'],
+      ),
+      tCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}t_code'],
+      ),
+      dCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}d_code'],
+      ),
+      code16: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code_16'],
+      ),
+      phyVcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phy_vcode'],
+      ),
+      isTrible: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}is_trible'],
+      ),
+      isNotional: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}is_notional'],
+      ),
+      subfacilityEx1: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subfacility_ex1'],
+      ),
+      subHfrId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}SUB_HFR_ID'],
+      ),
+    );
+  }
+
+  @override
+  $HealthSubFacilityTable createAlias(String alias) {
+    return $HealthSubFacilityTable(attachedDatabase, alias);
+  }
+}
+
+class HealthSubFacilityData extends DataClass
+    implements Insertable<HealthSubFacilityData> {
+  final int sid;
+  final String? nameE;
+  final String? nameG;
+  final String? pid;
+  final String? tCode;
+  final String? dCode;
+  final String? code16;
+  final String? phyVcode;
+  final String? isTrible;
+  final String? isNotional;
+  final String? subfacilityEx1;
+  final String? subHfrId;
+  const HealthSubFacilityData({
+    required this.sid,
+    this.nameE,
+    this.nameG,
+    this.pid,
+    this.tCode,
+    this.dCode,
+    this.code16,
+    this.phyVcode,
+    this.isTrible,
+    this.isNotional,
+    this.subfacilityEx1,
+    this.subHfrId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sid'] = Variable<int>(sid);
+    if (!nullToAbsent || nameE != null) {
+      map['name_e'] = Variable<String>(nameE);
+    }
+    if (!nullToAbsent || nameG != null) {
+      map['name_g'] = Variable<String>(nameG);
+    }
+    if (!nullToAbsent || pid != null) {
+      map['pid'] = Variable<String>(pid);
+    }
+    if (!nullToAbsent || tCode != null) {
+      map['t_code'] = Variable<String>(tCode);
+    }
+    if (!nullToAbsent || dCode != null) {
+      map['d_code'] = Variable<String>(dCode);
+    }
+    if (!nullToAbsent || code16 != null) {
+      map['code_16'] = Variable<String>(code16);
+    }
+    if (!nullToAbsent || phyVcode != null) {
+      map['phy_vcode'] = Variable<String>(phyVcode);
+    }
+    if (!nullToAbsent || isTrible != null) {
+      map['is_trible'] = Variable<String>(isTrible);
+    }
+    if (!nullToAbsent || isNotional != null) {
+      map['is_notional'] = Variable<String>(isNotional);
+    }
+    if (!nullToAbsent || subfacilityEx1 != null) {
+      map['subfacility_ex1'] = Variable<String>(subfacilityEx1);
+    }
+    if (!nullToAbsent || subHfrId != null) {
+      map['SUB_HFR_ID'] = Variable<String>(subHfrId);
+    }
+    return map;
+  }
+
+  HealthSubFacilityCompanion toCompanion(bool nullToAbsent) {
+    return HealthSubFacilityCompanion(
+      sid: Value(sid),
+      nameE: nameE == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameE),
+      nameG: nameG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameG),
+      pid: pid == null && nullToAbsent ? const Value.absent() : Value(pid),
+      tCode: tCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tCode),
+      dCode: dCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dCode),
+      code16: code16 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(code16),
+      phyVcode: phyVcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phyVcode),
+      isTrible: isTrible == null && nullToAbsent
+          ? const Value.absent()
+          : Value(isTrible),
+      isNotional: isNotional == null && nullToAbsent
+          ? const Value.absent()
+          : Value(isNotional),
+      subfacilityEx1: subfacilityEx1 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subfacilityEx1),
+      subHfrId: subHfrId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subHfrId),
+    );
+  }
+
+  factory HealthSubFacilityData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HealthSubFacilityData(
+      sid: serializer.fromJson<int>(json['sid']),
+      nameE: serializer.fromJson<String?>(json['nameE']),
+      nameG: serializer.fromJson<String?>(json['nameG']),
+      pid: serializer.fromJson<String?>(json['pid']),
+      tCode: serializer.fromJson<String?>(json['tCode']),
+      dCode: serializer.fromJson<String?>(json['dCode']),
+      code16: serializer.fromJson<String?>(json['code16']),
+      phyVcode: serializer.fromJson<String?>(json['phyVcode']),
+      isTrible: serializer.fromJson<String?>(json['isTrible']),
+      isNotional: serializer.fromJson<String?>(json['isNotional']),
+      subfacilityEx1: serializer.fromJson<String?>(json['subfacilityEx1']),
+      subHfrId: serializer.fromJson<String?>(json['subHfrId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sid': serializer.toJson<int>(sid),
+      'nameE': serializer.toJson<String?>(nameE),
+      'nameG': serializer.toJson<String?>(nameG),
+      'pid': serializer.toJson<String?>(pid),
+      'tCode': serializer.toJson<String?>(tCode),
+      'dCode': serializer.toJson<String?>(dCode),
+      'code16': serializer.toJson<String?>(code16),
+      'phyVcode': serializer.toJson<String?>(phyVcode),
+      'isTrible': serializer.toJson<String?>(isTrible),
+      'isNotional': serializer.toJson<String?>(isNotional),
+      'subfacilityEx1': serializer.toJson<String?>(subfacilityEx1),
+      'subHfrId': serializer.toJson<String?>(subHfrId),
+    };
+  }
+
+  HealthSubFacilityData copyWith({
+    int? sid,
+    Value<String?> nameE = const Value.absent(),
+    Value<String?> nameG = const Value.absent(),
+    Value<String?> pid = const Value.absent(),
+    Value<String?> tCode = const Value.absent(),
+    Value<String?> dCode = const Value.absent(),
+    Value<String?> code16 = const Value.absent(),
+    Value<String?> phyVcode = const Value.absent(),
+    Value<String?> isTrible = const Value.absent(),
+    Value<String?> isNotional = const Value.absent(),
+    Value<String?> subfacilityEx1 = const Value.absent(),
+    Value<String?> subHfrId = const Value.absent(),
+  }) => HealthSubFacilityData(
+    sid: sid ?? this.sid,
+    nameE: nameE.present ? nameE.value : this.nameE,
+    nameG: nameG.present ? nameG.value : this.nameG,
+    pid: pid.present ? pid.value : this.pid,
+    tCode: tCode.present ? tCode.value : this.tCode,
+    dCode: dCode.present ? dCode.value : this.dCode,
+    code16: code16.present ? code16.value : this.code16,
+    phyVcode: phyVcode.present ? phyVcode.value : this.phyVcode,
+    isTrible: isTrible.present ? isTrible.value : this.isTrible,
+    isNotional: isNotional.present ? isNotional.value : this.isNotional,
+    subfacilityEx1: subfacilityEx1.present
+        ? subfacilityEx1.value
+        : this.subfacilityEx1,
+    subHfrId: subHfrId.present ? subHfrId.value : this.subHfrId,
+  );
+  HealthSubFacilityData copyWithCompanion(HealthSubFacilityCompanion data) {
+    return HealthSubFacilityData(
+      sid: data.sid.present ? data.sid.value : this.sid,
+      nameE: data.nameE.present ? data.nameE.value : this.nameE,
+      nameG: data.nameG.present ? data.nameG.value : this.nameG,
+      pid: data.pid.present ? data.pid.value : this.pid,
+      tCode: data.tCode.present ? data.tCode.value : this.tCode,
+      dCode: data.dCode.present ? data.dCode.value : this.dCode,
+      code16: data.code16.present ? data.code16.value : this.code16,
+      phyVcode: data.phyVcode.present ? data.phyVcode.value : this.phyVcode,
+      isTrible: data.isTrible.present ? data.isTrible.value : this.isTrible,
+      isNotional: data.isNotional.present
+          ? data.isNotional.value
+          : this.isNotional,
+      subfacilityEx1: data.subfacilityEx1.present
+          ? data.subfacilityEx1.value
+          : this.subfacilityEx1,
+      subHfrId: data.subHfrId.present ? data.subHfrId.value : this.subHfrId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthSubFacilityData(')
+          ..write('sid: $sid, ')
+          ..write('nameE: $nameE, ')
+          ..write('nameG: $nameG, ')
+          ..write('pid: $pid, ')
+          ..write('tCode: $tCode, ')
+          ..write('dCode: $dCode, ')
+          ..write('code16: $code16, ')
+          ..write('phyVcode: $phyVcode, ')
+          ..write('isTrible: $isTrible, ')
+          ..write('isNotional: $isNotional, ')
+          ..write('subfacilityEx1: $subfacilityEx1, ')
+          ..write('subHfrId: $subHfrId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    sid,
+    nameE,
+    nameG,
+    pid,
+    tCode,
+    dCode,
+    code16,
+    phyVcode,
+    isTrible,
+    isNotional,
+    subfacilityEx1,
+    subHfrId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HealthSubFacilityData &&
+          other.sid == this.sid &&
+          other.nameE == this.nameE &&
+          other.nameG == this.nameG &&
+          other.pid == this.pid &&
+          other.tCode == this.tCode &&
+          other.dCode == this.dCode &&
+          other.code16 == this.code16 &&
+          other.phyVcode == this.phyVcode &&
+          other.isTrible == this.isTrible &&
+          other.isNotional == this.isNotional &&
+          other.subfacilityEx1 == this.subfacilityEx1 &&
+          other.subHfrId == this.subHfrId);
+}
+
+class HealthSubFacilityCompanion
+    extends UpdateCompanion<HealthSubFacilityData> {
+  final Value<int> sid;
+  final Value<String?> nameE;
+  final Value<String?> nameG;
+  final Value<String?> pid;
+  final Value<String?> tCode;
+  final Value<String?> dCode;
+  final Value<String?> code16;
+  final Value<String?> phyVcode;
+  final Value<String?> isTrible;
+  final Value<String?> isNotional;
+  final Value<String?> subfacilityEx1;
+  final Value<String?> subHfrId;
+  const HealthSubFacilityCompanion({
+    this.sid = const Value.absent(),
+    this.nameE = const Value.absent(),
+    this.nameG = const Value.absent(),
+    this.pid = const Value.absent(),
+    this.tCode = const Value.absent(),
+    this.dCode = const Value.absent(),
+    this.code16 = const Value.absent(),
+    this.phyVcode = const Value.absent(),
+    this.isTrible = const Value.absent(),
+    this.isNotional = const Value.absent(),
+    this.subfacilityEx1 = const Value.absent(),
+    this.subHfrId = const Value.absent(),
+  });
+  HealthSubFacilityCompanion.insert({
+    this.sid = const Value.absent(),
+    this.nameE = const Value.absent(),
+    this.nameG = const Value.absent(),
+    this.pid = const Value.absent(),
+    this.tCode = const Value.absent(),
+    this.dCode = const Value.absent(),
+    this.code16 = const Value.absent(),
+    this.phyVcode = const Value.absent(),
+    this.isTrible = const Value.absent(),
+    this.isNotional = const Value.absent(),
+    this.subfacilityEx1 = const Value.absent(),
+    this.subHfrId = const Value.absent(),
+  });
+  static Insertable<HealthSubFacilityData> custom({
+    Expression<int>? sid,
+    Expression<String>? nameE,
+    Expression<String>? nameG,
+    Expression<String>? pid,
+    Expression<String>? tCode,
+    Expression<String>? dCode,
+    Expression<String>? code16,
+    Expression<String>? phyVcode,
+    Expression<String>? isTrible,
+    Expression<String>? isNotional,
+    Expression<String>? subfacilityEx1,
+    Expression<String>? subHfrId,
+  }) {
+    return RawValuesInsertable({
+      if (sid != null) 'sid': sid,
+      if (nameE != null) 'name_e': nameE,
+      if (nameG != null) 'name_g': nameG,
+      if (pid != null) 'pid': pid,
+      if (tCode != null) 't_code': tCode,
+      if (dCode != null) 'd_code': dCode,
+      if (code16 != null) 'code_16': code16,
+      if (phyVcode != null) 'phy_vcode': phyVcode,
+      if (isTrible != null) 'is_trible': isTrible,
+      if (isNotional != null) 'is_notional': isNotional,
+      if (subfacilityEx1 != null) 'subfacility_ex1': subfacilityEx1,
+      if (subHfrId != null) 'SUB_HFR_ID': subHfrId,
+    });
+  }
+
+  HealthSubFacilityCompanion copyWith({
+    Value<int>? sid,
+    Value<String?>? nameE,
+    Value<String?>? nameG,
+    Value<String?>? pid,
+    Value<String?>? tCode,
+    Value<String?>? dCode,
+    Value<String?>? code16,
+    Value<String?>? phyVcode,
+    Value<String?>? isTrible,
+    Value<String?>? isNotional,
+    Value<String?>? subfacilityEx1,
+    Value<String?>? subHfrId,
+  }) {
+    return HealthSubFacilityCompanion(
+      sid: sid ?? this.sid,
+      nameE: nameE ?? this.nameE,
+      nameG: nameG ?? this.nameG,
+      pid: pid ?? this.pid,
+      tCode: tCode ?? this.tCode,
+      dCode: dCode ?? this.dCode,
+      code16: code16 ?? this.code16,
+      phyVcode: phyVcode ?? this.phyVcode,
+      isTrible: isTrible ?? this.isTrible,
+      isNotional: isNotional ?? this.isNotional,
+      subfacilityEx1: subfacilityEx1 ?? this.subfacilityEx1,
+      subHfrId: subHfrId ?? this.subHfrId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sid.present) {
+      map['sid'] = Variable<int>(sid.value);
+    }
+    if (nameE.present) {
+      map['name_e'] = Variable<String>(nameE.value);
+    }
+    if (nameG.present) {
+      map['name_g'] = Variable<String>(nameG.value);
+    }
+    if (pid.present) {
+      map['pid'] = Variable<String>(pid.value);
+    }
+    if (tCode.present) {
+      map['t_code'] = Variable<String>(tCode.value);
+    }
+    if (dCode.present) {
+      map['d_code'] = Variable<String>(dCode.value);
+    }
+    if (code16.present) {
+      map['code_16'] = Variable<String>(code16.value);
+    }
+    if (phyVcode.present) {
+      map['phy_vcode'] = Variable<String>(phyVcode.value);
+    }
+    if (isTrible.present) {
+      map['is_trible'] = Variable<String>(isTrible.value);
+    }
+    if (isNotional.present) {
+      map['is_notional'] = Variable<String>(isNotional.value);
+    }
+    if (subfacilityEx1.present) {
+      map['subfacility_ex1'] = Variable<String>(subfacilityEx1.value);
+    }
+    if (subHfrId.present) {
+      map['SUB_HFR_ID'] = Variable<String>(subHfrId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthSubFacilityCompanion(')
+          ..write('sid: $sid, ')
+          ..write('nameE: $nameE, ')
+          ..write('nameG: $nameG, ')
+          ..write('pid: $pid, ')
+          ..write('tCode: $tCode, ')
+          ..write('dCode: $dCode, ')
+          ..write('code16: $code16, ')
+          ..write('phyVcode: $phyVcode, ')
+          ..write('isTrible: $isTrible, ')
+          ..write('isNotional: $isNotional, ')
+          ..write('subfacilityEx1: $subfacilityEx1, ')
+          ..write('subHfrId: $subHfrId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HealthFacilitiesTable extends HealthFacilities
+    with TableInfo<$HealthFacilitiesTable, HealthFacility> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HealthFacilitiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _pidMeta = const VerificationMeta('pid');
+  @override
+  late final GeneratedColumn<int> pid = GeneratedColumn<int>(
+    'pid',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameEMeta = const VerificationMeta('nameE');
+  @override
+  late final GeneratedColumn<String> nameE = GeneratedColumn<String>(
+    'name_e',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameGMeta = const VerificationMeta('nameG');
+  @override
+  late final GeneratedColumn<String> nameG = GeneratedColumn<String>(
+    'name_g',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cidMeta = const VerificationMeta('cid');
+  @override
+  late final GeneratedColumn<String> cid = GeneratedColumn<String>(
+    'cid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dcodeMeta = const VerificationMeta('dcode');
+  @override
+  late final GeneratedColumn<String> dcode = GeneratedColumn<String>(
+    'dcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tcodeMeta = const VerificationMeta('tcode');
+  @override
+  late final GeneratedColumn<String> tcode = GeneratedColumn<String>(
+    'tcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bidMeta = const VerificationMeta('bid');
+  @override
+  late final GeneratedColumn<String> bid = GeneratedColumn<String>(
+    'bid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _code16Meta = const VerificationMeta('code16');
+  @override
+  late final GeneratedColumn<String> code16 = GeneratedColumn<String>(
+    'code16',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phyVcodeMeta = const VerificationMeta(
+    'phyVcode',
+  );
+  @override
+  late final GeneratedColumn<String> phyVcode = GeneratedColumn<String>(
+    'phy_vcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _facilityTypeMeta = const VerificationMeta(
+    'facilityType',
+  );
+  @override
+  late final GeneratedColumn<String> facilityType = GeneratedColumn<String>(
+    'facility_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isTribleMeta = const VerificationMeta(
+    'isTrible',
+  );
+  @override
+  late final GeneratedColumn<String> isTrible = GeneratedColumn<String>(
+    'is_trible',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isNotionalMeta = const VerificationMeta(
+    'isNotional',
+  );
+  @override
+  late final GeneratedColumn<String> isNotional = GeneratedColumn<String>(
+    'is_notional',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _facilityEx1Meta = const VerificationMeta(
+    'facilityEx1',
+  );
+  @override
+  late final GeneratedColumn<String> facilityEx1 = GeneratedColumn<String>(
+    'facility_ex1',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hfrIdMeta = const VerificationMeta('hfrId');
+  @override
+  late final GeneratedColumn<String> hfrId = GeneratedColumn<String>(
+    'hfr_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    pid,
+    nameE,
+    nameG,
+    cid,
+    dcode,
+    tcode,
+    bid,
+    code16,
+    phyVcode,
+    facilityType,
+    isTrible,
+    isNotional,
+    facilityEx1,
+    hfrId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'health_facllity';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HealthFacility> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('pid')) {
+      context.handle(
+        _pidMeta,
+        pid.isAcceptableOrUnknown(data['pid']!, _pidMeta),
+      );
+    }
+    if (data.containsKey('name_e')) {
+      context.handle(
+        _nameEMeta,
+        nameE.isAcceptableOrUnknown(data['name_e']!, _nameEMeta),
+      );
+    }
+    if (data.containsKey('name_g')) {
+      context.handle(
+        _nameGMeta,
+        nameG.isAcceptableOrUnknown(data['name_g']!, _nameGMeta),
+      );
+    }
+    if (data.containsKey('cid')) {
+      context.handle(
+        _cidMeta,
+        cid.isAcceptableOrUnknown(data['cid']!, _cidMeta),
+      );
+    }
+    if (data.containsKey('dcode')) {
+      context.handle(
+        _dcodeMeta,
+        dcode.isAcceptableOrUnknown(data['dcode']!, _dcodeMeta),
+      );
+    }
+    if (data.containsKey('tcode')) {
+      context.handle(
+        _tcodeMeta,
+        tcode.isAcceptableOrUnknown(data['tcode']!, _tcodeMeta),
+      );
+    }
+    if (data.containsKey('bid')) {
+      context.handle(
+        _bidMeta,
+        bid.isAcceptableOrUnknown(data['bid']!, _bidMeta),
+      );
+    }
+    if (data.containsKey('code16')) {
+      context.handle(
+        _code16Meta,
+        code16.isAcceptableOrUnknown(data['code16']!, _code16Meta),
+      );
+    }
+    if (data.containsKey('phy_vcode')) {
+      context.handle(
+        _phyVcodeMeta,
+        phyVcode.isAcceptableOrUnknown(data['phy_vcode']!, _phyVcodeMeta),
+      );
+    }
+    if (data.containsKey('facility_type')) {
+      context.handle(
+        _facilityTypeMeta,
+        facilityType.isAcceptableOrUnknown(
+          data['facility_type']!,
+          _facilityTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_trible')) {
+      context.handle(
+        _isTribleMeta,
+        isTrible.isAcceptableOrUnknown(data['is_trible']!, _isTribleMeta),
+      );
+    }
+    if (data.containsKey('is_notional')) {
+      context.handle(
+        _isNotionalMeta,
+        isNotional.isAcceptableOrUnknown(data['is_notional']!, _isNotionalMeta),
+      );
+    }
+    if (data.containsKey('facility_ex1')) {
+      context.handle(
+        _facilityEx1Meta,
+        facilityEx1.isAcceptableOrUnknown(
+          data['facility_ex1']!,
+          _facilityEx1Meta,
+        ),
+      );
+    }
+    if (data.containsKey('hfr_id')) {
+      context.handle(
+        _hfrIdMeta,
+        hfrId.isAcceptableOrUnknown(data['hfr_id']!, _hfrIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {pid};
+  @override
+  HealthFacility map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HealthFacility(
+      pid: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pid'],
+      )!,
+      nameE: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_e'],
+      ),
+      nameG: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_g'],
+      ),
+      cid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cid'],
+      ),
+      dcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dcode'],
+      ),
+      tcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tcode'],
+      ),
+      bid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bid'],
+      ),
+      code16: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code16'],
+      ),
+      phyVcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phy_vcode'],
+      ),
+      facilityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}facility_type'],
+      ),
+      isTrible: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}is_trible'],
+      ),
+      isNotional: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}is_notional'],
+      ),
+      facilityEx1: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}facility_ex1'],
+      ),
+      hfrId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hfr_id'],
+      ),
+    );
+  }
+
+  @override
+  $HealthFacilitiesTable createAlias(String alias) {
+    return $HealthFacilitiesTable(attachedDatabase, alias);
+  }
+}
+
+class HealthFacility extends DataClass implements Insertable<HealthFacility> {
+  final int pid;
+  final String? nameE;
+  final String? nameG;
+  final String? cid;
+  final String? dcode;
+  final String? tcode;
+  final String? bid;
+  final String? code16;
+  final String? phyVcode;
+  final String? facilityType;
+  final String? isTrible;
+  final String? isNotional;
+  final String? facilityEx1;
+  final String? hfrId;
+  const HealthFacility({
+    required this.pid,
+    this.nameE,
+    this.nameG,
+    this.cid,
+    this.dcode,
+    this.tcode,
+    this.bid,
+    this.code16,
+    this.phyVcode,
+    this.facilityType,
+    this.isTrible,
+    this.isNotional,
+    this.facilityEx1,
+    this.hfrId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['pid'] = Variable<int>(pid);
+    if (!nullToAbsent || nameE != null) {
+      map['name_e'] = Variable<String>(nameE);
+    }
+    if (!nullToAbsent || nameG != null) {
+      map['name_g'] = Variable<String>(nameG);
+    }
+    if (!nullToAbsent || cid != null) {
+      map['cid'] = Variable<String>(cid);
+    }
+    if (!nullToAbsent || dcode != null) {
+      map['dcode'] = Variable<String>(dcode);
+    }
+    if (!nullToAbsent || tcode != null) {
+      map['tcode'] = Variable<String>(tcode);
+    }
+    if (!nullToAbsent || bid != null) {
+      map['bid'] = Variable<String>(bid);
+    }
+    if (!nullToAbsent || code16 != null) {
+      map['code16'] = Variable<String>(code16);
+    }
+    if (!nullToAbsent || phyVcode != null) {
+      map['phy_vcode'] = Variable<String>(phyVcode);
+    }
+    if (!nullToAbsent || facilityType != null) {
+      map['facility_type'] = Variable<String>(facilityType);
+    }
+    if (!nullToAbsent || isTrible != null) {
+      map['is_trible'] = Variable<String>(isTrible);
+    }
+    if (!nullToAbsent || isNotional != null) {
+      map['is_notional'] = Variable<String>(isNotional);
+    }
+    if (!nullToAbsent || facilityEx1 != null) {
+      map['facility_ex1'] = Variable<String>(facilityEx1);
+    }
+    if (!nullToAbsent || hfrId != null) {
+      map['hfr_id'] = Variable<String>(hfrId);
+    }
+    return map;
+  }
+
+  HealthFacilitiesCompanion toCompanion(bool nullToAbsent) {
+    return HealthFacilitiesCompanion(
+      pid: Value(pid),
+      nameE: nameE == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameE),
+      nameG: nameG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameG),
+      cid: cid == null && nullToAbsent ? const Value.absent() : Value(cid),
+      dcode: dcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dcode),
+      tcode: tcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tcode),
+      bid: bid == null && nullToAbsent ? const Value.absent() : Value(bid),
+      code16: code16 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(code16),
+      phyVcode: phyVcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phyVcode),
+      facilityType: facilityType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(facilityType),
+      isTrible: isTrible == null && nullToAbsent
+          ? const Value.absent()
+          : Value(isTrible),
+      isNotional: isNotional == null && nullToAbsent
+          ? const Value.absent()
+          : Value(isNotional),
+      facilityEx1: facilityEx1 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(facilityEx1),
+      hfrId: hfrId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hfrId),
+    );
+  }
+
+  factory HealthFacility.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HealthFacility(
+      pid: serializer.fromJson<int>(json['pid']),
+      nameE: serializer.fromJson<String?>(json['nameE']),
+      nameG: serializer.fromJson<String?>(json['nameG']),
+      cid: serializer.fromJson<String?>(json['cid']),
+      dcode: serializer.fromJson<String?>(json['dcode']),
+      tcode: serializer.fromJson<String?>(json['tcode']),
+      bid: serializer.fromJson<String?>(json['bid']),
+      code16: serializer.fromJson<String?>(json['code16']),
+      phyVcode: serializer.fromJson<String?>(json['phyVcode']),
+      facilityType: serializer.fromJson<String?>(json['facilityType']),
+      isTrible: serializer.fromJson<String?>(json['isTrible']),
+      isNotional: serializer.fromJson<String?>(json['isNotional']),
+      facilityEx1: serializer.fromJson<String?>(json['facilityEx1']),
+      hfrId: serializer.fromJson<String?>(json['hfrId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'pid': serializer.toJson<int>(pid),
+      'nameE': serializer.toJson<String?>(nameE),
+      'nameG': serializer.toJson<String?>(nameG),
+      'cid': serializer.toJson<String?>(cid),
+      'dcode': serializer.toJson<String?>(dcode),
+      'tcode': serializer.toJson<String?>(tcode),
+      'bid': serializer.toJson<String?>(bid),
+      'code16': serializer.toJson<String?>(code16),
+      'phyVcode': serializer.toJson<String?>(phyVcode),
+      'facilityType': serializer.toJson<String?>(facilityType),
+      'isTrible': serializer.toJson<String?>(isTrible),
+      'isNotional': serializer.toJson<String?>(isNotional),
+      'facilityEx1': serializer.toJson<String?>(facilityEx1),
+      'hfrId': serializer.toJson<String?>(hfrId),
+    };
+  }
+
+  HealthFacility copyWith({
+    int? pid,
+    Value<String?> nameE = const Value.absent(),
+    Value<String?> nameG = const Value.absent(),
+    Value<String?> cid = const Value.absent(),
+    Value<String?> dcode = const Value.absent(),
+    Value<String?> tcode = const Value.absent(),
+    Value<String?> bid = const Value.absent(),
+    Value<String?> code16 = const Value.absent(),
+    Value<String?> phyVcode = const Value.absent(),
+    Value<String?> facilityType = const Value.absent(),
+    Value<String?> isTrible = const Value.absent(),
+    Value<String?> isNotional = const Value.absent(),
+    Value<String?> facilityEx1 = const Value.absent(),
+    Value<String?> hfrId = const Value.absent(),
+  }) => HealthFacility(
+    pid: pid ?? this.pid,
+    nameE: nameE.present ? nameE.value : this.nameE,
+    nameG: nameG.present ? nameG.value : this.nameG,
+    cid: cid.present ? cid.value : this.cid,
+    dcode: dcode.present ? dcode.value : this.dcode,
+    tcode: tcode.present ? tcode.value : this.tcode,
+    bid: bid.present ? bid.value : this.bid,
+    code16: code16.present ? code16.value : this.code16,
+    phyVcode: phyVcode.present ? phyVcode.value : this.phyVcode,
+    facilityType: facilityType.present ? facilityType.value : this.facilityType,
+    isTrible: isTrible.present ? isTrible.value : this.isTrible,
+    isNotional: isNotional.present ? isNotional.value : this.isNotional,
+    facilityEx1: facilityEx1.present ? facilityEx1.value : this.facilityEx1,
+    hfrId: hfrId.present ? hfrId.value : this.hfrId,
+  );
+  HealthFacility copyWithCompanion(HealthFacilitiesCompanion data) {
+    return HealthFacility(
+      pid: data.pid.present ? data.pid.value : this.pid,
+      nameE: data.nameE.present ? data.nameE.value : this.nameE,
+      nameG: data.nameG.present ? data.nameG.value : this.nameG,
+      cid: data.cid.present ? data.cid.value : this.cid,
+      dcode: data.dcode.present ? data.dcode.value : this.dcode,
+      tcode: data.tcode.present ? data.tcode.value : this.tcode,
+      bid: data.bid.present ? data.bid.value : this.bid,
+      code16: data.code16.present ? data.code16.value : this.code16,
+      phyVcode: data.phyVcode.present ? data.phyVcode.value : this.phyVcode,
+      facilityType: data.facilityType.present
+          ? data.facilityType.value
+          : this.facilityType,
+      isTrible: data.isTrible.present ? data.isTrible.value : this.isTrible,
+      isNotional: data.isNotional.present
+          ? data.isNotional.value
+          : this.isNotional,
+      facilityEx1: data.facilityEx1.present
+          ? data.facilityEx1.value
+          : this.facilityEx1,
+      hfrId: data.hfrId.present ? data.hfrId.value : this.hfrId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthFacility(')
+          ..write('pid: $pid, ')
+          ..write('nameE: $nameE, ')
+          ..write('nameG: $nameG, ')
+          ..write('cid: $cid, ')
+          ..write('dcode: $dcode, ')
+          ..write('tcode: $tcode, ')
+          ..write('bid: $bid, ')
+          ..write('code16: $code16, ')
+          ..write('phyVcode: $phyVcode, ')
+          ..write('facilityType: $facilityType, ')
+          ..write('isTrible: $isTrible, ')
+          ..write('isNotional: $isNotional, ')
+          ..write('facilityEx1: $facilityEx1, ')
+          ..write('hfrId: $hfrId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    pid,
+    nameE,
+    nameG,
+    cid,
+    dcode,
+    tcode,
+    bid,
+    code16,
+    phyVcode,
+    facilityType,
+    isTrible,
+    isNotional,
+    facilityEx1,
+    hfrId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HealthFacility &&
+          other.pid == this.pid &&
+          other.nameE == this.nameE &&
+          other.nameG == this.nameG &&
+          other.cid == this.cid &&
+          other.dcode == this.dcode &&
+          other.tcode == this.tcode &&
+          other.bid == this.bid &&
+          other.code16 == this.code16 &&
+          other.phyVcode == this.phyVcode &&
+          other.facilityType == this.facilityType &&
+          other.isTrible == this.isTrible &&
+          other.isNotional == this.isNotional &&
+          other.facilityEx1 == this.facilityEx1 &&
+          other.hfrId == this.hfrId);
+}
+
+class HealthFacilitiesCompanion extends UpdateCompanion<HealthFacility> {
+  final Value<int> pid;
+  final Value<String?> nameE;
+  final Value<String?> nameG;
+  final Value<String?> cid;
+  final Value<String?> dcode;
+  final Value<String?> tcode;
+  final Value<String?> bid;
+  final Value<String?> code16;
+  final Value<String?> phyVcode;
+  final Value<String?> facilityType;
+  final Value<String?> isTrible;
+  final Value<String?> isNotional;
+  final Value<String?> facilityEx1;
+  final Value<String?> hfrId;
+  const HealthFacilitiesCompanion({
+    this.pid = const Value.absent(),
+    this.nameE = const Value.absent(),
+    this.nameG = const Value.absent(),
+    this.cid = const Value.absent(),
+    this.dcode = const Value.absent(),
+    this.tcode = const Value.absent(),
+    this.bid = const Value.absent(),
+    this.code16 = const Value.absent(),
+    this.phyVcode = const Value.absent(),
+    this.facilityType = const Value.absent(),
+    this.isTrible = const Value.absent(),
+    this.isNotional = const Value.absent(),
+    this.facilityEx1 = const Value.absent(),
+    this.hfrId = const Value.absent(),
+  });
+  HealthFacilitiesCompanion.insert({
+    this.pid = const Value.absent(),
+    this.nameE = const Value.absent(),
+    this.nameG = const Value.absent(),
+    this.cid = const Value.absent(),
+    this.dcode = const Value.absent(),
+    this.tcode = const Value.absent(),
+    this.bid = const Value.absent(),
+    this.code16 = const Value.absent(),
+    this.phyVcode = const Value.absent(),
+    this.facilityType = const Value.absent(),
+    this.isTrible = const Value.absent(),
+    this.isNotional = const Value.absent(),
+    this.facilityEx1 = const Value.absent(),
+    this.hfrId = const Value.absent(),
+  });
+  static Insertable<HealthFacility> custom({
+    Expression<int>? pid,
+    Expression<String>? nameE,
+    Expression<String>? nameG,
+    Expression<String>? cid,
+    Expression<String>? dcode,
+    Expression<String>? tcode,
+    Expression<String>? bid,
+    Expression<String>? code16,
+    Expression<String>? phyVcode,
+    Expression<String>? facilityType,
+    Expression<String>? isTrible,
+    Expression<String>? isNotional,
+    Expression<String>? facilityEx1,
+    Expression<String>? hfrId,
+  }) {
+    return RawValuesInsertable({
+      if (pid != null) 'pid': pid,
+      if (nameE != null) 'name_e': nameE,
+      if (nameG != null) 'name_g': nameG,
+      if (cid != null) 'cid': cid,
+      if (dcode != null) 'dcode': dcode,
+      if (tcode != null) 'tcode': tcode,
+      if (bid != null) 'bid': bid,
+      if (code16 != null) 'code16': code16,
+      if (phyVcode != null) 'phy_vcode': phyVcode,
+      if (facilityType != null) 'facility_type': facilityType,
+      if (isTrible != null) 'is_trible': isTrible,
+      if (isNotional != null) 'is_notional': isNotional,
+      if (facilityEx1 != null) 'facility_ex1': facilityEx1,
+      if (hfrId != null) 'hfr_id': hfrId,
+    });
+  }
+
+  HealthFacilitiesCompanion copyWith({
+    Value<int>? pid,
+    Value<String?>? nameE,
+    Value<String?>? nameG,
+    Value<String?>? cid,
+    Value<String?>? dcode,
+    Value<String?>? tcode,
+    Value<String?>? bid,
+    Value<String?>? code16,
+    Value<String?>? phyVcode,
+    Value<String?>? facilityType,
+    Value<String?>? isTrible,
+    Value<String?>? isNotional,
+    Value<String?>? facilityEx1,
+    Value<String?>? hfrId,
+  }) {
+    return HealthFacilitiesCompanion(
+      pid: pid ?? this.pid,
+      nameE: nameE ?? this.nameE,
+      nameG: nameG ?? this.nameG,
+      cid: cid ?? this.cid,
+      dcode: dcode ?? this.dcode,
+      tcode: tcode ?? this.tcode,
+      bid: bid ?? this.bid,
+      code16: code16 ?? this.code16,
+      phyVcode: phyVcode ?? this.phyVcode,
+      facilityType: facilityType ?? this.facilityType,
+      isTrible: isTrible ?? this.isTrible,
+      isNotional: isNotional ?? this.isNotional,
+      facilityEx1: facilityEx1 ?? this.facilityEx1,
+      hfrId: hfrId ?? this.hfrId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (pid.present) {
+      map['pid'] = Variable<int>(pid.value);
+    }
+    if (nameE.present) {
+      map['name_e'] = Variable<String>(nameE.value);
+    }
+    if (nameG.present) {
+      map['name_g'] = Variable<String>(nameG.value);
+    }
+    if (cid.present) {
+      map['cid'] = Variable<String>(cid.value);
+    }
+    if (dcode.present) {
+      map['dcode'] = Variable<String>(dcode.value);
+    }
+    if (tcode.present) {
+      map['tcode'] = Variable<String>(tcode.value);
+    }
+    if (bid.present) {
+      map['bid'] = Variable<String>(bid.value);
+    }
+    if (code16.present) {
+      map['code16'] = Variable<String>(code16.value);
+    }
+    if (phyVcode.present) {
+      map['phy_vcode'] = Variable<String>(phyVcode.value);
+    }
+    if (facilityType.present) {
+      map['facility_type'] = Variable<String>(facilityType.value);
+    }
+    if (isTrible.present) {
+      map['is_trible'] = Variable<String>(isTrible.value);
+    }
+    if (isNotional.present) {
+      map['is_notional'] = Variable<String>(isNotional.value);
+    }
+    if (facilityEx1.present) {
+      map['facility_ex1'] = Variable<String>(facilityEx1.value);
+    }
+    if (hfrId.present) {
+      map['hfr_id'] = Variable<String>(hfrId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthFacilitiesCompanion(')
+          ..write('pid: $pid, ')
+          ..write('nameE: $nameE, ')
+          ..write('nameG: $nameG, ')
+          ..write('cid: $cid, ')
+          ..write('dcode: $dcode, ')
+          ..write('tcode: $tcode, ')
+          ..write('bid: $bid, ')
+          ..write('code16: $code16, ')
+          ..write('phyVcode: $phyVcode, ')
+          ..write('facilityType: $facilityType, ')
+          ..write('isTrible: $isTrible, ')
+          ..write('isNotional: $isNotional, ')
+          ..write('facilityEx1: $facilityEx1, ')
+          ..write('hfrId: $hfrId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HealthblocksTable extends Healthblocks
+    with TableInfo<$HealthblocksTable, Healthblock> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HealthblocksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _pidMeta = const VerificationMeta('pid');
+  @override
+  late final GeneratedColumn<int> pid = GeneratedColumn<int>(
+    'pid',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameEMeta = const VerificationMeta('nameE');
+  @override
+  late final GeneratedColumn<String> nameE = GeneratedColumn<String>(
+    'name_e',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameGMeta = const VerificationMeta('nameG');
+  @override
+  late final GeneratedColumn<String> nameG = GeneratedColumn<String>(
+    'name_g',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hqMeta = const VerificationMeta('hq');
+  @override
+  late final GeneratedColumn<String> hq = GeneratedColumn<String>(
+    'hq',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dCodeMeta = const VerificationMeta('dCode');
+  @override
+  late final GeneratedColumn<String> dCode = GeneratedColumn<String>(
+    'd_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tCodeMeta = const VerificationMeta('tCode');
+  @override
+  late final GeneratedColumn<String> tCode = GeneratedColumn<String>(
+    't_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mddsCodeMeta = const VerificationMeta(
+    'mddsCode',
+  );
+  @override
+  late final GeneratedColumn<String> mddsCode = GeneratedColumn<String>(
+    'mdds_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _healthblockEx1Meta = const VerificationMeta(
+    'healthblockEx1',
+  );
+  @override
+  late final GeneratedColumn<String> healthblockEx1 = GeneratedColumn<String>(
+    'healthblock_ex1',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    pid,
+    nameE,
+    nameG,
+    hq,
+    dCode,
+    tCode,
+    mddsCode,
+    healthblockEx1,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'healthblock';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Healthblock> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('pid')) {
+      context.handle(
+        _pidMeta,
+        pid.isAcceptableOrUnknown(data['pid']!, _pidMeta),
+      );
+    }
+    if (data.containsKey('name_e')) {
+      context.handle(
+        _nameEMeta,
+        nameE.isAcceptableOrUnknown(data['name_e']!, _nameEMeta),
+      );
+    }
+    if (data.containsKey('name_g')) {
+      context.handle(
+        _nameGMeta,
+        nameG.isAcceptableOrUnknown(data['name_g']!, _nameGMeta),
+      );
+    }
+    if (data.containsKey('hq')) {
+      context.handle(_hqMeta, hq.isAcceptableOrUnknown(data['hq']!, _hqMeta));
+    }
+    if (data.containsKey('d_code')) {
+      context.handle(
+        _dCodeMeta,
+        dCode.isAcceptableOrUnknown(data['d_code']!, _dCodeMeta),
+      );
+    }
+    if (data.containsKey('t_code')) {
+      context.handle(
+        _tCodeMeta,
+        tCode.isAcceptableOrUnknown(data['t_code']!, _tCodeMeta),
+      );
+    }
+    if (data.containsKey('mdds_code')) {
+      context.handle(
+        _mddsCodeMeta,
+        mddsCode.isAcceptableOrUnknown(data['mdds_code']!, _mddsCodeMeta),
+      );
+    }
+    if (data.containsKey('healthblock_ex1')) {
+      context.handle(
+        _healthblockEx1Meta,
+        healthblockEx1.isAcceptableOrUnknown(
+          data['healthblock_ex1']!,
+          _healthblockEx1Meta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  Healthblock map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Healthblock(
+      pid: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pid'],
+      ),
+      nameE: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_e'],
+      ),
+      nameG: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_g'],
+      ),
+      hq: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hq'],
+      ),
+      dCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}d_code'],
+      ),
+      tCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}t_code'],
+      ),
+      mddsCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mdds_code'],
+      ),
+      healthblockEx1: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}healthblock_ex1'],
+      ),
+    );
+  }
+
+  @override
+  $HealthblocksTable createAlias(String alias) {
+    return $HealthblocksTable(attachedDatabase, alias);
+  }
+}
+
+class Healthblock extends DataClass implements Insertable<Healthblock> {
+  final int? pid;
+  final String? nameE;
+  final String? nameG;
+  final String? hq;
+  final String? dCode;
+  final String? tCode;
+  final String? mddsCode;
+  final String? healthblockEx1;
+  const Healthblock({
+    this.pid,
+    this.nameE,
+    this.nameG,
+    this.hq,
+    this.dCode,
+    this.tCode,
+    this.mddsCode,
+    this.healthblockEx1,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || pid != null) {
+      map['pid'] = Variable<int>(pid);
+    }
+    if (!nullToAbsent || nameE != null) {
+      map['name_e'] = Variable<String>(nameE);
+    }
+    if (!nullToAbsent || nameG != null) {
+      map['name_g'] = Variable<String>(nameG);
+    }
+    if (!nullToAbsent || hq != null) {
+      map['hq'] = Variable<String>(hq);
+    }
+    if (!nullToAbsent || dCode != null) {
+      map['d_code'] = Variable<String>(dCode);
+    }
+    if (!nullToAbsent || tCode != null) {
+      map['t_code'] = Variable<String>(tCode);
+    }
+    if (!nullToAbsent || mddsCode != null) {
+      map['mdds_code'] = Variable<String>(mddsCode);
+    }
+    if (!nullToAbsent || healthblockEx1 != null) {
+      map['healthblock_ex1'] = Variable<String>(healthblockEx1);
+    }
+    return map;
+  }
+
+  HealthblocksCompanion toCompanion(bool nullToAbsent) {
+    return HealthblocksCompanion(
+      pid: pid == null && nullToAbsent ? const Value.absent() : Value(pid),
+      nameE: nameE == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameE),
+      nameG: nameG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameG),
+      hq: hq == null && nullToAbsent ? const Value.absent() : Value(hq),
+      dCode: dCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dCode),
+      tCode: tCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tCode),
+      mddsCode: mddsCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mddsCode),
+      healthblockEx1: healthblockEx1 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(healthblockEx1),
+    );
+  }
+
+  factory Healthblock.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Healthblock(
+      pid: serializer.fromJson<int?>(json['pid']),
+      nameE: serializer.fromJson<String?>(json['nameE']),
+      nameG: serializer.fromJson<String?>(json['nameG']),
+      hq: serializer.fromJson<String?>(json['hq']),
+      dCode: serializer.fromJson<String?>(json['dCode']),
+      tCode: serializer.fromJson<String?>(json['tCode']),
+      mddsCode: serializer.fromJson<String?>(json['mddsCode']),
+      healthblockEx1: serializer.fromJson<String?>(json['healthblockEx1']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'pid': serializer.toJson<int?>(pid),
+      'nameE': serializer.toJson<String?>(nameE),
+      'nameG': serializer.toJson<String?>(nameG),
+      'hq': serializer.toJson<String?>(hq),
+      'dCode': serializer.toJson<String?>(dCode),
+      'tCode': serializer.toJson<String?>(tCode),
+      'mddsCode': serializer.toJson<String?>(mddsCode),
+      'healthblockEx1': serializer.toJson<String?>(healthblockEx1),
+    };
+  }
+
+  Healthblock copyWith({
+    Value<int?> pid = const Value.absent(),
+    Value<String?> nameE = const Value.absent(),
+    Value<String?> nameG = const Value.absent(),
+    Value<String?> hq = const Value.absent(),
+    Value<String?> dCode = const Value.absent(),
+    Value<String?> tCode = const Value.absent(),
+    Value<String?> mddsCode = const Value.absent(),
+    Value<String?> healthblockEx1 = const Value.absent(),
+  }) => Healthblock(
+    pid: pid.present ? pid.value : this.pid,
+    nameE: nameE.present ? nameE.value : this.nameE,
+    nameG: nameG.present ? nameG.value : this.nameG,
+    hq: hq.present ? hq.value : this.hq,
+    dCode: dCode.present ? dCode.value : this.dCode,
+    tCode: tCode.present ? tCode.value : this.tCode,
+    mddsCode: mddsCode.present ? mddsCode.value : this.mddsCode,
+    healthblockEx1: healthblockEx1.present
+        ? healthblockEx1.value
+        : this.healthblockEx1,
+  );
+  Healthblock copyWithCompanion(HealthblocksCompanion data) {
+    return Healthblock(
+      pid: data.pid.present ? data.pid.value : this.pid,
+      nameE: data.nameE.present ? data.nameE.value : this.nameE,
+      nameG: data.nameG.present ? data.nameG.value : this.nameG,
+      hq: data.hq.present ? data.hq.value : this.hq,
+      dCode: data.dCode.present ? data.dCode.value : this.dCode,
+      tCode: data.tCode.present ? data.tCode.value : this.tCode,
+      mddsCode: data.mddsCode.present ? data.mddsCode.value : this.mddsCode,
+      healthblockEx1: data.healthblockEx1.present
+          ? data.healthblockEx1.value
+          : this.healthblockEx1,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Healthblock(')
+          ..write('pid: $pid, ')
+          ..write('nameE: $nameE, ')
+          ..write('nameG: $nameG, ')
+          ..write('hq: $hq, ')
+          ..write('dCode: $dCode, ')
+          ..write('tCode: $tCode, ')
+          ..write('mddsCode: $mddsCode, ')
+          ..write('healthblockEx1: $healthblockEx1')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    pid,
+    nameE,
+    nameG,
+    hq,
+    dCode,
+    tCode,
+    mddsCode,
+    healthblockEx1,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Healthblock &&
+          other.pid == this.pid &&
+          other.nameE == this.nameE &&
+          other.nameG == this.nameG &&
+          other.hq == this.hq &&
+          other.dCode == this.dCode &&
+          other.tCode == this.tCode &&
+          other.mddsCode == this.mddsCode &&
+          other.healthblockEx1 == this.healthblockEx1);
+}
+
+class HealthblocksCompanion extends UpdateCompanion<Healthblock> {
+  final Value<int?> pid;
+  final Value<String?> nameE;
+  final Value<String?> nameG;
+  final Value<String?> hq;
+  final Value<String?> dCode;
+  final Value<String?> tCode;
+  final Value<String?> mddsCode;
+  final Value<String?> healthblockEx1;
+  final Value<int> rowid;
+  const HealthblocksCompanion({
+    this.pid = const Value.absent(),
+    this.nameE = const Value.absent(),
+    this.nameG = const Value.absent(),
+    this.hq = const Value.absent(),
+    this.dCode = const Value.absent(),
+    this.tCode = const Value.absent(),
+    this.mddsCode = const Value.absent(),
+    this.healthblockEx1 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HealthblocksCompanion.insert({
+    this.pid = const Value.absent(),
+    this.nameE = const Value.absent(),
+    this.nameG = const Value.absent(),
+    this.hq = const Value.absent(),
+    this.dCode = const Value.absent(),
+    this.tCode = const Value.absent(),
+    this.mddsCode = const Value.absent(),
+    this.healthblockEx1 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  static Insertable<Healthblock> custom({
+    Expression<int>? pid,
+    Expression<String>? nameE,
+    Expression<String>? nameG,
+    Expression<String>? hq,
+    Expression<String>? dCode,
+    Expression<String>? tCode,
+    Expression<String>? mddsCode,
+    Expression<String>? healthblockEx1,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (pid != null) 'pid': pid,
+      if (nameE != null) 'name_e': nameE,
+      if (nameG != null) 'name_g': nameG,
+      if (hq != null) 'hq': hq,
+      if (dCode != null) 'd_code': dCode,
+      if (tCode != null) 't_code': tCode,
+      if (mddsCode != null) 'mdds_code': mddsCode,
+      if (healthblockEx1 != null) 'healthblock_ex1': healthblockEx1,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HealthblocksCompanion copyWith({
+    Value<int?>? pid,
+    Value<String?>? nameE,
+    Value<String?>? nameG,
+    Value<String?>? hq,
+    Value<String?>? dCode,
+    Value<String?>? tCode,
+    Value<String?>? mddsCode,
+    Value<String?>? healthblockEx1,
+    Value<int>? rowid,
+  }) {
+    return HealthblocksCompanion(
+      pid: pid ?? this.pid,
+      nameE: nameE ?? this.nameE,
+      nameG: nameG ?? this.nameG,
+      hq: hq ?? this.hq,
+      dCode: dCode ?? this.dCode,
+      tCode: tCode ?? this.tCode,
+      mddsCode: mddsCode ?? this.mddsCode,
+      healthblockEx1: healthblockEx1 ?? this.healthblockEx1,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (pid.present) {
+      map['pid'] = Variable<int>(pid.value);
+    }
+    if (nameE.present) {
+      map['name_e'] = Variable<String>(nameE.value);
+    }
+    if (nameG.present) {
+      map['name_g'] = Variable<String>(nameG.value);
+    }
+    if (hq.present) {
+      map['hq'] = Variable<String>(hq.value);
+    }
+    if (dCode.present) {
+      map['d_code'] = Variable<String>(dCode.value);
+    }
+    if (tCode.present) {
+      map['t_code'] = Variable<String>(tCode.value);
+    }
+    if (mddsCode.present) {
+      map['mdds_code'] = Variable<String>(mddsCode.value);
+    }
+    if (healthblockEx1.present) {
+      map['healthblock_ex1'] = Variable<String>(healthblockEx1.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthblocksCompanion(')
+          ..write('pid: $pid, ')
+          ..write('nameE: $nameE, ')
+          ..write('nameG: $nameG, ')
+          ..write('hq: $hq, ')
+          ..write('dCode: $dCode, ')
+          ..write('tCode: $tCode, ')
+          ..write('mddsCode: $mddsCode, ')
+          ..write('healthblockEx1: $healthblockEx1, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $SyncProgressTableTable syncProgressTable =
+      $SyncProgressTableTable(this);
   late final $StateTable state = $StateTable(this);
   late final $ResponseDataTable responseData = $ResponseDataTable(this);
   late final $ApiLogsTable apiLogs = $ApiLogsTable(this);
   late final $AshaDetsNicTable ashaDetsNic = $AshaDetsNicTable(this);
   late final $VillageDetsTable villageDets = $VillageDetsTable(this);
   late final $AshaDetailsTable ashaDetails = $AshaDetailsTable(this);
+  late final $VillagesTable villages = $VillagesTable(this);
+  late final $HealthSubFacilityTable healthSubFacility =
+      $HealthSubFacilityTable(this);
+  late final $HealthFacilitiesTable healthFacilities = $HealthFacilitiesTable(
+    this,
+  );
+  late final $HealthblocksTable healthblocks = $HealthblocksTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    syncProgressTable,
     state,
     responseData,
     apiLogs,
     ashaDetsNic,
     villageDets,
     ashaDetails,
+    villages,
+    healthSubFacility,
+    healthFacilities,
+    healthblocks,
   ];
 }
 
+typedef $$SyncProgressTableTableCreateCompanionBuilder =
+    SyncProgressTableCompanion Function({
+      Value<int> id,
+      required String apiName,
+      required int stepIndex,
+      Value<int> innerIndex,
+      Value<bool> isCompleted,
+      Value<DateTime> updatedAt,
+    });
+typedef $$SyncProgressTableTableUpdateCompanionBuilder =
+    SyncProgressTableCompanion Function({
+      Value<int> id,
+      Value<String> apiName,
+      Value<int> stepIndex,
+      Value<int> innerIndex,
+      Value<bool> isCompleted,
+      Value<DateTime> updatedAt,
+    });
+
+class $$SyncProgressTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncProgressTableTable> {
+  $$SyncProgressTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get apiName => $composableBuilder(
+    column: $table.apiName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stepIndex => $composableBuilder(
+    column: $table.stepIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get innerIndex => $composableBuilder(
+    column: $table.innerIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCompleted => $composableBuilder(
+    column: $table.isCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncProgressTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncProgressTableTable> {
+  $$SyncProgressTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get apiName => $composableBuilder(
+    column: $table.apiName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stepIndex => $composableBuilder(
+    column: $table.stepIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get innerIndex => $composableBuilder(
+    column: $table.innerIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCompleted => $composableBuilder(
+    column: $table.isCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncProgressTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncProgressTableTable> {
+  $$SyncProgressTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get apiName =>
+      $composableBuilder(column: $table.apiName, builder: (column) => column);
+
+  GeneratedColumn<int> get stepIndex =>
+      $composableBuilder(column: $table.stepIndex, builder: (column) => column);
+
+  GeneratedColumn<int> get innerIndex => $composableBuilder(
+    column: $table.innerIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCompleted => $composableBuilder(
+    column: $table.isCompleted,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SyncProgressTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncProgressTableTable,
+          SyncProgress,
+          $$SyncProgressTableTableFilterComposer,
+          $$SyncProgressTableTableOrderingComposer,
+          $$SyncProgressTableTableAnnotationComposer,
+          $$SyncProgressTableTableCreateCompanionBuilder,
+          $$SyncProgressTableTableUpdateCompanionBuilder,
+          (
+            SyncProgress,
+            BaseReferences<
+              _$AppDatabase,
+              $SyncProgressTableTable,
+              SyncProgress
+            >,
+          ),
+          SyncProgress,
+          PrefetchHooks Function()
+        > {
+  $$SyncProgressTableTableTableManager(
+    _$AppDatabase db,
+    $SyncProgressTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncProgressTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncProgressTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncProgressTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> apiName = const Value.absent(),
+                Value<int> stepIndex = const Value.absent(),
+                Value<int> innerIndex = const Value.absent(),
+                Value<bool> isCompleted = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => SyncProgressTableCompanion(
+                id: id,
+                apiName: apiName,
+                stepIndex: stepIndex,
+                innerIndex: innerIndex,
+                isCompleted: isCompleted,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String apiName,
+                required int stepIndex,
+                Value<int> innerIndex = const Value.absent(),
+                Value<bool> isCompleted = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => SyncProgressTableCompanion.insert(
+                id: id,
+                apiName: apiName,
+                stepIndex: stepIndex,
+                innerIndex: innerIndex,
+                isCompleted: isCompleted,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncProgressTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncProgressTableTable,
+      SyncProgress,
+      $$SyncProgressTableTableFilterComposer,
+      $$SyncProgressTableTableOrderingComposer,
+      $$SyncProgressTableTableAnnotationComposer,
+      $$SyncProgressTableTableCreateCompanionBuilder,
+      $$SyncProgressTableTableUpdateCompanionBuilder,
+      (
+        SyncProgress,
+        BaseReferences<_$AppDatabase, $SyncProgressTableTable, SyncProgress>,
+      ),
+      SyncProgress,
+      PrefetchHooks Function()
+    >;
 typedef $$StateTableCreateCompanionBuilder =
     StateCompanion Function({
       required String stateNameEn,
@@ -7733,6 +11175,8 @@ typedef $$AshaDetsNicTableCreateCompanionBuilder =
       required String ANM_ID,
       required String hprId,
       required String gender,
+      required String healthSubFacilityMapped,
+      required String totalVillageMapped,
       Value<int> rowid,
     });
 typedef $$AshaDetsNicTableUpdateCompanionBuilder =
@@ -7766,6 +11210,8 @@ typedef $$AshaDetsNicTableUpdateCompanionBuilder =
       Value<String> ANM_ID,
       Value<String> hprId,
       Value<String> gender,
+      Value<String> healthSubFacilityMapped,
+      Value<String> totalVillageMapped,
       Value<int> rowid,
     });
 
@@ -7920,6 +11366,16 @@ class $$AshaDetsNicTableFilterComposer
 
   ColumnFilters<String> get gender => $composableBuilder(
     column: $table.gender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get healthSubFacilityMapped => $composableBuilder(
+    column: $table.healthSubFacilityMapped,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get totalVillageMapped => $composableBuilder(
+    column: $table.totalVillageMapped,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8077,6 +11533,16 @@ class $$AshaDetsNicTableOrderingComposer
     column: $table.gender,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get healthSubFacilityMapped => $composableBuilder(
+    column: $table.healthSubFacilityMapped,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get totalVillageMapped => $composableBuilder(
+    column: $table.totalVillageMapped,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AshaDetsNicTableAnnotationComposer
@@ -8204,6 +11670,16 @@ class $$AshaDetsNicTableAnnotationComposer
 
   GeneratedColumn<String> get gender =>
       $composableBuilder(column: $table.gender, builder: (column) => column);
+
+  GeneratedColumn<String> get healthSubFacilityMapped => $composableBuilder(
+    column: $table.healthSubFacilityMapped,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get totalVillageMapped => $composableBuilder(
+    column: $table.totalVillageMapped,
+    builder: (column) => column,
+  );
 }
 
 class $$AshaDetsNicTableTableManager
@@ -8266,6 +11742,8 @@ class $$AshaDetsNicTableTableManager
                 Value<String> ANM_ID = const Value.absent(),
                 Value<String> hprId = const Value.absent(),
                 Value<String> gender = const Value.absent(),
+                Value<String> healthSubFacilityMapped = const Value.absent(),
+                Value<String> totalVillageMapped = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AshaDetsNicCompanion(
                 stateCode: stateCode,
@@ -8297,6 +11775,8 @@ class $$AshaDetsNicTableTableManager
                 ANM_ID: ANM_ID,
                 hprId: hprId,
                 gender: gender,
+                healthSubFacilityMapped: healthSubFacilityMapped,
+                totalVillageMapped: totalVillageMapped,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8330,6 +11810,8 @@ class $$AshaDetsNicTableTableManager
                 required String ANM_ID,
                 required String hprId,
                 required String gender,
+                required String healthSubFacilityMapped,
+                required String totalVillageMapped,
                 Value<int> rowid = const Value.absent(),
               }) => AshaDetsNicCompanion.insert(
                 stateCode: stateCode,
@@ -8361,6 +11843,8 @@ class $$AshaDetsNicTableTableManager
                 ANM_ID: ANM_ID,
                 hprId: hprId,
                 gender: gender,
+                healthSubFacilityMapped: healthSubFacilityMapped,
+                totalVillageMapped: totalVillageMapped,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8406,9 +11890,9 @@ typedef $$VillageDetsTableCreateCompanionBuilder =
       Value<String?> transportMob,
       Value<String?> transportLandline,
       Value<String?> createdBy,
-      Value<DateTime?> createdOn,
+      Value<String?> createdOn,
       Value<String?> updatedBy,
-      Value<DateTime?> updatedOn,
+      Value<String?> updatedOn,
       Value<String?> phcName,
       Value<String?> phcAddress,
       Value<String?> fruAddress,
@@ -8454,6 +11938,8 @@ typedef $$VillageDetsTableCreateCompanionBuilder =
       Value<String?> districtCode,
       Value<String?> districtName,
       Value<int> abhaCountDownloadStatus,
+      Value<String?> stateCode,
+      Value<String?> healthFacilityType,
     });
 typedef $$VillageDetsTableUpdateCompanionBuilder =
     VillageDetsCompanion Function({
@@ -8473,9 +11959,9 @@ typedef $$VillageDetsTableUpdateCompanionBuilder =
       Value<String?> transportMob,
       Value<String?> transportLandline,
       Value<String?> createdBy,
-      Value<DateTime?> createdOn,
+      Value<String?> createdOn,
       Value<String?> updatedBy,
-      Value<DateTime?> updatedOn,
+      Value<String?> updatedOn,
       Value<String?> phcName,
       Value<String?> phcAddress,
       Value<String?> fruAddress,
@@ -8521,6 +12007,8 @@ typedef $$VillageDetsTableUpdateCompanionBuilder =
       Value<String?> districtCode,
       Value<String?> districtName,
       Value<int> abhaCountDownloadStatus,
+      Value<String?> stateCode,
+      Value<String?> healthFacilityType,
     });
 
 class $$VillageDetsTableFilterComposer
@@ -8612,7 +12100,7 @@ class $$VillageDetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get createdOn => $composableBuilder(
+  ColumnFilters<String> get createdOn => $composableBuilder(
     column: $table.createdOn,
     builder: (column) => ColumnFilters(column),
   );
@@ -8622,7 +12110,7 @@ class $$VillageDetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get updatedOn => $composableBuilder(
+  ColumnFilters<String> get updatedOn => $composableBuilder(
     column: $table.updatedOn,
     builder: (column) => ColumnFilters(column),
   );
@@ -8851,6 +12339,16 @@ class $$VillageDetsTableFilterComposer
     column: $table.abhaCountDownloadStatus,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get stateCode => $composableBuilder(
+    column: $table.stateCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get healthFacilityType => $composableBuilder(
+    column: $table.healthFacilityType,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$VillageDetsTableOrderingComposer
@@ -8942,7 +12440,7 @@ class $$VillageDetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get createdOn => $composableBuilder(
+  ColumnOrderings<String> get createdOn => $composableBuilder(
     column: $table.createdOn,
     builder: (column) => ColumnOrderings(column),
   );
@@ -8952,7 +12450,7 @@ class $$VillageDetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get updatedOn => $composableBuilder(
+  ColumnOrderings<String> get updatedOn => $composableBuilder(
     column: $table.updatedOn,
     builder: (column) => ColumnOrderings(column),
   );
@@ -9182,6 +12680,16 @@ class $$VillageDetsTableOrderingComposer
     column: $table.abhaCountDownloadStatus,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get stateCode => $composableBuilder(
+    column: $table.stateCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get healthFacilityType => $composableBuilder(
+    column: $table.healthFacilityType,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$VillageDetsTableAnnotationComposer
@@ -9263,13 +12771,13 @@ class $$VillageDetsTableAnnotationComposer
   GeneratedColumn<String> get createdBy =>
       $composableBuilder(column: $table.createdBy, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdOn =>
+  GeneratedColumn<String> get createdOn =>
       $composableBuilder(column: $table.createdOn, builder: (column) => column);
 
   GeneratedColumn<String> get updatedBy =>
       $composableBuilder(column: $table.updatedBy, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get updatedOn =>
+  GeneratedColumn<String> get updatedOn =>
       $composableBuilder(column: $table.updatedOn, builder: (column) => column);
 
   GeneratedColumn<String> get phcName =>
@@ -9471,6 +12979,14 @@ class $$VillageDetsTableAnnotationComposer
     column: $table.abhaCountDownloadStatus,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get stateCode =>
+      $composableBuilder(column: $table.stateCode, builder: (column) => column);
+
+  GeneratedColumn<String> get healthFacilityType => $composableBuilder(
+    column: $table.healthFacilityType,
+    builder: (column) => column,
+  );
 }
 
 class $$VillageDetsTableTableManager
@@ -9520,9 +13036,9 @@ class $$VillageDetsTableTableManager
                 Value<String?> transportMob = const Value.absent(),
                 Value<String?> transportLandline = const Value.absent(),
                 Value<String?> createdBy = const Value.absent(),
-                Value<DateTime?> createdOn = const Value.absent(),
+                Value<String?> createdOn = const Value.absent(),
                 Value<String?> updatedBy = const Value.absent(),
-                Value<DateTime?> updatedOn = const Value.absent(),
+                Value<String?> updatedOn = const Value.absent(),
                 Value<String?> phcName = const Value.absent(),
                 Value<String?> phcAddress = const Value.absent(),
                 Value<String?> fruAddress = const Value.absent(),
@@ -9570,6 +13086,8 @@ class $$VillageDetsTableTableManager
                 Value<String?> districtCode = const Value.absent(),
                 Value<String?> districtName = const Value.absent(),
                 Value<int> abhaCountDownloadStatus = const Value.absent(),
+                Value<String?> stateCode = const Value.absent(),
+                Value<String?> healthFacilityType = const Value.absent(),
               }) => VillageDetsCompanion(
                 id: id,
                 villageCode: villageCode,
@@ -9636,6 +13154,8 @@ class $$VillageDetsTableTableManager
                 districtCode: districtCode,
                 districtName: districtName,
                 abhaCountDownloadStatus: abhaCountDownloadStatus,
+                stateCode: stateCode,
+                healthFacilityType: healthFacilityType,
               ),
           createCompanionCallback:
               ({
@@ -9655,9 +13175,9 @@ class $$VillageDetsTableTableManager
                 Value<String?> transportMob = const Value.absent(),
                 Value<String?> transportLandline = const Value.absent(),
                 Value<String?> createdBy = const Value.absent(),
-                Value<DateTime?> createdOn = const Value.absent(),
+                Value<String?> createdOn = const Value.absent(),
                 Value<String?> updatedBy = const Value.absent(),
-                Value<DateTime?> updatedOn = const Value.absent(),
+                Value<String?> updatedOn = const Value.absent(),
                 Value<String?> phcName = const Value.absent(),
                 Value<String?> phcAddress = const Value.absent(),
                 Value<String?> fruAddress = const Value.absent(),
@@ -9705,6 +13225,8 @@ class $$VillageDetsTableTableManager
                 Value<String?> districtCode = const Value.absent(),
                 Value<String?> districtName = const Value.absent(),
                 Value<int> abhaCountDownloadStatus = const Value.absent(),
+                Value<String?> stateCode = const Value.absent(),
+                Value<String?> healthFacilityType = const Value.absent(),
               }) => VillageDetsCompanion.insert(
                 id: id,
                 villageCode: villageCode,
@@ -9771,6 +13293,8 @@ class $$VillageDetsTableTableManager
                 districtCode: districtCode,
                 districtName: districtName,
                 abhaCountDownloadStatus: abhaCountDownloadStatus,
+                stateCode: stateCode,
+                healthFacilityType: healthFacilityType,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -10020,10 +13544,1264 @@ typedef $$AshaDetailsTableProcessedTableManager =
       AshaDetail,
       PrefetchHooks Function()
     >;
+typedef $$VillagesTableCreateCompanionBuilder =
+    VillagesCompanion Function({
+      required String distCd,
+      required String talCd,
+      required String phcCd,
+      required String subPhcCd,
+      required String villageCd,
+      required String nameE,
+      required String villages1,
+      required String stateCode,
+      required String healthFacilityType,
+      Value<int> rowid,
+    });
+typedef $$VillagesTableUpdateCompanionBuilder =
+    VillagesCompanion Function({
+      Value<String> distCd,
+      Value<String> talCd,
+      Value<String> phcCd,
+      Value<String> subPhcCd,
+      Value<String> villageCd,
+      Value<String> nameE,
+      Value<String> villages1,
+      Value<String> stateCode,
+      Value<String> healthFacilityType,
+      Value<int> rowid,
+    });
+
+class $$VillagesTableFilterComposer
+    extends Composer<_$AppDatabase, $VillagesTable> {
+  $$VillagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get distCd => $composableBuilder(
+    column: $table.distCd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get talCd => $composableBuilder(
+    column: $table.talCd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phcCd => $composableBuilder(
+    column: $table.phcCd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subPhcCd => $composableBuilder(
+    column: $table.subPhcCd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get villageCd => $composableBuilder(
+    column: $table.villageCd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get villages1 => $composableBuilder(
+    column: $table.villages1,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stateCode => $composableBuilder(
+    column: $table.stateCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get healthFacilityType => $composableBuilder(
+    column: $table.healthFacilityType,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VillagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VillagesTable> {
+  $$VillagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get distCd => $composableBuilder(
+    column: $table.distCd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get talCd => $composableBuilder(
+    column: $table.talCd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phcCd => $composableBuilder(
+    column: $table.phcCd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subPhcCd => $composableBuilder(
+    column: $table.subPhcCd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get villageCd => $composableBuilder(
+    column: $table.villageCd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get villages1 => $composableBuilder(
+    column: $table.villages1,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stateCode => $composableBuilder(
+    column: $table.stateCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get healthFacilityType => $composableBuilder(
+    column: $table.healthFacilityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VillagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VillagesTable> {
+  $$VillagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get distCd =>
+      $composableBuilder(column: $table.distCd, builder: (column) => column);
+
+  GeneratedColumn<String> get talCd =>
+      $composableBuilder(column: $table.talCd, builder: (column) => column);
+
+  GeneratedColumn<String> get phcCd =>
+      $composableBuilder(column: $table.phcCd, builder: (column) => column);
+
+  GeneratedColumn<String> get subPhcCd =>
+      $composableBuilder(column: $table.subPhcCd, builder: (column) => column);
+
+  GeneratedColumn<String> get villageCd =>
+      $composableBuilder(column: $table.villageCd, builder: (column) => column);
+
+  GeneratedColumn<String> get nameE =>
+      $composableBuilder(column: $table.nameE, builder: (column) => column);
+
+  GeneratedColumn<String> get villages1 =>
+      $composableBuilder(column: $table.villages1, builder: (column) => column);
+
+  GeneratedColumn<String> get stateCode =>
+      $composableBuilder(column: $table.stateCode, builder: (column) => column);
+
+  GeneratedColumn<String> get healthFacilityType => $composableBuilder(
+    column: $table.healthFacilityType,
+    builder: (column) => column,
+  );
+}
+
+class $$VillagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VillagesTable,
+          Village,
+          $$VillagesTableFilterComposer,
+          $$VillagesTableOrderingComposer,
+          $$VillagesTableAnnotationComposer,
+          $$VillagesTableCreateCompanionBuilder,
+          $$VillagesTableUpdateCompanionBuilder,
+          (Village, BaseReferences<_$AppDatabase, $VillagesTable, Village>),
+          Village,
+          PrefetchHooks Function()
+        > {
+  $$VillagesTableTableManager(_$AppDatabase db, $VillagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VillagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VillagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VillagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> distCd = const Value.absent(),
+                Value<String> talCd = const Value.absent(),
+                Value<String> phcCd = const Value.absent(),
+                Value<String> subPhcCd = const Value.absent(),
+                Value<String> villageCd = const Value.absent(),
+                Value<String> nameE = const Value.absent(),
+                Value<String> villages1 = const Value.absent(),
+                Value<String> stateCode = const Value.absent(),
+                Value<String> healthFacilityType = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VillagesCompanion(
+                distCd: distCd,
+                talCd: talCd,
+                phcCd: phcCd,
+                subPhcCd: subPhcCd,
+                villageCd: villageCd,
+                nameE: nameE,
+                villages1: villages1,
+                stateCode: stateCode,
+                healthFacilityType: healthFacilityType,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String distCd,
+                required String talCd,
+                required String phcCd,
+                required String subPhcCd,
+                required String villageCd,
+                required String nameE,
+                required String villages1,
+                required String stateCode,
+                required String healthFacilityType,
+                Value<int> rowid = const Value.absent(),
+              }) => VillagesCompanion.insert(
+                distCd: distCd,
+                talCd: talCd,
+                phcCd: phcCd,
+                subPhcCd: subPhcCd,
+                villageCd: villageCd,
+                nameE: nameE,
+                villages1: villages1,
+                stateCode: stateCode,
+                healthFacilityType: healthFacilityType,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VillagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VillagesTable,
+      Village,
+      $$VillagesTableFilterComposer,
+      $$VillagesTableOrderingComposer,
+      $$VillagesTableAnnotationComposer,
+      $$VillagesTableCreateCompanionBuilder,
+      $$VillagesTableUpdateCompanionBuilder,
+      (Village, BaseReferences<_$AppDatabase, $VillagesTable, Village>),
+      Village,
+      PrefetchHooks Function()
+    >;
+typedef $$HealthSubFacilityTableCreateCompanionBuilder =
+    HealthSubFacilityCompanion Function({
+      Value<int> sid,
+      Value<String?> nameE,
+      Value<String?> nameG,
+      Value<String?> pid,
+      Value<String?> tCode,
+      Value<String?> dCode,
+      Value<String?> code16,
+      Value<String?> phyVcode,
+      Value<String?> isTrible,
+      Value<String?> isNotional,
+      Value<String?> subfacilityEx1,
+      Value<String?> subHfrId,
+    });
+typedef $$HealthSubFacilityTableUpdateCompanionBuilder =
+    HealthSubFacilityCompanion Function({
+      Value<int> sid,
+      Value<String?> nameE,
+      Value<String?> nameG,
+      Value<String?> pid,
+      Value<String?> tCode,
+      Value<String?> dCode,
+      Value<String?> code16,
+      Value<String?> phyVcode,
+      Value<String?> isTrible,
+      Value<String?> isNotional,
+      Value<String?> subfacilityEx1,
+      Value<String?> subHfrId,
+    });
+
+class $$HealthSubFacilityTableFilterComposer
+    extends Composer<_$AppDatabase, $HealthSubFacilityTable> {
+  $$HealthSubFacilityTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get sid => $composableBuilder(
+    column: $table.sid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameG => $composableBuilder(
+    column: $table.nameG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pid => $composableBuilder(
+    column: $table.pid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tCode => $composableBuilder(
+    column: $table.tCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dCode => $composableBuilder(
+    column: $table.dCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code16 => $composableBuilder(
+    column: $table.code16,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phyVcode => $composableBuilder(
+    column: $table.phyVcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get isTrible => $composableBuilder(
+    column: $table.isTrible,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get isNotional => $composableBuilder(
+    column: $table.isNotional,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subfacilityEx1 => $composableBuilder(
+    column: $table.subfacilityEx1,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subHfrId => $composableBuilder(
+    column: $table.subHfrId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HealthSubFacilityTableOrderingComposer
+    extends Composer<_$AppDatabase, $HealthSubFacilityTable> {
+  $$HealthSubFacilityTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get sid => $composableBuilder(
+    column: $table.sid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameG => $composableBuilder(
+    column: $table.nameG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pid => $composableBuilder(
+    column: $table.pid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tCode => $composableBuilder(
+    column: $table.tCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dCode => $composableBuilder(
+    column: $table.dCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code16 => $composableBuilder(
+    column: $table.code16,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phyVcode => $composableBuilder(
+    column: $table.phyVcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get isTrible => $composableBuilder(
+    column: $table.isTrible,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get isNotional => $composableBuilder(
+    column: $table.isNotional,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subfacilityEx1 => $composableBuilder(
+    column: $table.subfacilityEx1,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subHfrId => $composableBuilder(
+    column: $table.subHfrId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HealthSubFacilityTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HealthSubFacilityTable> {
+  $$HealthSubFacilityTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get sid =>
+      $composableBuilder(column: $table.sid, builder: (column) => column);
+
+  GeneratedColumn<String> get nameE =>
+      $composableBuilder(column: $table.nameE, builder: (column) => column);
+
+  GeneratedColumn<String> get nameG =>
+      $composableBuilder(column: $table.nameG, builder: (column) => column);
+
+  GeneratedColumn<String> get pid =>
+      $composableBuilder(column: $table.pid, builder: (column) => column);
+
+  GeneratedColumn<String> get tCode =>
+      $composableBuilder(column: $table.tCode, builder: (column) => column);
+
+  GeneratedColumn<String> get dCode =>
+      $composableBuilder(column: $table.dCode, builder: (column) => column);
+
+  GeneratedColumn<String> get code16 =>
+      $composableBuilder(column: $table.code16, builder: (column) => column);
+
+  GeneratedColumn<String> get phyVcode =>
+      $composableBuilder(column: $table.phyVcode, builder: (column) => column);
+
+  GeneratedColumn<String> get isTrible =>
+      $composableBuilder(column: $table.isTrible, builder: (column) => column);
+
+  GeneratedColumn<String> get isNotional => $composableBuilder(
+    column: $table.isNotional,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get subfacilityEx1 => $composableBuilder(
+    column: $table.subfacilityEx1,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get subHfrId =>
+      $composableBuilder(column: $table.subHfrId, builder: (column) => column);
+}
+
+class $$HealthSubFacilityTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HealthSubFacilityTable,
+          HealthSubFacilityData,
+          $$HealthSubFacilityTableFilterComposer,
+          $$HealthSubFacilityTableOrderingComposer,
+          $$HealthSubFacilityTableAnnotationComposer,
+          $$HealthSubFacilityTableCreateCompanionBuilder,
+          $$HealthSubFacilityTableUpdateCompanionBuilder,
+          (
+            HealthSubFacilityData,
+            BaseReferences<
+              _$AppDatabase,
+              $HealthSubFacilityTable,
+              HealthSubFacilityData
+            >,
+          ),
+          HealthSubFacilityData,
+          PrefetchHooks Function()
+        > {
+  $$HealthSubFacilityTableTableManager(
+    _$AppDatabase db,
+    $HealthSubFacilityTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HealthSubFacilityTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HealthSubFacilityTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HealthSubFacilityTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> sid = const Value.absent(),
+                Value<String?> nameE = const Value.absent(),
+                Value<String?> nameG = const Value.absent(),
+                Value<String?> pid = const Value.absent(),
+                Value<String?> tCode = const Value.absent(),
+                Value<String?> dCode = const Value.absent(),
+                Value<String?> code16 = const Value.absent(),
+                Value<String?> phyVcode = const Value.absent(),
+                Value<String?> isTrible = const Value.absent(),
+                Value<String?> isNotional = const Value.absent(),
+                Value<String?> subfacilityEx1 = const Value.absent(),
+                Value<String?> subHfrId = const Value.absent(),
+              }) => HealthSubFacilityCompanion(
+                sid: sid,
+                nameE: nameE,
+                nameG: nameG,
+                pid: pid,
+                tCode: tCode,
+                dCode: dCode,
+                code16: code16,
+                phyVcode: phyVcode,
+                isTrible: isTrible,
+                isNotional: isNotional,
+                subfacilityEx1: subfacilityEx1,
+                subHfrId: subHfrId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> sid = const Value.absent(),
+                Value<String?> nameE = const Value.absent(),
+                Value<String?> nameG = const Value.absent(),
+                Value<String?> pid = const Value.absent(),
+                Value<String?> tCode = const Value.absent(),
+                Value<String?> dCode = const Value.absent(),
+                Value<String?> code16 = const Value.absent(),
+                Value<String?> phyVcode = const Value.absent(),
+                Value<String?> isTrible = const Value.absent(),
+                Value<String?> isNotional = const Value.absent(),
+                Value<String?> subfacilityEx1 = const Value.absent(),
+                Value<String?> subHfrId = const Value.absent(),
+              }) => HealthSubFacilityCompanion.insert(
+                sid: sid,
+                nameE: nameE,
+                nameG: nameG,
+                pid: pid,
+                tCode: tCode,
+                dCode: dCode,
+                code16: code16,
+                phyVcode: phyVcode,
+                isTrible: isTrible,
+                isNotional: isNotional,
+                subfacilityEx1: subfacilityEx1,
+                subHfrId: subHfrId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HealthSubFacilityTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HealthSubFacilityTable,
+      HealthSubFacilityData,
+      $$HealthSubFacilityTableFilterComposer,
+      $$HealthSubFacilityTableOrderingComposer,
+      $$HealthSubFacilityTableAnnotationComposer,
+      $$HealthSubFacilityTableCreateCompanionBuilder,
+      $$HealthSubFacilityTableUpdateCompanionBuilder,
+      (
+        HealthSubFacilityData,
+        BaseReferences<
+          _$AppDatabase,
+          $HealthSubFacilityTable,
+          HealthSubFacilityData
+        >,
+      ),
+      HealthSubFacilityData,
+      PrefetchHooks Function()
+    >;
+typedef $$HealthFacilitiesTableCreateCompanionBuilder =
+    HealthFacilitiesCompanion Function({
+      Value<int> pid,
+      Value<String?> nameE,
+      Value<String?> nameG,
+      Value<String?> cid,
+      Value<String?> dcode,
+      Value<String?> tcode,
+      Value<String?> bid,
+      Value<String?> code16,
+      Value<String?> phyVcode,
+      Value<String?> facilityType,
+      Value<String?> isTrible,
+      Value<String?> isNotional,
+      Value<String?> facilityEx1,
+      Value<String?> hfrId,
+    });
+typedef $$HealthFacilitiesTableUpdateCompanionBuilder =
+    HealthFacilitiesCompanion Function({
+      Value<int> pid,
+      Value<String?> nameE,
+      Value<String?> nameG,
+      Value<String?> cid,
+      Value<String?> dcode,
+      Value<String?> tcode,
+      Value<String?> bid,
+      Value<String?> code16,
+      Value<String?> phyVcode,
+      Value<String?> facilityType,
+      Value<String?> isTrible,
+      Value<String?> isNotional,
+      Value<String?> facilityEx1,
+      Value<String?> hfrId,
+    });
+
+class $$HealthFacilitiesTableFilterComposer
+    extends Composer<_$AppDatabase, $HealthFacilitiesTable> {
+  $$HealthFacilitiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get pid => $composableBuilder(
+    column: $table.pid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameG => $composableBuilder(
+    column: $table.nameG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cid => $composableBuilder(
+    column: $table.cid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dcode => $composableBuilder(
+    column: $table.dcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tcode => $composableBuilder(
+    column: $table.tcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bid => $composableBuilder(
+    column: $table.bid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code16 => $composableBuilder(
+    column: $table.code16,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phyVcode => $composableBuilder(
+    column: $table.phyVcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get facilityType => $composableBuilder(
+    column: $table.facilityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get isTrible => $composableBuilder(
+    column: $table.isTrible,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get isNotional => $composableBuilder(
+    column: $table.isNotional,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get facilityEx1 => $composableBuilder(
+    column: $table.facilityEx1,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hfrId => $composableBuilder(
+    column: $table.hfrId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HealthFacilitiesTableOrderingComposer
+    extends Composer<_$AppDatabase, $HealthFacilitiesTable> {
+  $$HealthFacilitiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get pid => $composableBuilder(
+    column: $table.pid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameG => $composableBuilder(
+    column: $table.nameG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cid => $composableBuilder(
+    column: $table.cid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dcode => $composableBuilder(
+    column: $table.dcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tcode => $composableBuilder(
+    column: $table.tcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bid => $composableBuilder(
+    column: $table.bid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code16 => $composableBuilder(
+    column: $table.code16,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phyVcode => $composableBuilder(
+    column: $table.phyVcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get facilityType => $composableBuilder(
+    column: $table.facilityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get isTrible => $composableBuilder(
+    column: $table.isTrible,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get isNotional => $composableBuilder(
+    column: $table.isNotional,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get facilityEx1 => $composableBuilder(
+    column: $table.facilityEx1,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hfrId => $composableBuilder(
+    column: $table.hfrId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HealthFacilitiesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HealthFacilitiesTable> {
+  $$HealthFacilitiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get pid =>
+      $composableBuilder(column: $table.pid, builder: (column) => column);
+
+  GeneratedColumn<String> get nameE =>
+      $composableBuilder(column: $table.nameE, builder: (column) => column);
+
+  GeneratedColumn<String> get nameG =>
+      $composableBuilder(column: $table.nameG, builder: (column) => column);
+
+  GeneratedColumn<String> get cid =>
+      $composableBuilder(column: $table.cid, builder: (column) => column);
+
+  GeneratedColumn<String> get dcode =>
+      $composableBuilder(column: $table.dcode, builder: (column) => column);
+
+  GeneratedColumn<String> get tcode =>
+      $composableBuilder(column: $table.tcode, builder: (column) => column);
+
+  GeneratedColumn<String> get bid =>
+      $composableBuilder(column: $table.bid, builder: (column) => column);
+
+  GeneratedColumn<String> get code16 =>
+      $composableBuilder(column: $table.code16, builder: (column) => column);
+
+  GeneratedColumn<String> get phyVcode =>
+      $composableBuilder(column: $table.phyVcode, builder: (column) => column);
+
+  GeneratedColumn<String> get facilityType => $composableBuilder(
+    column: $table.facilityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get isTrible =>
+      $composableBuilder(column: $table.isTrible, builder: (column) => column);
+
+  GeneratedColumn<String> get isNotional => $composableBuilder(
+    column: $table.isNotional,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get facilityEx1 => $composableBuilder(
+    column: $table.facilityEx1,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hfrId =>
+      $composableBuilder(column: $table.hfrId, builder: (column) => column);
+}
+
+class $$HealthFacilitiesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HealthFacilitiesTable,
+          HealthFacility,
+          $$HealthFacilitiesTableFilterComposer,
+          $$HealthFacilitiesTableOrderingComposer,
+          $$HealthFacilitiesTableAnnotationComposer,
+          $$HealthFacilitiesTableCreateCompanionBuilder,
+          $$HealthFacilitiesTableUpdateCompanionBuilder,
+          (
+            HealthFacility,
+            BaseReferences<
+              _$AppDatabase,
+              $HealthFacilitiesTable,
+              HealthFacility
+            >,
+          ),
+          HealthFacility,
+          PrefetchHooks Function()
+        > {
+  $$HealthFacilitiesTableTableManager(
+    _$AppDatabase db,
+    $HealthFacilitiesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HealthFacilitiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HealthFacilitiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HealthFacilitiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> pid = const Value.absent(),
+                Value<String?> nameE = const Value.absent(),
+                Value<String?> nameG = const Value.absent(),
+                Value<String?> cid = const Value.absent(),
+                Value<String?> dcode = const Value.absent(),
+                Value<String?> tcode = const Value.absent(),
+                Value<String?> bid = const Value.absent(),
+                Value<String?> code16 = const Value.absent(),
+                Value<String?> phyVcode = const Value.absent(),
+                Value<String?> facilityType = const Value.absent(),
+                Value<String?> isTrible = const Value.absent(),
+                Value<String?> isNotional = const Value.absent(),
+                Value<String?> facilityEx1 = const Value.absent(),
+                Value<String?> hfrId = const Value.absent(),
+              }) => HealthFacilitiesCompanion(
+                pid: pid,
+                nameE: nameE,
+                nameG: nameG,
+                cid: cid,
+                dcode: dcode,
+                tcode: tcode,
+                bid: bid,
+                code16: code16,
+                phyVcode: phyVcode,
+                facilityType: facilityType,
+                isTrible: isTrible,
+                isNotional: isNotional,
+                facilityEx1: facilityEx1,
+                hfrId: hfrId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> pid = const Value.absent(),
+                Value<String?> nameE = const Value.absent(),
+                Value<String?> nameG = const Value.absent(),
+                Value<String?> cid = const Value.absent(),
+                Value<String?> dcode = const Value.absent(),
+                Value<String?> tcode = const Value.absent(),
+                Value<String?> bid = const Value.absent(),
+                Value<String?> code16 = const Value.absent(),
+                Value<String?> phyVcode = const Value.absent(),
+                Value<String?> facilityType = const Value.absent(),
+                Value<String?> isTrible = const Value.absent(),
+                Value<String?> isNotional = const Value.absent(),
+                Value<String?> facilityEx1 = const Value.absent(),
+                Value<String?> hfrId = const Value.absent(),
+              }) => HealthFacilitiesCompanion.insert(
+                pid: pid,
+                nameE: nameE,
+                nameG: nameG,
+                cid: cid,
+                dcode: dcode,
+                tcode: tcode,
+                bid: bid,
+                code16: code16,
+                phyVcode: phyVcode,
+                facilityType: facilityType,
+                isTrible: isTrible,
+                isNotional: isNotional,
+                facilityEx1: facilityEx1,
+                hfrId: hfrId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HealthFacilitiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HealthFacilitiesTable,
+      HealthFacility,
+      $$HealthFacilitiesTableFilterComposer,
+      $$HealthFacilitiesTableOrderingComposer,
+      $$HealthFacilitiesTableAnnotationComposer,
+      $$HealthFacilitiesTableCreateCompanionBuilder,
+      $$HealthFacilitiesTableUpdateCompanionBuilder,
+      (
+        HealthFacility,
+        BaseReferences<_$AppDatabase, $HealthFacilitiesTable, HealthFacility>,
+      ),
+      HealthFacility,
+      PrefetchHooks Function()
+    >;
+typedef $$HealthblocksTableCreateCompanionBuilder =
+    HealthblocksCompanion Function({
+      Value<int?> pid,
+      Value<String?> nameE,
+      Value<String?> nameG,
+      Value<String?> hq,
+      Value<String?> dCode,
+      Value<String?> tCode,
+      Value<String?> mddsCode,
+      Value<String?> healthblockEx1,
+      Value<int> rowid,
+    });
+typedef $$HealthblocksTableUpdateCompanionBuilder =
+    HealthblocksCompanion Function({
+      Value<int?> pid,
+      Value<String?> nameE,
+      Value<String?> nameG,
+      Value<String?> hq,
+      Value<String?> dCode,
+      Value<String?> tCode,
+      Value<String?> mddsCode,
+      Value<String?> healthblockEx1,
+      Value<int> rowid,
+    });
+
+class $$HealthblocksTableFilterComposer
+    extends Composer<_$AppDatabase, $HealthblocksTable> {
+  $$HealthblocksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get pid => $composableBuilder(
+    column: $table.pid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameG => $composableBuilder(
+    column: $table.nameG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hq => $composableBuilder(
+    column: $table.hq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dCode => $composableBuilder(
+    column: $table.dCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tCode => $composableBuilder(
+    column: $table.tCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mddsCode => $composableBuilder(
+    column: $table.mddsCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get healthblockEx1 => $composableBuilder(
+    column: $table.healthblockEx1,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HealthblocksTableOrderingComposer
+    extends Composer<_$AppDatabase, $HealthblocksTable> {
+  $$HealthblocksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get pid => $composableBuilder(
+    column: $table.pid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameE => $composableBuilder(
+    column: $table.nameE,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameG => $composableBuilder(
+    column: $table.nameG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hq => $composableBuilder(
+    column: $table.hq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dCode => $composableBuilder(
+    column: $table.dCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tCode => $composableBuilder(
+    column: $table.tCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mddsCode => $composableBuilder(
+    column: $table.mddsCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get healthblockEx1 => $composableBuilder(
+    column: $table.healthblockEx1,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HealthblocksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HealthblocksTable> {
+  $$HealthblocksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get pid =>
+      $composableBuilder(column: $table.pid, builder: (column) => column);
+
+  GeneratedColumn<String> get nameE =>
+      $composableBuilder(column: $table.nameE, builder: (column) => column);
+
+  GeneratedColumn<String> get nameG =>
+      $composableBuilder(column: $table.nameG, builder: (column) => column);
+
+  GeneratedColumn<String> get hq =>
+      $composableBuilder(column: $table.hq, builder: (column) => column);
+
+  GeneratedColumn<String> get dCode =>
+      $composableBuilder(column: $table.dCode, builder: (column) => column);
+
+  GeneratedColumn<String> get tCode =>
+      $composableBuilder(column: $table.tCode, builder: (column) => column);
+
+  GeneratedColumn<String> get mddsCode =>
+      $composableBuilder(column: $table.mddsCode, builder: (column) => column);
+
+  GeneratedColumn<String> get healthblockEx1 => $composableBuilder(
+    column: $table.healthblockEx1,
+    builder: (column) => column,
+  );
+}
+
+class $$HealthblocksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HealthblocksTable,
+          Healthblock,
+          $$HealthblocksTableFilterComposer,
+          $$HealthblocksTableOrderingComposer,
+          $$HealthblocksTableAnnotationComposer,
+          $$HealthblocksTableCreateCompanionBuilder,
+          $$HealthblocksTableUpdateCompanionBuilder,
+          (
+            Healthblock,
+            BaseReferences<_$AppDatabase, $HealthblocksTable, Healthblock>,
+          ),
+          Healthblock,
+          PrefetchHooks Function()
+        > {
+  $$HealthblocksTableTableManager(_$AppDatabase db, $HealthblocksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HealthblocksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HealthblocksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HealthblocksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int?> pid = const Value.absent(),
+                Value<String?> nameE = const Value.absent(),
+                Value<String?> nameG = const Value.absent(),
+                Value<String?> hq = const Value.absent(),
+                Value<String?> dCode = const Value.absent(),
+                Value<String?> tCode = const Value.absent(),
+                Value<String?> mddsCode = const Value.absent(),
+                Value<String?> healthblockEx1 = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthblocksCompanion(
+                pid: pid,
+                nameE: nameE,
+                nameG: nameG,
+                hq: hq,
+                dCode: dCode,
+                tCode: tCode,
+                mddsCode: mddsCode,
+                healthblockEx1: healthblockEx1,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int?> pid = const Value.absent(),
+                Value<String?> nameE = const Value.absent(),
+                Value<String?> nameG = const Value.absent(),
+                Value<String?> hq = const Value.absent(),
+                Value<String?> dCode = const Value.absent(),
+                Value<String?> tCode = const Value.absent(),
+                Value<String?> mddsCode = const Value.absent(),
+                Value<String?> healthblockEx1 = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthblocksCompanion.insert(
+                pid: pid,
+                nameE: nameE,
+                nameG: nameG,
+                hq: hq,
+                dCode: dCode,
+                tCode: tCode,
+                mddsCode: mddsCode,
+                healthblockEx1: healthblockEx1,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HealthblocksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HealthblocksTable,
+      Healthblock,
+      $$HealthblocksTableFilterComposer,
+      $$HealthblocksTableOrderingComposer,
+      $$HealthblocksTableAnnotationComposer,
+      $$HealthblocksTableCreateCompanionBuilder,
+      $$HealthblocksTableUpdateCompanionBuilder,
+      (
+        Healthblock,
+        BaseReferences<_$AppDatabase, $HealthblocksTable, Healthblock>,
+      ),
+      Healthblock,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$SyncProgressTableTableTableManager get syncProgressTable =>
+      $$SyncProgressTableTableTableManager(_db, _db.syncProgressTable);
   $$StateTableTableManager get state =>
       $$StateTableTableManager(_db, _db.state);
   $$ResponseDataTableTableManager get responseData =>
@@ -10036,4 +14814,12 @@ class $AppDatabaseManager {
       $$VillageDetsTableTableManager(_db, _db.villageDets);
   $$AshaDetailsTableTableManager get ashaDetails =>
       $$AshaDetailsTableTableManager(_db, _db.ashaDetails);
+  $$VillagesTableTableManager get villages =>
+      $$VillagesTableTableManager(_db, _db.villages);
+  $$HealthSubFacilityTableTableManager get healthSubFacility =>
+      $$HealthSubFacilityTableTableManager(_db, _db.healthSubFacility);
+  $$HealthFacilitiesTableTableManager get healthFacilities =>
+      $$HealthFacilitiesTableTableManager(_db, _db.healthFacilities);
+  $$HealthblocksTableTableManager get healthblocks =>
+      $$HealthblocksTableTableManager(_db, _db.healthblocks);
 }

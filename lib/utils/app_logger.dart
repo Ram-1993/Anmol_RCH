@@ -1,5 +1,6 @@
 import 'package:logger/logger.dart';
 
+
 class AppLogger {
   static final Logger _logger = Logger(
     printer: PrettyPrinter(
@@ -12,23 +13,30 @@ class AppLogger {
     ),
   );
 
-  static void d(String message) {
-    _logger.d(message);
+  static void d(String message, {String? tag}) {
+    _logger.d(_format(message, tag));
   }
 
-  static void i(String message) {
-    _logger.i(message);
+  static void i(String message, {String? tag}) {
+    _logger.i(_format(message, tag));
   }
 
-  static void w(String message) {
-    _logger.w(message);
+  static void w(String message, {String? tag}) {
+    _logger.w(_format(message, tag));
   }
 
-  static void e(String message, [dynamic error, StackTrace? stackTrace]) {
-    _logger.e(message, error: error, stackTrace: stackTrace);
+  static void e(String message, {String? tag, dynamic error, StackTrace? stackTrace}) {
+    _logger.e(_format(message, tag), error: error, stackTrace: stackTrace);
   }
 
-  static void v(String message) {
-    _logger.v(message);
+  static void v(String message, {String? tag}) {
+    _logger.v(_format(message, tag));
+  }
+
+  static String _format(String message, String? tag) {
+    if (tag != null && tag.isNotEmpty) {
+      return '[$tag] $message';
+    }
+    return message;
   }
 }

@@ -23,6 +23,8 @@ import '../models/verify_mobile_otp_request_pojo .dart';
 import '../models/verify_mobile_otp_response_pojo.dart';
 import '../repository/state_repository.dart';
 import '../repository/user_repository.dart';
+import '../sync/sync_progress_screen.dart';
+import '../sync/syncnotifer_provider.dart';
 import '../utils/aes_util.dart';
 import '../utils/app_utils.dart';
 import '../utils/custom_progress_dialog.dart';
@@ -409,10 +411,18 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
           Navigator.pop(context);
           await SyncState.setLoggedIn(true);
 
-          final syncNotifier = ref.read(syncProvider(RequestType.GET_NHM_DETAIL).notifier);
-          final lastStep = await syncNotifier.getLastCompletedStep();
-          // await syncNotifier.startSync(startStep: lastStep);
-          await syncNotifier.startSync(context, ref, startStep: lastStep);
+          ref.read(syncNotifierProvider.notifier).startSync();
+          showDialog(
+            context: context,
+            barrierDismissible: false, // User cannot dismiss by tapping outside
+            builder: (_) => const SyncProgressDialog(),
+          );
+          // final syncNotifier = ref.read(syncProvider(RequestType.GET_NHM_DETAIL).notifier);
+          // final lastStep = await syncNotifier.getLastCompletedStep();
+          // // await syncNotifier.startSync(startStep: lastStep);
+          // await syncNotifier.startSync(context, ref, startStep: lastStep);
+
+
 
           break;
 
@@ -439,7 +449,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
         _showErrorDialog('Something went wrong: $e');
       }
 
-      AppLogger.e("OTP Verification Error", e, st);
+      AppLogger.e("OTP Verification Error  $e, $st", tag: 'State_form_screen');
     } finally {
       CustomProgressDialog.hide(ref);
     }
@@ -657,20 +667,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
         ],
       ),
     );
-    // final local = AppLocalizations.of(context)!;
-    // showDialog(
-    //   context: context,
-    //   builder: (_) => AlertDialog(
-    //     title: Text(local.app_name),
-    //     content: Text(message),
-    //     actions: [
-    //       TextButton(
-    //         onPressed: () => Navigator.pop(context),
-    //         child: const Text('OK'),
-    //       ),
-    //     ],
-    //   ),
-    // );
+
   }
 
 

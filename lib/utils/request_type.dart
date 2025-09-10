@@ -8,6 +8,7 @@ enum RequestType {
   GET_VILLAGE_DETAILS,
   GET_ANM_MAPPED_WITH_SUBCENTRE,
   GET_VILLAGEWISE_RECORD,
+  VILLAGE,
   WSmaster_HealthVillage,
   WSmaster_HealthSubfacility,
   WSmaster_HealthFacility,

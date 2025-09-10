@@ -27,34 +27,34 @@ import '../sync/sync_notifier.dart';
 // });
 
 // ✅ Database Provider (no change)
-final databaseProvider = Provider<AppDatabase>((ref) {
-  return AppDatabase();
-});
+// final databaseProvider = Provider<AppDatabase>((ref) {
+//   return AppDatabase();
+// });
 
 // ✅ DioClient as family
-final dioClientProvider = Provider.family<DioClient, RequestType>((
-  ref,
-  requestType,
-) {
-  return DioClient(ref, requestType);
-});
+// final dioClientProvider = Provider.family<DioClient, RequestType>((
+//   ref,
+//   requestType,
+// ) {
+//   return DioClient(ref, requestType);
+// });
 
 // ✅ ApiRepository as family
-final apiRepositoryProvider = Provider.family<ApiRepository, RequestType>((
-  ref,
-  requestType,
-) {
-  final db = ref.watch(databaseProvider);
-  final dioClient = ref.watch(dioClientProvider(requestType));
-  return ApiRepository(dioClient, db, ref);
-});
+// final apiRepositoryProvider = Provider.family<ApiRepository, RequestType>((
+//   ref,
+//   requestType,
+// ) {
+//   final db = ref.watch(databaseProvider);
+//   final dioClient = ref.watch(dioClientProvider(requestType));
+//   return ApiRepository(dioClient, db, ref);
+// });
 
 // ✅ SyncNotifier as family
-final syncProvider =
-    StateNotifierProvider.family<SyncNotifier, AsyncValue<void>, RequestType>((
-      ref,
-      requestType,
-    ) {
-      final repo = ref.watch(apiRepositoryProvider(requestType));
-      return SyncNotifier(repo);
-    });
+// final syncProvider =
+//     StateNotifierProvider.family<SyncNotifier, AsyncValue<void>, RequestType>((
+//       ref,
+//       requestType,
+//     ) {
+//       final repo = ref.watch(apiRepositoryProvider(requestType));
+//       return SyncNotifier(repo);
+//     });
