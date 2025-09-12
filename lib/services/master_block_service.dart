@@ -120,6 +120,9 @@ class MasterBlockService implements BaseService {
 
       if (getMasterBlockResponsePojo.statusCode == '101') {
         try {
+          if (getMasterBlockResponsePojo.data.isNotEmpty) {
+            db.deleteMasterBlock();
+          }
           for (final detail in getMasterBlockResponsePojo.data) {
             final facilityDetail = Block(
               districtId: districtCode,
@@ -130,7 +133,6 @@ class MasterBlockService implements BaseService {
             );
             // ✅ Use a transaction for safety
             await db.transaction(() async {
-              db.deleteMasterBlock();
               await db.insertMasterBlock(facilityDetail);
             });
           }

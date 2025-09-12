@@ -77,10 +77,7 @@ class ApiTokenManager {
         final expiryTime = DateTime.now().add(Duration(seconds: expiresIn));
 
         await MySecurePreferences.writeString(_tokenKey, token);
-        await MySecurePreferences.writeString(
-          _expKey,
-          expiryTime.millisecondsSinceEpoch.toString(),
-        );
+        await MySecurePreferences.writeString(_expKey, expiryTime.millisecondsSinceEpoch.toString());
 
         handler?.onTokenReceived(token, type);
         return token;

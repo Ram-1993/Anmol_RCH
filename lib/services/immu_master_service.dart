@@ -13,6 +13,7 @@ import '../models/get_master_block_res_pojo.dart';
 import '../models/get_master_facility_pojo.dart';
 import '../models/get_master_facility_res_pojo.dart';
 import '../models/get_nhm_pojo.dart';
+import '../models/immu_master_pojo.dart';
 import '../sharedprefrence/my_secure_preferances.dart';
 import '../sync/base_service.dart';
 import '../utils/aes_util.dart';
@@ -37,32 +38,21 @@ class ImmuMasterService implements BaseService {
     int startInnerIndex,
     void Function(int innerIndex) onProgress,
   ) async {
-    final dat = await db.getVillageDetails1();
-
-    if (kDebugMode) {
-      print('village1: $dat');
-    }
-    int districtCode = dat['District_Code'] ?? 0;
-
-    await fetchMasterBlock(districtCode);
+    await fetchImmuMaster();
     innerCount = 1;
     onProgress(1);
   }
 
   /// Fetch NHM details from API
-  Future<void> fetchMasterBlock(int districtCode) async {
-    final anmId = await MySecurePreferences.readString('AnmId');
+  Future<void> fetchImmuMaster() async {
+    // final anmId = await MySecurePreferences.readString('AnmId');
     final stateCode = await MySecurePreferences.readString('selectedStateCode');
     final timeMillis = DateTime.now().millisecondsSinceEpoch;
 
     final requestBody = {
       'keel': AESUtil.generateInput(
         timeMillis.toString(),
-        jsonEncode(
-          GetImmuMasterPojo(
-            stateCode: stateCode
-          ).toJson(),
-        ),
+        jsonEncode(GetImmuMasterPojo(stateCode: stateCode).toJson()),
       ),
       'deel': AESUtil.getDeelHashKey(timeMillis.toString()),
     };
@@ -110,26 +100,28 @@ class ImmuMasterService implements BaseService {
 
       AppLogger.d('Decrypted::jsonData $jsonData', tag: name);
 
-      final getMasterBlockResponsePojo = GetMasterBlockResPojo.fromJson(
-        jsonData,
-      );
+      final getImmuMasterResponsePojo = ImmuMasterPojo.fromJson(jsonData);
 
-      AppLogger.d('Decrypted::test $getMasterBlockResponsePojo', tag: name);
+      AppLogger.d('Decrypted::test $getImmuMasterResponsePojo', tag: name);
 
-      if (getMasterBlockResponsePojo.statusCode == '101') {
+      if (getImmuMasterResponsePojo.status) {
         try {
-          for (final detail in getMasterBlockResponsePojo.data) {
-            final facilityDetail = Block(
-              districtId: districtCode,
-              talukaId: detail.talukaId,
-              healthBlockId: detail.healthBlockId,
-              healthBlockName: detail.healthBlockName,
-              mddsCode: detail.mddsCode,
+          if (getImmuMasterResponsePojo.immunizations.isNotEmpty) {
+            await db.deleteImmuMasterData();
+            if (kDebugMode) {
+              print("Old records deleted");
+            }
+          }
+          for (final detail in getImmuMasterResponsePojo.immunizations) {
+            final facilityDetail = Immunization(
+              immuCode: detail.immuCode,
+              flag: detail.flag,
+              immuName: detail.immuName,
+              immuOrder: detail.immuOrder,
             );
             // ✅ Use a transaction for safety
             await db.transaction(() async {
-              db.deleteMasterBlock();
-              await db.insertMasterBlock(facilityDetail);
+              await db.insertImmuMasterData(facilityDetail);
             });
           }
         } catch (e, stack) {
@@ -139,7 +131,7 @@ class ImmuMasterService implements BaseService {
           }
         }
       } else {
-        errorMessage = getMasterBlockResponsePojo.message;
+        errorMessage = getImmuMasterResponsePojo.message;
         AppLogger.e('Error:Message $errorMessage', tag: name);
       }
     } else if (response.statusCode == 500 ||

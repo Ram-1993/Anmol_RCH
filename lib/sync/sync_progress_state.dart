@@ -9,6 +9,7 @@ class SyncProgressState {
   final int innerTotal;
   final String currentApiName;
   final bool isCompleted;
+  final List<String> completedApis; // ✅ store all completed APIs
 
   SyncProgressState({
     required this.currentStep,
@@ -17,6 +18,7 @@ class SyncProgressState {
     required this.innerTotal,
     required this.currentApiName,
     this.isCompleted = false,
+    this.completedApis = const [],
   });
 
   SyncProgressState copyWith({
@@ -26,6 +28,7 @@ class SyncProgressState {
     int? innerTotal,
     String? currentApiName,
     bool? isCompleted,
+    List<String>? completedApis,
   }) {
     return SyncProgressState(
       currentStep: currentStep ?? this.currentStep,
@@ -34,7 +37,9 @@ class SyncProgressState {
       innerTotal: innerTotal ?? this.innerTotal,
       currentApiName: currentApiName ?? this.currentApiName,
       isCompleted: isCompleted ?? this.isCompleted,
+      completedApis: completedApis ?? this.completedApis,
     );
   }
 }
+
 

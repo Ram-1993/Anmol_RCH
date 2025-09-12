@@ -1,10 +1,5 @@
-import 'package:anmol/screens/home_screen.dart';
 import 'package:anmol/screens/state_form_screen.dart';
-import 'package:anmol/screens/sync_resume_screen.dart';
-import 'package:anmol/sharedprefrence/my_secure_preferances.dart';
 
-import 'package:anmol/utils/provider.dart';
-import 'package:anmol/utils/start_api_process.dart';
 import 'package:anmol/utils/sync_state.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -13,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../sync/sync_progress_screen.dart';
 import '../sync/syncnotifer_provider.dart';
-import '../utils/request_type.dart';
+
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -36,7 +31,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/splash_bg.png', fit: BoxFit.cover),
+          Image.asset('assets/splash_bg.png', fit: BoxFit.fill),
           Padding(
             padding: const EdgeInsets.all(6.0),
             child: Column(
@@ -58,14 +53,44 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         text: 'anm_login'.tr(), // Default text
                         onPressed: () async {
                           final loggedIn = await SyncState.isLoggedIn();
+                          final syncState = ref.read(syncNotifierProvider);
 
                           if (loggedIn) {
+                            // if (syncState.isSyncing) {
+                            //   // Sync is already running
+                            //   ScaffoldMessenger.of(context).showSnackBar(
+                            //     const SnackBar(content: Text("Sync is already in progress.")),
+                            //   );
+                            //   return;
+                            // }
+
+                            if (syncState.isCompleted=='1') {
+                              // Optional: Prevent starting again
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("All APIs are already synced.")),
+                              );
+                              return;
+                            }
+
+                            // Start sync
                             ref.read(syncNotifierProvider.notifier).startSync();
+
+                            // Show dialog for progress
                             showDialog(
                               context: context,
-                              barrierDismissible: false, // User cannot dismiss by tapping outside
+                              barrierDismissible: false,
                               builder: (_) => const SyncProgressDialog(),
                             );
+                          }
+
+                          // if (loggedIn) {
+                          //
+                          //   ref.read(syncNotifierProvider.notifier).startSync();
+                          //   showDialog(
+                          //     context: context,
+                          //     barrierDismissible: false, // User cannot dismiss by tapping outside
+                          //     builder: (_) => const SyncProgressDialog(),
+                          //   );
                             // Navigator.push(
                             //   context,
                             //   MaterialPageRoute(builder: (context) => SyncProgressScreen()),
@@ -97,7 +122,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                             //     MaterialPageRoute(builder: (_) => HomeScreen()),
                             //   );
                             // }
-                          } else {
+                          // }
+                          else {
                             // Fresh OTP flow
                             showDialog(
                               context: context,

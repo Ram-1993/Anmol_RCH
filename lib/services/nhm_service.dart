@@ -1,16 +1,14 @@
 import 'dart:convert';
 import 'package:anmol/models/get_nhm_response_pojo.dart';
 import 'package:dio/dio.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-
-
 import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';
 import '../models/get_nhm_pojo.dart';
 import '../sharedprefrence/my_secure_preferances.dart';
 import '../sync/base_service.dart';
+import '../utils/BaseApiHelper.dart';
 import '../utils/aes_util.dart';
 import '../utils/app_logger.dart';
 import '../utils/common_dialog_box.dart';
@@ -19,8 +17,9 @@ class NhmService implements BaseService {
   final DioClient dioClient;
   final AppDatabase db;
   String? errorMessage;
+  final BaseApiHelper apiHelper;
 
-  NhmService(this.dioClient, this.db);
+  NhmService(this.dioClient, this.db): apiHelper = BaseApiHelper(dioClient);
 
   @override
   String get name => "GET_NHM_DETAIL";
@@ -59,6 +58,8 @@ class NhmService implements BaseService {
       'deel': AESUtil.getDeelHashKey(timeMillis.toString()),
     };
 
+    // AppLogger.d('Decrypted::DAT_AAAGetNHMPojo ${GetNHMPojo(anmId: anmId, stateCode: stateCode, timeStamp: '').toJson()}', tag: 'request_test1');
+
     dioClient.dio.options.headers = {
       'Content-Type': 'application/json',
       'Connection': 'close',
@@ -73,13 +74,11 @@ class NhmService implements BaseService {
       ),
     );
     // Assuming response.data['data'] is a list of NHM records
-    AppLogger.d('Decrypted::DATA1 ${response.data}',tag: name);
-    final decryptedResponse = AESUtil.getDecryptString(
-      response.data['response'],
-    );
+    AppLogger.d('Decrypted::DATA1 ${response.data}', tag: name);
+    final decryptedResponse = AESUtil.getDecryptString(response.data['response']);
 
     if (response.statusCode == 200) {
-      if(kDebugMode){
+      if (kDebugMode) {
         try {
           db.insertServerResponse(
             url: dotenv.env['API_BASE_URL']! + dotenv.env['GET_NHM_DETAIL']!,
@@ -106,8 +105,7 @@ class NhmService implements BaseService {
 
       if (nhmResponsePojo.statusCode == '200') {
         try {
-
-          if(kDebugMode){
+          if (kDebugMode) {
             try {
               db.insertServerResponse(
                 url: dotenv.env['API_BASE_URL']! + dotenv.env['VILLAGE']!,
@@ -124,47 +122,44 @@ class NhmService implements BaseService {
               }
             }
           }
-          final  nhmDataList = nhmResponsePojo.data;
+          final nhmDataList = nhmResponsePojo.data;
 
           // if (nhmDataList != null && nhmDataList.isNotEmpty) {
 
-            final nhmDetail = NhmDetail(
-              stateCode: nhmDataList.first.stateCode,
-              StateName: nhmDataList.first.StateName,
-              districtCode: nhmDataList.first.districtCode,
-              districtNameEng: nhmDataList.first.districtNameEng,
-              District_MDDSCode: nhmDataList.first.District_MDDSCode,
-              Rural_Urban: nhmDataList.first.Rural_Urban,
-              HealthBlock_Code: nhmDataList.first.HealthBlock_Code,
-              Block_Name_E: nhmDataList.first.Block_Name_E,
-              HealthFacility_Type: nhmDataList.first.HealthFacility_Type,
-              HealthFacilty_Code: nhmDataList.first.HealthBlock_Code,
-              PHC_NAME: nhmDataList.first.PHC_NAME,
-              Taluka_Code: nhmDataList.first.Taluka_Code,
-              Taluka_Name: nhmDataList.first.Taluka_Name,
-              HealthSubFacility_Code: nhmDataList.first.HealthSubFacility_Code,
-              SUBPHC_NAME_E: nhmDataList.first.SUBPHC_NAME_E,
-              Village_Code: nhmDataList.first.Village_Code,
-              Village_Name: nhmDataList.first.Village_Name,
-              Name: nhmDataList.first.Name,
-              Contact_No: nhmDataList.first.Contact_No,
-              Aadhaar_No: nhmDataList.first.Aadhaar_No,
-              HealthSubFacilityMapped: nhmDataList.first.HealthSubFacilityMapped,
-              TotalVillageMapped: nhmDataList.first.TotalVillageMapped,
-              type_id: nhmDataList.first.type_id,
-              HPRID: nhmDataList.first.HPRID,
-              Gender: nhmDataList.first.Gender,
-            );
+          final nhmDetail = NhmDetail(
+            stateCode: nhmDataList.first.stateCode,
+            StateName: nhmDataList.first.StateName,
+            districtCode: nhmDataList.first.districtCode,
+            districtNameEng: nhmDataList.first.districtNameEng,
+            District_MDDSCode: nhmDataList.first.District_MDDSCode,
+            Rural_Urban: nhmDataList.first.Rural_Urban,
+            HealthBlock_Code: nhmDataList.first.HealthBlock_Code,
+            Block_Name_E: nhmDataList.first.Block_Name_E,
+            HealthFacility_Type: nhmDataList.first.HealthFacility_Type,
+            HealthFacilty_Code: nhmDataList.first.HealthBlock_Code,
+            PHC_NAME: nhmDataList.first.PHC_NAME,
+            Taluka_Code: nhmDataList.first.Taluka_Code,
+            Taluka_Name: nhmDataList.first.Taluka_Name,
+            HealthSubFacility_Code: nhmDataList.first.HealthSubFacility_Code,
+            SUBPHC_NAME_E: nhmDataList.first.SUBPHC_NAME_E,
+            Village_Code: nhmDataList.first.Village_Code,
+            Village_Name: nhmDataList.first.Village_Name,
+            Name: nhmDataList.first.Name,
+            Contact_No: nhmDataList.first.Contact_No,
+            Aadhaar_No: nhmDataList.first.Aadhaar_No,
+            HealthSubFacilityMapped: nhmDataList.first.HealthSubFacilityMapped,
+            TotalVillageMapped: nhmDataList.first.TotalVillageMapped,
+            type_id: nhmDataList.first.type_id,
+            HPRID: nhmDataList.first.HPRID,
+            Gender: nhmDataList.first.Gender,
+          );
 
-            // ✅ Use a transaction for safety
-            await db.transaction(() async {
-              await db.clearAnmDetails();
-              await db.insertAnmDetails(nhmDetail, anmId);
-            });
-
-          }
-
-         catch (e, stack) {
+          // ✅ Use a transaction for safety
+          await db.transaction(() async {
+            await db.clearAnmDetails();
+            await db.insertAnmDetails(nhmDetail, anmId);
+          });
+        } catch (e, stack) {
           if (kDebugMode) {
             print('Error parsing NHM details: $e');
             print('Stack: $stack');

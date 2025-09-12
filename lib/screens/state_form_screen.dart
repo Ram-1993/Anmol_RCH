@@ -145,6 +145,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
     if (kDebugMode) {
       print("Submitted ANMID: $_anmId");
       print("Submitted Mobile: $_mobile");
+      print("Submitted selected statecode: $selectedStateCode");
     }
 
     // Case 1: Request OTP
@@ -404,10 +405,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
         case 'OTP Matched':
           await MySecurePreferences.writeString('AnmId', anmId);
           await MySecurePreferences.writeString('mobile', mobile);
-          await MySecurePreferences.writeString(
-            'selectedStateCode',
-            selectedStateCode.toString(),
-          );
+          await MySecurePreferences.writeString('selectedStateCode', selectedStateCode.toString());
           Navigator.pop(context);
           await SyncState.setLoggedIn(true);
 
@@ -854,7 +852,9 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
 
               if (statusCode == "1")
                 Text(
-                  'otp_label_anm_mobile'.tr(),
+                  'otp_label_anm_mobile'.tr(namedArgs: {
+                    'mobileNo': _mobile,
+                  }),
                   // 'otp_label_anm_mobile'(_mobile),
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),

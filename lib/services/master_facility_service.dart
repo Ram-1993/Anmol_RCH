@@ -105,20 +105,24 @@ class MasterFacilityService implements BaseService {
           }
         }
       }
-      AppLogger.d('Decrypted::23333 $decryptedResponse',tag: name);
+      AppLogger.d('Decrypted::23333 $decryptedResponse', tag: name);
 
       final jsonData = jsonDecode(decryptedResponse);
 
-      AppLogger.d('Decrypted::jsonData $jsonData',tag: name);
+      AppLogger.d('Decrypted::jsonData $jsonData', tag: name);
 
       final getMasterFacilityResponsePojo = GetMasterFacilityResPojo.fromJson(
         jsonData,
       );
 
-      AppLogger.d('Decrypted::test $getMasterFacilityResponsePojo',tag: name);
+      AppLogger.d('Decrypted::test $getMasterFacilityResponsePojo', tag: name);
 
       if (getMasterFacilityResponsePojo.statusCode == '101') {
         try {
+          if (getMasterFacilityResponsePojo.data.isNotEmpty) {
+            await db.deleteMasterFacility();
+          }
+
           for (final detail in getMasterFacilityResponsePojo.data) {
             final facilityDetail = Facility(
               healthFacilityId: detail.healthFacilityId,
@@ -127,11 +131,10 @@ class MasterFacilityService implements BaseService {
               talukaId: detail.talukaId,
               healthBlockId: detail.healthBlockId,
               healthFacilityType: detail.healthFacilityType,
-              hfrid: detail.hfrid ?? '',
+              hfrid: detail.hfrid,
             );
             // ✅ Use a transaction for safety
             await db.transaction(() async {
-              db.deleteMasterFacility();
               await db.insertMasterFacility(facilityDetail);
             });
           }

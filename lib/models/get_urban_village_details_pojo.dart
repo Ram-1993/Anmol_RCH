@@ -7,7 +7,7 @@ class GetUrbanVillageDetailsPojo {
   @JsonKey(name: 'anm_id')
   final String anmId;
 
-  @JsonKey(name: 'state_id')
+  @JsonKey(name: 'state_code')
   final String stateId;
 
   GetUrbanVillageDetailsPojo({

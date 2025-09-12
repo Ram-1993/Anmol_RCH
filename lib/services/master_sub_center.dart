@@ -48,8 +48,7 @@ class MasterSubCenterService implements BaseService {
     int districtCode = dat['District_Code'] ?? 0;
 
     // Inside an async function
-    final allFacilityCodeList = await db
-        .getAllHealthFacilityCodeList(); // Future<List<String>>
+    final allFacilityCodeList = await db.getAllHealthFacilityCodeList(); // Future<List<String>>
 
     for (final facilityCode in allFacilityCodeList) {
       // do your work with facilityCode here

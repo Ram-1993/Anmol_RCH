@@ -102,7 +102,7 @@ class UserRepository {
           decryptedJsonString,
         );
 
-        AppLogger.d("Decrypted Data: $responseData");
+        AppLogger.d("Decrypted Data: $responseData", tag: 'user_repository');
 
         if (!kReleaseMode) {
           try {

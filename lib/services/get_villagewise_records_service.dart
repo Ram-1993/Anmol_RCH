@@ -11,17 +11,17 @@ import '../db_helper/app_database.dart';
 import '../models/get_village_wise_record_pojo.dart';
 import '../models/get_village_wise_record_res_pojo.dart';
 
+import '../models/village_data_result.dart';
 import '../sharedprefrence/my_secure_preferances.dart';
 import '../sync/base_service.dart';
 import '../utils/aes_util.dart';
 import '../utils/app_logger.dart';
+import '../utils/common_class_db.dart';
 import '../utils/common_dialog_box.dart';
 
 class GetVillageWiseRecordsService implements BaseService {
   final DioClient dioClient;
   final AppDatabase db;
-  List<String> allSubCenterCodeListWithZero = [];
-  List<String> allVillageHealthFacilityCode = [];
 
   GetVillageWiseRecordsService(this.dioClient, this.db);
 
@@ -38,7 +38,7 @@ class GetVillageWiseRecordsService implements BaseService {
     int startInnerIndex,
     void Function(int innerIndex) onProgress,
   ) async {
-    AppLogger.e('execute:',tag: name);
+    AppLogger.e('execute:', tag: name);
 
     final dat = await db.getDistrictCodeAndHealthBlockCode();
 
@@ -48,18 +48,18 @@ class GetVillageWiseRecordsService implements BaseService {
     int healthBlockCode = dat['HealthBlockCode'] ?? 0;
     int districtCode = dat['DistrictCode'] ?? 0;
 
-    final villageData = await getAllVillageList();
+    final villageData = await getAllVillageList(db);
 
-    innerCount = villageData.length;
+    innerCount = villageData.villageCodes.length;
 
     final futures = <Future<void>>[];
-     // less then 50 village
-    for (var i = 0; i < villageData.length; i++) {
-      final subCenterCode = i < allSubCenterCodeListWithZero.length
-          ? allSubCenterCodeListWithZero[i]
+    // less then 50 village
+    for (var i = 0; i < villageData.villageCodes.length; i++) {
+      final subCenterCode = i < villageData.subCenterCodes.length
+          ? villageData.subCenterCodes[i]
           : 'N/A';
-      final healthFacilityCode = i < allVillageHealthFacilityCode.length
-          ? allVillageHealthFacilityCode[i]
+      final healthFacilityCode = i < villageData.healthFacilityCodes.length
+          ? villageData.healthFacilityCodes[i]
           : 'N/A';
 
       futures.add(
@@ -68,7 +68,7 @@ class GetVillageWiseRecordsService implements BaseService {
           healthBlockCode.toString(),
           healthFacilityCode,
           subCenterCode,
-          villageData[i],
+          villageData.villageCodes[i],
         ).catchError((e, stack) {
           AppLogger.e('Failed village $i: $e');
           AppLogger.e('stack: $stack');
@@ -113,7 +113,6 @@ class GetVillageWiseRecordsService implements BaseService {
     //   onProgress(i + batch.length); // update progress
     // }
 
-
     /*start single single entry */
     // for (var i = 0; i < villageData.length; i++) {
     //   try {
@@ -140,7 +139,7 @@ class GetVillageWiseRecordsService implements BaseService {
     //
     //   onProgress(i + 1); // update progress no matter what
     // }
-   /*end of single single entry*/
+    /*end of single single entry*/
 
     // for (var entry in villageData.asMap().entries) {
     //   AppLogger.e('Index:key  ${entry.key}, Value: ${entry.value}');
@@ -255,18 +254,19 @@ class GetVillageWiseRecordsService implements BaseService {
       ),
     );
 
-    AppLogger.d('Decrypted::DATA4 ${response.data}',tag: name);
+    AppLogger.d('Decrypted::DATA4 ${response.data}', tag: name);
     final decryptedResponse = AESUtil.getDecryptString(
       response.data['response'],
     );
-    AppLogger.d('Decrypted::4 $decryptedResponse',tag: name);
+    AppLogger.d('Decrypted::4 $decryptedResponse', tag: name);
 
     if (response.statusCode == 200) {
-
-      if(kDebugMode){
+      if (kDebugMode) {
         try {
           db.insertServerResponse(
-            url: dotenv.env['API_BASE_URL']! + dotenv.env['GET_VILLAGEWISE_RECORD']!,
+            url:
+                dotenv.env['API_BASE_URL']! +
+                dotenv.env['GET_VILLAGEWISE_RECORD']!,
             envelope: '',
             id: '',
             pwd: '',
@@ -295,14 +295,15 @@ class GetVillageWiseRecordsService implements BaseService {
           final villageData = getVillageData!.records;
           // print('vieData details:     $villageData');
 
-          List<String> createdOn = (villageData!.first.createdOn?.isEmpty ?? true)
+          List<String> createdOn =
+              (villageData!.first.createdOn?.isEmpty ?? true)
               ? [""]
               : villageData.first.createdOn!.split("T");
 
-          List<String> updatedOn = (villageData.first.updatedOn?.isEmpty ?? true)
+          List<String> updatedOn =
+              (villageData.first.updatedOn?.isEmpty ?? true)
               ? [""]
               : villageData.first.updatedOn!.split("T");
-
 
           bool updated = await db.updateVillage(
             villageCode: villageData.first.villageCode.toString(),
@@ -333,7 +334,9 @@ class GetVillageWiseRecordsService implements BaseService {
             awwCount: int.tryParse(villageData.first.awwCount.toString()) ?? 0,
             mpwCount: int.tryParse(villageData.first.mpwCount.toString()) ?? 0,
           );
-          print('vieData details:updated     $updated');
+          if (kDebugMode) {
+            print('vieData details:updated $updated');
+          }
         } catch (e, stack) {
           if (kDebugMode) {
             print('Error parsing Village details: $e');
@@ -341,7 +344,7 @@ class GetVillageWiseRecordsService implements BaseService {
           }
         }
       } else {
-        AppLogger.d('Decrypted::error $errorMessage',tag: name);
+        AppLogger.d('Decrypted::error $errorMessage', tag: name);
         errorMessage = getVillageWiseRecordResPojo.message;
       }
     } else if (response.statusCode == 500 ||
@@ -355,50 +358,7 @@ class GetVillageWiseRecordsService implements BaseService {
     }
   }
 
-  Future<List<String>> getAllVillageList() async {
-    List<String> lables1 = [];
 
-    final result = await db.getSelectVillage();
-
-    // Equivalent of village_code list
-    // print('Index:result $result');
-    for (final row in result) {
-      // final data = row;
-      if (kDebugMode) {
-        print('Index:: ${const JsonEncoder.withIndent('  ').convert(row)}');
-        // print('Index:row $row');
-        // print('Index:row ${row['village_code']}');
-        // print('Index:row ${row['sub_center_code']}');
-        // print('Index:row ${row['HealthFacilty_Code']}');
-      }
-      // Assuming column names in DB are same as in your Java code
-      lables1.add(row['village_code'] as String);
-      // allSubCenterCodeListWithZero.add(row['sub_center_code'] as String);
-      // allVillageHealthFacilityCode.add(row['HealthFacilty_Code'] as int);
-
-      final subCode = row['sub_center_code']?.toString() ?? '';
-      allSubCenterCodeListWithZero.add(subCode);
-
-      final healthCode = row['HealthFacilty_Code']?.toString() ?? '0';
-      allVillageHealthFacilityCode.add(healthCode);
-    }
-
-    if (kDebugMode) {
-      print(
-        'Index:lables1 ${const JsonEncoder.withIndent('  ').convert(lables1)}',
-      );
-      print(
-        'Index:allSubCenterCodeListWithZero ${const JsonEncoder.withIndent('  ').convert(allSubCenterCodeListWithZero)}',
-      );
-      print(
-        'Index:allVillageHealthFacilityCode ${const JsonEncoder.withIndent('  ').convert(allVillageHealthFacilityCode)}',
-      );
-      // print('Index:allSubCenterCodeListWithZero $allSubCenterCodeListWithZero');
-      // print('Index:allVillageHealthFacilityCode $allVillageHealthFacilityCode');
-    }
-
-    return lables1;
-  }
 
   /// Fetch NHM details from API
   // Future<void> fetchVillageWiseRecordDetails1() async {

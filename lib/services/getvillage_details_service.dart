@@ -13,6 +13,7 @@ import '../models/get_village_detail_response_pojo.dart' hide AshaDetail;
 import '../models/get_village_details_pojo.dart';
 import '../sharedprefrence/my_secure_preferances.dart';
 import '../sync/base_service.dart';
+import '../utils/BaseApiHelper.dart';
 import '../utils/aes_util.dart';
 import '../utils/app_logger.dart';
 
@@ -27,9 +28,11 @@ class GetVillageDetailsService implements ConditionalService<bool> {
   bool isForVersionUpdateOnly = false;
 
   StringBuffer villageTalukaCodeMatched = StringBuffer();
-  StringBuffer VillageTalukaCodeNOtMatched = StringBuffer();
+  StringBuffer villageTalukaCodeNOtMatched = StringBuffer();
 
-  GetVillageDetailsService(this.dioClient, this.db);
+  final BaseApiHelper apiHelper;
+
+  GetVillageDetailsService(this.dioClient, this.db): apiHelper = BaseApiHelper(dioClient);
 
   @override
   String get name => "GET_VILLAGE_DETAILS";
@@ -57,22 +60,23 @@ class GetVillageDetailsService implements ConditionalService<bool> {
   /// Fetch NHM details from API
   Future<bool> fetchVillageDetails() async {
     final anmId = await MySecurePreferences.readString('AnmId');
-    final stateCode = await MySecurePreferences.readString('selectedStateCode');
+    final stateId = await MySecurePreferences.readString('selectedStateCode');
     final timeMillis = DateTime.now().millisecondsSinceEpoch;
+
 
     final requestBody = {
       'keel': AESUtil.generateInput(
         timeMillis.toString(),
         jsonEncode(
-          GetVillageDetailsPojo(
-            anmId: anmId,
-            stateId: stateCode,
-            timeStamp: '',
-          ).toJson(),
-        ),
+          GetVillageDetailsPojoRequest(anmId: anmId, stateId: stateId, timeStamp: '').toJson()),
       ),
       'deel': AESUtil.getDeelHashKey(timeMillis.toString()),
     };
+
+    AppLogger.d('Decrypted::DAT_AAA ${GetVillageDetailsPojoRequest(
+        anmId: anmId,
+        stateId: stateId,
+        timeStamp: '').toJson()}', tag: 'request_test');
 
     dioClient.dio.options.headers = {
       'Content-Type': 'application/json',
@@ -88,17 +92,19 @@ class GetVillageDetailsService implements ConditionalService<bool> {
       ),
     );
     // Assuming response.data['data'] is a list of NHM records
-    // AppLogger.d('Decrypted::DATA2 ${response.data}');
+    AppLogger.d('Decrypted::DATA2 ${response.data}');
     final decryptedResponse = AESUtil.getDecryptString(
       response.data['response'],
     );
 
     if (response.statusCode == 200) {
-      // AppLogger.d('Decrypted::villagedetials0 $decryptedResponse');
-      if(kDebugMode){
+      AppLogger.d('Decrypted::villagedetials0 $decryptedResponse');
+      if (kDebugMode) {
         try {
           db.insertServerResponse(
-            url: dotenv.env['API_BASE_URL']! + dotenv.env['GET_VILLAGE_DETAILS']!,
+            url:
+                dotenv.env['API_BASE_URL']! +
+                dotenv.env['GET_VILLAGE_DETAILS']!,
             envelope: '',
             id: '',
             pwd: '',
@@ -113,24 +119,15 @@ class GetVillageDetailsService implements ConditionalService<bool> {
         }
       }
       final jsonData = jsonDecode(decryptedResponse);
-      AppLogger.d('Decrypted::villagedetials1 $jsonData',tag: name);
+      AppLogger.d('Decrypted::villagedetials1 $jsonData', tag: name);
 
-      // final ashaDetails = jsonData['data']['Asha_Detail'];
-      // final villageDetails = jsonData['data']['Village_Detail'];
-      //
-      // AppLogger.e('ashaDetails: $ashaDetails');
-      // AppLogger.e('villageDetails: $villageDetails');
-      //
       final getVillageDetailsResponse = GetVillageDetailResponsePojo.fromJson(jsonData);
 
       if (getVillageDetailsResponse.statusCode == '200') {
         try {
-
           final getVillageData = getVillageDetailsResponse.data;
 
-          AppLogger.d('Decrypted::villagedetials22 $getVillageData',tag: name);
-          // final ashaDetails = getVillageData!.ashaDetail;
-          // final villageDetails = getVillageData.villageDetail;
+          AppLogger.d('Decrypted::villagedetials22 $getVillageData', tag: name);
 
           for (final villageDetails in getVillageData!.villageDetail) {
             final subCenterID = villageDetails.subCentreId;
@@ -175,12 +172,12 @@ class GetVillageDetailsService implements ConditionalService<bool> {
               );
             }
 
-            String vill_name = villageDetails.villageName;
+            String villName = villageDetails.villageName;
             if (villageTalukaCodeMatched != null &&
                 villageTalukaCodeMatched.toString().isEmpty) {
-              villageTalukaCodeMatched.write(vill_name);
+              villageTalukaCodeMatched.write(villName);
             } else {
-              villageTalukaCodeMatched.write(", $vill_name");
+              villageTalukaCodeMatched.write(", $villName");
             }
           }
 
@@ -202,7 +199,7 @@ class GetVillageDetailsService implements ConditionalService<bool> {
           }
         }
       } else {
-        AppLogger.d('Decrypted::error $errorMessage',tag: name);
+        AppLogger.d('Decrypted::error $errorMessage', tag: name);
         errorMessage = getVillageDetailsResponse.message;
       }
     } else if (response.statusCode == 500 ||
@@ -226,85 +223,9 @@ class GetVillageDetailsService implements ConditionalService<bool> {
       healthSubFacilityMapped: healthSubFacilityMapped,
       errorMessage: errorMessage ?? '',
       matched: villageTalukaCodeMatched.toString(),
-      notMatched: VillageTalukaCodeNOtMatched.toString(),
+      notMatched: villageTalukaCodeNOtMatched.toString(),
     );
-    // int healthSubFacilityMapped = dat['HealthSubFacilityMapped'] ?? 0;
 
-    // String matched = dat['VillageTalukaCodeMatched']?.toString() ?? '';
-    // String notMatched = dat['VillageTalukaCodeNOtMatched']?.toString() ?? '';
-
-    // bool conditionOne = (healthSubFacilityMapped > 1) || ((errorMessage != null && errorMessage?.toLowerCase() == "no data found"));
-    //
-    // bool conditionTwo = villageTalukaCodeMatched.isEmpty;
-    //
-    // bool conditionThree = VillageTalukaCodeNOtMatched.isEmpty;
-    //
-    // _result = (conditionOne || conditionTwo || conditionThree);
-
-    // if ((healthSubFacilityMapped > 1) ||
-    //     (errorMessage!.isNotEmpty &&
-    //         errorMessage?.toLowerCase() == "no data found")) {
-    //   _result = true;
-    // } else if (errorMessage!.isNotEmpty) {
-    //   // _result = false;
-    //   CommonDialogBox.showAlertDialog(message: errorMessage!);
-    // } else if (villageTalukaCodeMatched.isEmpty &&
-    //     VillageTalukaCodeNOtMatched.isEmpty) {
-    //   _result = true;
-    // } else if (villageTalukaCodeMatched.isNotEmpty ||
-    //     VillageTalukaCodeNOtMatched.isNotEmpty) {
-    //   if (!isForVersionUpdateOnly) {
-    //     db.insertMctsVillageWithCodeZero();
-    //     _result = true;
-    //   } else {
-    //     isForVersionUpdateOnly = false;
-    //   }
-    // } else if (villageTalukaCodeMatched.isEmpty &&
-    //     VillageTalukaCodeNOtMatched.isNotEmpty) {
-    //   // no api
-    //
-    //   db.deleteNHMRecord();
-    //
-    //   CommonDialogBox.showAlertDialog(
-    //     message:
-    //         "Village mapping is not correct with $VillageTalukaCodeNOtMatched. Kindly contact with admin.",
-    //   );
-    // } else if (villageTalukaCodeMatched.isNotEmpty &&
-    //     VillageTalukaCodeNOtMatched.isNotEmpty) {
-    //   await Get.dialog(
-    //     AlertDialog(
-    //       content: Text(
-    //         "Village mapping is not correct with ${VillageTalukaCodeNOtMatched.toString()}. "
-    //         "Do you want to continue with villages - ${villageTalukaCodeMatched.toString()}?",
-    //       ),
-    //       actions: [
-    //         TextButton(
-    //           child: const Text("Yes"),
-    //           onPressed: () {
-    //             _result = true;
-    //             Get.back(); // close dialog
-    //           },
-    //         ),
-    //         TextButton(
-    //           child: const Text("No"),
-    //           onPressed: () {
-    //             db.deleteNHMRecord(); // implement Drift delete function
-    //             _result = false;
-    //             Get.back(); // close dialog
-    //           },
-    //         ),
-    //       ],
-    //     ),
-    //     barrierDismissible: false, // non-cancelable
-    //   );
-    // } else {
-    //   if (!isForVersionUpdateOnly) {
-    //     db.insertMctsVillageWithCodeZero();
-    //     _result = true;
-    //   } else {
-    //     isForVersionUpdateOnly = false;
-    //   }
-    // }
   }
 
   /// Extracted logic into a single private helper
@@ -337,8 +258,7 @@ class GetVillageDetailsService implements ConditionalService<bool> {
       // AppLogger.e(' if:match is empty ');
       await db.deleteNHMRecord();
       CommonDialogBox.showAlertDialog(
-        message:
-            "Village mapping is not correct with $notMatched. Kindly contact admin.",
+        message: 'Village mapping is not correct with $notMatched. Kindly contact admin.',
       );
       return false;
     } else if (matched.isNotEmpty && notMatched.isNotEmpty) {

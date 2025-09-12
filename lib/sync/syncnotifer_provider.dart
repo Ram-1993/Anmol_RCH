@@ -5,12 +5,26 @@ import 'package:anmol/sync/sync_notifier.dart';
 import 'package:anmol/sync/sync_progress_state.dart';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';
+import '../services/ec_reg_ count_task.dart';
+import '../services/ec_reg_services.dart';
+import '../services/get_abha_list_service.dart';
+import '../services/get_anc_service.dart';
+import '../services/get_child_pnc_service.dart';
+import '../services/get_child_reg_service.dart';
+import '../services/get_child_tracking_service.dart';
+import '../services/get_delivery_service.dart';
+import '../services/get_ec_tracking_service.dart';
+import '../services/get_infant_service.dart';
+import '../services/get_maternam_death_cases_service.dart';
+import '../services/get_pnc_service.dart';
+import '../services/get_preg_reg_status_service.dart';
+import '../services/get_pw_medical_service.dart';
+import '../services/get_pw_reg_service.dart';
 import '../services/get_villagewise_records_service.dart';
 import '../services/getvillage_details_service.dart';
 import '../services/immu_master_service.dart';
@@ -38,86 +52,63 @@ final dioClientProvider = Provider.family<DioClient, RequestType>((
 });
 
 // ✅ SyncNotifier Provider
-final syncNotifierProvider = StateNotifierProvider<SyncNotifier, SyncProgressState>((ref) {
-  final db = ref.watch(appDatabaseProvider);
+final syncNotifierProvider =
+    StateNotifierProvider<SyncNotifier, SyncProgressState>((ref) {
+      final db = ref.watch(appDatabaseProvider);
 
-  final dioClient = ref.watch(dioClientProvider(RequestType.GET_NHM_DETAIL));
+      final dioClient = ref.watch(
+        dioClientProvider(RequestType.GET_NHM_DETAIL),
+      );
 
-  final services = [
-    NhmService(dioClient, db),  // getnhmdetail_test
-    GetVillageDetailsService(dioClient, db), // get village details
-    // GetAnmMappedWithSubCentreService(dioClient, db), // get anm mapped with sub centre
-    // GetVillageWiseRecordsService(dioClient, db),    //get village wise records
-    MasterVillageService(dioClient, db),    //get master village service
-    MasterSubCenterService(dioClient, db),    //get master sub center service
-    MasterFacilityService(dioClient, db),    //get master Facility service
-    MasterBlockService(dioClient, db),    //get master Facility service
-    ImmuMasterService(dioClient, db),
-  ];
+      final services = [
+        NhmService(dioClient, db),
+        // getnhmdetail_test
+        GetVillageDetailsService(dioClient, db),
+        // get village details
+        MasterVillageService(dioClient, db),
+        //get master village service
+        MasterSubCenterService(dioClient, db),
+        //get master sub center service
+        MasterFacilityService(dioClient, db),
+        //get master Facility service
+        MasterBlockService(dioClient, db),
+        //get master Facility service
+        ImmuMasterService(dioClient, db),
+        // Get Immu Master services
+        EcReqCountService(dioClient, db),
+        // Get ECReqCount services,  GET_SERVER_REGISTRATION_COUNT
+        ECRegService(dioClient, db),
+        // mode 1        GET_BY_MODE
+        GetEcTrackingService(dioClient, db),
+        // mode 2
+        GetPwRegService(dioClient, db),
+        //mode 3
+        GetPwMedicalService(dioClient, db),
+        // mode 4
+        GetANCService(dioClient, db),
+        // mode 5
+        GetDeliveryService(dioClient, db),
+        // mode 6
+        GetInfantService(dioClient, db),
+        // mode 7
+        GetPNCService(dioClient, db),
+        // mode 8
+        GetChildPncService(dioClient, db),
+        // mode 12
+        GetChildRegService(dioClient, db),
+        // mode 9
+        GetChildTrackingService(dioClient, db),
+        // mode 10
+        GetAbhaListService(dioClient, db),
+        //   mode 14
+        GetPregregSatusService(dioClient, db),
+        GetMaternalDeathcasesService(dioClient, db),
+      ];
 
-  final coordinator = SyncCoordinator(services: services, db: db);
+      final coordinator = SyncCoordinator(services: services, db: db);
 
-  return SyncNotifier(coordinator);
-});
-
-// final syncNotifierProvider = StateNotifierProvider<SyncNotifier, SyncProgressState>((ref) {
-//   final db = ref.watch(appDatabaseProvider);
-//
-//   final stepAsync = ref.watch(lastSyncStepProvider);
-//     if (kDebugMode) {
-//       print('LastValue: $stepAsync');
-//     }
-//   // While loading or error, return a no-op notifier
-//   if (stepAsync.isLoading || stepAsync.hasError) {
-//     return SyncNotifier(SyncCoordinator(services: [], db: db));
-//   }
-//
-//   final currentStep = stepAsync.value;
-//   final requestType = requestTypeForStep(currentStep);
-//
-//   final dioClient = ref.watch(dioClientProvider(requestType));
-//
-//   final services = servicesForStep(currentStep, dioClient, db);
-//
-//   final coordinator = SyncCoordinator(services: services, db: db);
-//
-//   return SyncNotifier(coordinator);
-// });
-
-// final syncNotifierProvider =
-//     StateNotifierProvider<SyncNotifier, SyncProgressState>((ref) {
-//       final db = ref.watch(appDatabaseProvider);
-//
-//       final stepAsync = ref.watch(lastSyncStepProvider);
-//
-//       if (stepAsync.isLoading || stepAsync.hasError) {
-//         return SyncNotifier(SyncCoordinator(services: [], db: db));
-//       }
-//       if (kDebugMode) {
-//         print('StepsAsync:: $stepAsync');
-//       }
-//       final currentStepString = stepAsync.value?.apiName; // assuming you return a row
-//       if (kDebugMode) {
-//         print('currentStepString:: $currentStepString');
-//       }
-//       final currentRequestType = stringToRequestType(currentStepString);
-//       if (kDebugMode) {
-//         print('currentRequestType:: $currentRequestType');
-//       }
-//       final dioClient = ref.watch(dioClientProvider(currentRequestType));
-//
-//       final services = buildRemainingServices(
-//         currentRequestType,
-//         dioClient,
-//         db,
-//       );
-//       if (kDebugMode) {
-//         print('services:: $services');
-//       }
-//       final coordinator = SyncCoordinator(services: services, db: db);
-//
-//       return SyncNotifier(coordinator);
-//     });
+      return SyncNotifier(coordinator);
+    });
 
 List<RequestType> allRequestOrder = [
   RequestType.GET_NHM_DETAIL,
@@ -136,9 +127,9 @@ Future<SyncProgress?> fetchLastSyncProgress(AppDatabase db) async {
   final query = db.select(db.syncProgressTable)
     ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
     ..limit(1);
-
   // You can safely use getSingleOrNull() now, because LIMIT 1 ensures max 1 row
-  return await query.getSingleOrNull(); // returns SyncProgressTableData? (nullable)
+  return await query
+      .getSingleOrNull(); // returns SyncProgressTableData? (nullable)
 }
 
 RequestType stringToRequestType(String? apiName) {
@@ -153,38 +144,11 @@ RequestType stringToRequestType(String? apiName) {
   }
 }
 
-// List<BaseService> buildRemainingServices({
-//   required DioClient Function(RequestType) dioBuilder,
-//   required AppDatabase db,
-//   String? lastApiName,
-// }) {
-//   // Find index of last completed API
-//   int startIndex = 0;
-//
-//   if (lastApiName != null) {
-//     final foundIndex = allRequestOrder.indexWhere((e) => e.name == lastApiName);
-//     if (foundIndex != -1) {
-//       startIndex = foundIndex; // resume from this step
-//     }
-//   }
-//
-//   // Build all remaining services from startIndex onwards
-//   final remaining = <BaseService>[];
-//   for (int i = startIndex; i < allRequestOrder.length; i++) {
-//     final reqType = allRequestOrder[i];
-//     final dio = dioBuilder(reqType);
-//     remaining.addAll(buildServicesForRequestType(reqType, dio, db));
-//   }
-//
-//   return remaining;
-// }
-
-
 List<BaseService> buildRemainingServices(
-    RequestType current,
-    DioClient dio,
-    AppDatabase db,
-    ) {
+  RequestType current,
+  DioClient dio,
+  AppDatabase db,
+) {
   // define the master list of all services in the correct order
   final all = [
     RequestType.GET_NHM_DETAIL,
@@ -214,52 +178,4 @@ List<BaseService> buildRemainingServices(
         throw StateError('Unhandled RequestType: $type');
     }
   }).toList();
-}
-
-// final syncNotifierProvider =
-// StateNotifierProvider<SyncNotifier, SyncProgressState>((ref) {
-//   final db = ref.watch(appDatabaseProvider);
-//   final stepAsync = ref.watch(lastSyncStepProvider);
-//
-//   if (stepAsync.isLoading || stepAsync.hasError) {
-//     // If loading or error, just return a no-op
-//     return SyncNotifier(SyncCoordinator(services: [], db: db));
-//   }
-//
-//   final lastApiName = stepAsync.value?.apiName;
-//
-//   final remainingServices = buildRemainingServices(
-//     dioBuilder: (reqType) => ref.read(dioClientProvider(reqType)),
-//     db: db,
-//     lastApiName: lastApiName,
-//   );
-//
-//   final coordinator = SyncCoordinator(
-//     services: remainingServices,
-//     db: db,
-//   );
-//
-//   // You can pass also the saved innerIndex, stepIndex, etc. to coordinator if needed
-//   // so that it resumes inside a step.
-//
-//   return SyncNotifier(coordinator);
-// });
-
-List<BaseService> buildServicesForRequestType(
-  RequestType type,
-  DioClient dio,
-  AppDatabase db,
-) {
-  switch (type) {
-    case RequestType.GET_NHM_DETAIL:
-      return [NhmService(dio, db)];
-    case RequestType.GET_VILLAGE_DETAILS:
-      return [GetVillageDetailsService(dio, db)];
-    case RequestType.GET_VILLAGEWISE_RECORD:
-      return [GetVillageWiseRecordsService(dio, db)];
-    case RequestType.VILLAGE:
-      return [MasterVillageService(dio, db)];
-    default:
-      return []; // or start over if needed
-  }
 }

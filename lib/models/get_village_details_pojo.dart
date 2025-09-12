@@ -1,9 +1,11 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import '../utils/safe_convert.dart';
+
 part 'get_village_details_pojo.g.dart';
 
 @JsonSerializable()
-class GetVillageDetailsPojo {
+class GetVillageDetailsPojoRequest {
   @JsonKey(name: 'anm_id')
   final String anmId;
 
@@ -13,14 +15,26 @@ class GetVillageDetailsPojo {
   @JsonKey(name: 'time_stamp')
   final String timeStamp;
 
-  GetVillageDetailsPojo({
+  GetVillageDetailsPojoRequest({
     required this.anmId,
     required this.stateId,
     required this.timeStamp,
   });
 
-  factory GetVillageDetailsPojo.fromJson(Map<String, dynamic> json) =>
-      _$GetVillageDetailsPojoFromJson(json);
+  factory GetVillageDetailsPojoRequest.fromJson(Map<String, dynamic> json) {
+    return GetVillageDetailsPojoRequest(
+      anmId: asString(json['anm_id']),
+      stateId: asString(json['state_id']),
+      timeStamp: asString(json['time_stamp']),
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$GetVillageDetailsPojoToJson(this);
+  Map<String, dynamic> toJson() {
+    return {'anm_id': anmId, 'state_id': stateId, 'timeStamp': timeStamp};
+  }
+
+  @override
+  String toString() {
+    return 'GetVillageDetailsPojo{anmId: $anmId, stateId: $stateId, timeStamp: $timeStamp}';
+  }
 }
