@@ -409,11 +409,11 @@ class EcRegistrationData {
     required this.totalPageSize,
   });
 
+
   factory EcRegistrationData.fromJson(Map<String, dynamic> json) =>
-      _$EcRegistrationFromJson(json);
+      _$EcRegistrationDataFromJson(json);
 
-  Map<String, dynamic> toJson() => _$EcRegistrationToJson(this);
-
+  Map<String, dynamic> toJson() => _$EcRegistrationDataToJson(this);
   @override
   String toString() {
     return 'EcRegistration{rowNumber: $rowNumber, sNo: $sNo, stateCode: $stateCode, districtCode: $districtCode, ruralUrban: $ruralUrban, healthBlockCode: $healthBlockCode, talukaCode: $talukaCode, healthFacilityType: $healthFacilityType, healthFacilityCode: $healthFacilityCode, healthSubFacilityCode: $healthSubFacilityCode, villageCode: $villageCode, financialYr: $financialYr, financialYear: $financialYear, registrationNo: $registrationNo, idNo: $idNo, registerSrno: $registerSrno, nameWife: $nameWife, nameHusband: $nameHusband, whoseMobile: $whoseMobile, landlineNo: $landlineNo, mobileNo: $mobileNo, dateRegis: $dateRegis, wifeCurrentAge: $wifeCurrentAge, wifeMarryAge: $wifeMarryAge, address: $address, religionCode: $religionCode, caste: $caste, identityType: $identityType, identityNumber: $identityNumber, maleChildBorn: $maleChildBorn, femaleChildBorn: $femaleChildBorn, maleChildLive: $maleChildLive, femaleChildLive: $femaleChildLive, youngChildGender: $youngChildGender, youngChildAgeMonth: $youngChildAgeMonth, youngChildAgeYear: $youngChildAgeYear, infertilityStatus: $infertilityStatus, infertilityRefer: $infertilityRefer, pregnant: $pregnant, pregnantTest: $pregnantTest, eligible: $eligible, status: $status, anmId: $anmId, ashaId: $ashaId, caseNo: $caseNo, flag: $flag, ipAddress: $ipAddress, createdBy: $createdBy, createdOn: $createdOn, aadharNo: $aadharNo, eid: $eid, eidT: $eidT, bplApl: $bplApl, husbandAadhaarNo: $husbandAadhaarNo, pwAadhaarLinked: $pwAadhaarLinked, pwBankId: $pwBankId, pwAccNo: $pwAccNo, pwIfscCode: $pwIfscCode, pwBranchName: $pwBranchName, husbandAadhaarLinked: $husbandAadhaarLinked, husbandBankId: $husbandBankId, husbandAccNo: $husbandAccNo, husbandIfscCode: $husbandIfscCode, husbandBranchName: $husbandBranchName, inactiveECReason: $inactiveECReason, infertilityOptions: $infertilityOptions, infertilityReferDH: $infertilityReferDH, updatedOn: $updatedOn, updatedBy: $updatedBy, deleteMother: $deleteMother, reasonForDeletion: $reasonForDeletion, deletedOn: $deletedOn, cpsmsFlag: $cpsmsFlag, isHusbandFather: $isHusbandFather, mobileId: $mobileId, sourceId: $sourceId, husbandEid: $husbandEid, husbandEidt: $husbandEidt, reRegDone: $reRegDone, entryType: $entryType, birthDate: $birthDate, husCurrentAge: $husCurrentAge, husMarryAge: $husMarryAge, isPvtg: $isPvtg, totalRecords: $totalRecords, totalPageSize: $totalPageSize}';

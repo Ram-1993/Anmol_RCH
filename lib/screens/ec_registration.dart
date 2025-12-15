@@ -17,7 +17,6 @@ import '../handler/my_handler.dart';
 import '../models/request_pojo.dart';
 import '../models/setnew_eligible_couple_reqpojo.dart';
 import '../provider/ecs_provider.dart';
-import '../repository/user_repository.dart';
 import '../utils/aes_util.dart';
 import '../utils/age_calculator.dart';
 import '../utils/app_logger.dart';
@@ -177,7 +176,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
 
         if (kDebugMode) {
           print('villages: $villages villageListWithCode: $villageListWithCode');
-         ;
         }
 
       }
@@ -792,12 +790,7 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                         ifscCode: Value(_bankDetails['ifscCode']),
                         whoseMobile: Value(selectedWhoseMobile),
                         hbankName: Value(_bankDetails['hbank_name']),
-                        hbankAcc: Value(
-                          int.tryParse(
-                                _bankDetails['accountNo']?.toString() ?? "",
-                              ) ??
-                              0,
-                        ),
+                        hbankAcc: Value(int.tryParse(_bankDetails['accountNo']?.toString() ?? "",) ?? 0,),
                         hbankBranch: Value(_bankDetails['hbank_branch']),
                         financialYear: Value(financialYearCtr.text),
                         childrenBornMale: Value(maleCount),
