@@ -3,12 +3,23 @@ import 'dart:math';
 import 'package:anmol/sharedprefrence/my_secure_preferances.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:get/get.dart';
 import 'dart:io';
 
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'custom_date_picker.dart';
 
 class AppUtils {
+  static final List<String> months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+  static final List<String> restrictedWords = ["HIV", "AIDS", "H.I.V", "A.I.D.S", "H_I_V", "A_I_D_S", "ELISA", "E.L.I.S.A", "E_L_I_S_A", "ELIZA",
+    "E.L.I.Z.A", "E_L_I_Z_A", "SERO", "S.E.R.O", "S_E_R_O", "H I V", "A I D S", "E L I S A", "S E R O"];
+
   static int ecRecallStatus = 0;
   static int ectRecallStatus = 0;
   static int pwRecallStatus = 0;
@@ -25,8 +36,8 @@ class AppUtils {
     final expired = await isTokenExpired();
 
     if (kDebugMode) {
-      print('Token: $token');
-      print('Token expired: $expired');
+      debugPrint('Token: $token');
+      debugPrint('Token expired: $expired');
     }
 
     if (token.isEmpty || expired) {
@@ -185,6 +196,113 @@ class AppUtils {
   static Future<String> getVersionName() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     return packageInfo.version;
+  }
+
+  ///It converts date from 2025-01-01 format to 01-Jan-2025 format.
+  static String strToDate(String? dstr) {
+    String dateStr = "-";
+    if (dstr != null) {
+      List<String> dtStr = dstr.split("-");
+      if (dtStr.length > 2) {
+        int monthIndex = int.parse(dtStr[1]) - 1;
+        dateStr = "${dtStr[2]}-${months[monthIndex]}-${dtStr[0]}";
+      }
+      else {
+        dateStr = dstr;
+      }
+    }
+    // debugPrint("dstr: $dstr");
+    // debugPrint("dateStr: $dateStr");
+
+    return dateStr;
+  }
+
+  static Future<void> dialNumber(BuildContext context, String mobile) async {
+    final phone = Uri(scheme: 'tel', path: mobile.trim());
+
+    try {
+      if(await canLaunchUrl(phone)) {
+        await launchUrl(phone);
+      }
+      else {
+        showAlertDialog(context, 'Error', 'no_sim_found'.tr);
+      }
+    }
+    catch(e) {
+      showAlertDialog(context, 'Error', 'no_sim_found'.tr);
+    }
+  }
+
+  static void showAlertDialog(BuildContext context, String title, String message) {
+    // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('OK')
+          )
+        ],
+      ),
+    );
+  }
+
+  static Future<void> shareDetails(BuildContext context, String shareBody, String subject) async {
+    // For positioning the share sheet (especially useful on iPad / web)
+    final box = context.findRenderObject() as RenderBox?;
+
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        text: shareBody,
+        subject: subject,
+        // Optional: provide where share sheet should originate (for iPad etc)
+        sharePositionOrigin: box != null
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
+      )
+    );
+
+    // You can optionally check the result
+    if(result.status == ShareResultStatus.success) {
+      debugPrint('Shared successfully!');
+    }
+    else if (result.status == ShareResultStatus.dismissed) {
+      debugPrint('Share cancelled.');
+    }
+    else {
+      debugPrint('Share failed: ${result.status}');
+    }
+  }
+
+  static bool filterForRestrictedWordsInGivenString(String givenText) {
+
+    // 1. Remove special symbols
+    String cleanedInput = givenText.replaceAll(RegExp(r'[^a-zA-Z0-9\s]'), "");
+
+    // 2. Remove extra spaces
+    cleanedInput = cleanedInput.replaceAll(RegExp(r'\s+'), "");
+
+    // 3. Convert to lowercase
+    String normalizedInput = cleanedInput.toLowerCase();
+
+    // Debug print (equivalent of PrintLogClass.printLogI)
+    debugPrint("normalizedInput: $normalizedInput");
+
+    // 4. Check for restricted words
+    for (String restrictedWord in restrictedWords) {
+      String normalizedForbiddenWord =
+      restrictedWord.replaceAll(RegExp(r'[^a-zA-Z0-9]'), "").toLowerCase();
+
+      if (normalizedInput.contains(normalizedForbiddenWord)) {
+        return true; // restricted word found
+      }
+    }
+
+    return false; // safe text
   }
 
 }

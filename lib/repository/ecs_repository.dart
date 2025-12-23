@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:path/path.dart';
 import '../db_helper/app_database.dart';
-
 
 class EcsRepository {
   final AppDatabase db;
@@ -261,8 +263,57 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
     return result; // ✅ return the list
   }
 
+  Future<List<Map<String, dynamic>>> getSubCentersWithAll() async {
+    final query = await db.customSelect(
+      '''
+    SELECT
+      sub_center_code AS subCenterCode,
+      sub_center_name AS subCenterName
+    FROM village_dets
+    GROUP BY sub_center_code
+    ''',
+      readsFrom: {db.villageDets},
+    ).get();
 
-  Future<List<Map<String, dynamic>>> getAllVillageNames(
+    final result = query.map((row) {
+      return {
+        "subCenterCode": row.data['subCenterCode'] ?? '',
+        "subCenterName": row.data['subCenterName'] ?? '',
+      };
+    }).toList();
+
+    // ➕ Add default value at the start of the list
+    result.insert(0, {
+      "subCenterCode": "0",
+      "subCenterName": "All",
+    });
+
+    return result; // ✅ return the list
+  }
+
+  Future<List<Map<String, dynamic>>> getSubCentersWithoutAll() async {
+    final query = await db.customSelect(
+      '''
+    SELECT
+      sub_center_code AS subCenterCode,
+      sub_center_name AS subCenterName
+    FROM village_dets
+    GROUP BY sub_center_code
+    ''',
+      readsFrom: {db.villageDets},
+    ).get();
+
+    final result = query.map((row) {
+      return {
+        "subCenterCode": row.data['subCenterCode'] ?? '',
+        "subCenterName": row.data['subCenterName'] ?? '',
+      };
+    }).toList();
+
+    return result; // ✅ return the list
+  }
+
+  /*Future<List<Map<String, dynamic>>> getAllVillageNames(
       String subCenterCode,
       ) async {
     final query = await db
@@ -285,8 +336,55 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
         "subCenterName": (row.data['sub_center_name'] as String?) ?? "",
       };
     }).toList();
-  }
+  }*/
 
+  Future<List<Map<String, dynamic>>> getAllVillageNames(String? subCenterCode, bool allFlag) async {
+    debugPrint("subCenterCode passed: $subCenterCode");
+    // If subCenterCode is null, empty, or "0", return only the default row
+    if (subCenterCode == null || subCenterCode.trim().isEmpty || subCenterCode == "0") {
+      return [
+        {
+          "villageName": "All",
+          "villageCode": "0",
+          "subCenterCode": "0",
+          "subCenterName": "All",
+        }
+      ];
+    }
+
+    // Otherwise, load villages for the given subCenterCode
+    final query = await db
+        .customSelect(
+      'SELECT _id, village_name, village_code, sub_center_code ,sub_center_name FROM village_dets where sub_center_code = ?',
+      variables: [Variable.withString(subCenterCode)],
+      readsFrom: {db.villageDets},
+    ).get();
+
+    final result = query.map((row) {
+      return {
+        "villageName": row.data['village_name'] as String,
+        "villageCode": row.data['village_code'] as String,
+        "subCenterCode": row.data['sub_center_code'] as String,
+        "subCenterName": row.data['sub_center_name'] as String,
+      };
+    }).toList();
+
+    debugPrint('allFlag village: $allFlag');
+
+    if(allFlag) {
+      // Insert "All" at index 0
+      result.insert(0, {
+        "villageName": "All",
+        "villageCode": "0",
+        "subCenterCode": "0",
+        "subCenterName": "All",
+      });
+    }
+
+    debugPrint('village list: ${result.length}');
+
+    return result;
+  }
 
   Future<List<Map<String, dynamic>>> getAshaDetailsByVillageCode(
     String villageCode,
@@ -380,6 +478,221 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
         "villageName": row.data['village_name'],
       };
     }).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> getMethodContraception() async {
+    final query = await db.customSelect(
+        "SELECT * FROM method_ppmc_ppc WHERE method_code NOT IN ('', 'null')",
+        readsFrom: {db.methodPpmcPpc}
+    ).get();
+
+    return query.map((row) {
+      return {
+        "methodEn": row.data['method_en']?.toString() ?? '',
+        "methodCode": row.data['method_code']?.toString() ?? '',
+        "ppmc": row.data['ppmc']?.toString() ?? '',
+        "ppc": row.data['ppc']?.toString() ?? '',
+        "ppc1": row.data['ppc1']?.toString() ?? '',
+        "methodHi": row.data['method_hi']?.toString() ?? '',
+        "methodKn": row.data['method_kn']?.toString() ?? '',
+        "methodTe": row.data['method_te']?.toString() ?? '',
+      };
+    }).toList();
+  }
+
+  Future<List<QueryRow>> getEctDueList(String? healthSubFacilityCode, String? villageCode, String? financialYear) async {
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT DISTINCT 
+        p.sent, 
+        n.HealthIdNumber, 
+        n.HealthId, 
+        e.*, 
+        e.ec_no AS _id 
+      FROM ecs e 
+      LEFT OUTER JOIN pend_web_nic p ON (e.ec_no = p.mobile_id) 
+      LEFT OUTER JOIN t_ndhmservice n ON (e.id = n._id) 
+      WHERE ((e.pregnant = 'N' OR e.pregnant = 'D') AND e.Deleted_From_Server = '0') 
+    ''');
+
+    if (healthSubFacilityCode != null && healthSubFacilityCode.isNotEmpty && healthSubFacilityCode != '0') {
+      query.write(' AND e.HealthSubFacility_Code = ?');
+      variables.add(Variable.withString(healthSubFacilityCode));
+    }
+
+    if (villageCode != null && villageCode.isNotEmpty && villageCode != '0') {
+      query.write(' AND e.village = ?');
+      variables.add(Variable.withString(villageCode));
+    }
+
+    if (financialYear != null && financialYear.isNotEmpty && !financialYear.contains('All')) {
+      query.write(' AND e.financial_year = ?');
+      variables.add(Variable.withString(financialYear));
+    }
+
+    query.write(' GROUP BY e.rch_id, p.mobile_id ORDER BY p.sent DESC, p.id DESC');
+
+    debugPrint("getEctDueList query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.ecs, db.pendWebNic, db.tNdhmservice},
+    ).get();
+
+    debugPrint('getEctDueList length: ${{result.length}}');
+
+    return result; // List<QueryRow>
+  }
+
+  Future<List<QueryRow>> getAllEcsListCustom(String search) async {
+    final searchStr = "%$search%";
+
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT 
+      p.sent, 
+      n.HealthIdNumber, 
+      n.HealthId, 
+      e.*, 
+      e.ec_no AS _id
+    FROM ecs e
+    LEFT OUTER JOIN pend_web_nic p ON (e.rch_id = p.rch_id)
+    LEFT OUTER JOIN t_ndhmservice n ON (e.id = n._id)
+    WHERE 
+      ((e.pregnant = 'N' OR e.pregnant = 'D')
+       AND e.Deleted_From_Server = '0')
+      AND 
+      (
+        (e.name LIKE ?)
+        OR (e.rch_id LIKE ?)
+        OR (e.mobile LIKE ?)
+      )
+    GROUP BY e.rch_id, p.mobile_id
+    ORDER BY p.sent DESC, p.id DESC
+    ''');
+
+    variables.add(Variable.withString(searchStr));
+    variables.add(Variable.withString(searchStr));
+    variables.add(Variable.withString(searchStr));
+
+    debugPrint("getEctDueList query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.ecs, db.pendWebNic, db.tNdhmservice},
+    ).get();
+
+    debugPrint('getEctDueList length: ${{result.length}}');
+
+    return result; // List<QueryRow>
+  }
+
+  Future<List<QueryRow>> getEctVisitList(String mobileId, String caseNo) async {
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT * FROM ec_tracking WHERE mobile_id = ?  AND case_no = ?
+    ''');
+
+    variables.add(Variable.withString(mobileId));
+    variables.add(Variable.withString(caseNo));
+
+    debugPrint("getEctVisitList query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.ecTracking},
+    ).get();
+
+    debugPrint('getEctVisitList length: ${{result.length}}');
+
+    return result; // List<QueryRow>
+  }
+
+  // Get Multiple rows
+  Future<List<QueryRow>> getMethodName(String methodCode) async {
+    return await db.customSelect(
+      'SELECT * FROM method_ppmc_ppc WHERE method_code = ?',
+      variables: [Variable.withString(methodCode)],
+      readsFrom: {db.methodPpmcPpc},
+    ).get();
+  }
+  /*final rows = await getMethodName("M001");
+  for (final row in rows) {
+    print(row['method_code']);
+    print(row['method_name']);
+  }*/
+
+  // Get Single row
+  Future<QueryRow?> getSingleMethodName(String methodCode) async {
+    final result = await db.customSelect(
+      'SELECT * FROM method_ppmc_ppc WHERE method_code = ? LIMIT 1',
+      variables: [Variable.withString(methodCode)],
+      readsFrom: {db.methodPpmcPpc},
+    ).get();
+
+    return result.isNotEmpty ? result.first : null;
+  }
+
+  Future<List<QueryRow>> getDetailsBySubcenterVillage(String subCenterCode, String villageCode) async {
+
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT StateCode, DISTRICT_CODE, DISTRICT_NAME, Taluka_Code, Taluka_Name, BLOCK_CODE, Block_NAME, HealthFacilityType, HealthFacilty_Code, Facility_Name, sub_center_code, sub_center_name, village_code, village_name FROM village_dets WHERE sub_center_code = ? AND village_code= ?
+    ''');
+
+    variables.add(Variable.withString(subCenterCode));
+    variables.add(Variable.withString(villageCode));
+
+    debugPrint("getDetailsBySubcenterVillage query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.villageDets},
+    ).get();
+
+    return result; // List<QueryRow>
+  }
+
+  Future<bool> isRecordFailed(String id) async {
+    String hbsag = '${dotenv.env['HBSAG_UPDATE']}';
+    debugPrint("hbsag: $hbsag");
+    debugPrint("id: $id");
+
+    final result = await db.customSelect(
+      'SELECT * FROM pend_web_nic WHERE message != '' AND url != $hbsag AND mobile_id = ? GROUP BY mobile_id',
+      variables: [Variable.withString(id)],
+      readsFrom: {db.pendWebNic},
+    ).get();
+
+    return result.isNotEmpty ? true : false;
+  }
+
+  Future<int> isPreviousRecordPending(String rchId, String mobileId) async {
+    List<QueryRow> result;
+
+    if (rchId.isNotEmpty && rchId != '0') {
+      result = await db.customSelect(
+        "SELECT 0 FROM pend_web_nic WHERE rch_id = ? AND sent = 0",
+        variables:  [Variable.withString(rchId)],
+        readsFrom: {db.pendWebNic},
+      ).get();
+    } else {
+      result = await db.customSelect(
+        "SELECT 0 FROM pend_web_nic WHERE mobile_id = ? AND sent = 0",
+        variables:  [Variable.withString(mobileId)],
+        readsFrom: {db.pendWebNic},
+      ).get();
+    }
+
+    return result.length;
   }
 
 }

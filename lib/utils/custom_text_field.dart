@@ -11,6 +11,7 @@ class CustomTextField extends StatelessWidget {
   final TextInputType keyboardType;
   final bool readOnly;
   final bool obscureText;
+  final int? maxLength;
   final int? maxLines;
   final ValueChanged<String>? onChanged; // ✅ new
 
@@ -27,10 +28,9 @@ class CustomTextField extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.readOnly = false,
     this.obscureText = false,
+    this.maxLength = 20,
     this.maxLines = 1,
     this.onChanged, // ✅ new
-
-
   });
 
   @override
@@ -45,6 +45,7 @@ class CustomTextField extends StatelessWidget {
         readOnly: readOnly,
         obscureText: obscureText,
         keyboardType: keyboardType,
+        maxLength: maxLength,
         maxLines: maxLines,
         decoration: InputDecoration(
           labelText: label,

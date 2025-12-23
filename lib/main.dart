@@ -1,9 +1,12 @@
-
+import 'package:anmol/screens/dashboard.dart';
+import 'package:anmol/screens/ect_due_list.dart';
+import 'package:anmol/screens/tracking_due.dart';
 import 'package:drift/drift.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'screens/splash_screen.dart';
 import 'db_helper/database_instance.dart';
 
@@ -22,6 +25,7 @@ void main() async {
   // Initialize EasyLocalization
   await EasyLocalization.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
   runApp(
     EasyLocalization(
       supportedLocales: const [
@@ -39,8 +43,6 @@ void main() async {
 
 
 class MyApp extends ConsumerWidget {
-
-
   const MyApp({super.key});
 
   @override
@@ -49,11 +51,16 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp(
       navigatorKey: navigatorKey,
-    debugShowCheckedModeBanner: false,
-    locale: context.locale, // from EasyLocalization
-    supportedLocales: context.supportedLocales,
-    localizationsDelegates: context.localizationDelegates,
-    home: const SplashScreen(),
+      debugShowCheckedModeBanner: false,
+      locale: context.locale, // from EasyLocalization
+      supportedLocales: context.supportedLocales,
+      localizationsDelegates: context.localizationDelegates,
+      home: const SplashScreen(),
+      /*initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        'dashboard': (context) => const Dashboard(),
+      },*/
     );
   }
 }

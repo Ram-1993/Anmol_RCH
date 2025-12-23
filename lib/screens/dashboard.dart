@@ -8,6 +8,7 @@ import '../provider/ecs_provider.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_styles.dart';
 import 'ec_registration.dart';
+import 'ect_due_list.dart';
 
 final languageProvider = StateProvider<Locale>((ref) {
   return const Locale('en');
@@ -21,11 +22,15 @@ class Dashboard extends ConsumerStatefulWidget {
 }
 
 class _DashboardState extends ConsumerState<Dashboard> {
+  String? stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
+      healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
+      districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped;
+
   @override
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(ecsProviderProvider).loadCounts(); // load once
+      ref.read(ecsProviderProvider).loadCounts(); // 👈 load data once
     });
   }
 
@@ -35,6 +40,35 @@ class _DashboardState extends ConsumerState<Dashboard> {
     final ecsProvider = ref.watch(ecsProviderProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isTablet = screenWidth > 600;
+
+    if(ecsProvider.anmDetails.isNotEmpty) {
+      stateCode = ecsProvider.anmDetails.first.stateCode;
+      stateName = ecsProvider.anmDetails.first.stateName;
+      districtCode = ecsProvider.anmDetails.first.districtCode;
+      distName = ecsProvider.anmDetails.first.districtName;
+      healthBlockCode = ecsProvider.anmDetails.first.healthBlockCode;
+      blockName = ecsProvider.anmDetails.first.blockName;
+      healthFacilityType = ecsProvider.anmDetails.first.healthFacilityType;
+      healthFacilityCode = ecsProvider.anmDetails.first.healthFacilityCode;
+      phcName = ecsProvider.anmDetails.first.phcName;
+      healthSubFacilityCode = ecsProvider.anmDetails.first.healthSubFacilityCode;
+      subPhcName = ecsProvider.anmDetails.first.subPhcName;
+      villageCode = ecsProvider.anmDetails.first.villageCode;
+      villageName = ecsProvider.anmDetails.first.villageName;
+      name = ecsProvider.anmDetails.first.name;
+      talukaCode = ecsProvider.anmDetails.first.talukaCode;
+      talukaName = ecsProvider.anmDetails.first.talukaName;
+      contactNo = ecsProvider.anmDetails.first.contactNo;
+      ashaName = ecsProvider.anmDetails.first.ashaName;
+      ashaId = ecsProvider.anmDetails.first.ashaId;
+      ruralUrban = ecsProvider.anmDetails.first.ruralUrban;
+      districtMddsCode = ecsProvider.anmDetails.first.districtMddsCode;
+      anmId = ecsProvider.anmDetails.first.ANM_ID;
+      hprId = ecsProvider.anmDetails.first.hprId;
+      gender = ecsProvider.anmDetails.first.gender;
+      healthSubFacilityMapped = ecsProvider.anmDetails.first.healthSubFacilityMapped;
+      totalVillageMapped = ecsProvider.anmDetails.first.totalVillageMapped;
+    }
 
     return MediaQuery(
       data: MediaQuery.of(context)
@@ -123,12 +157,14 @@ class _DashboardState extends ConsumerState<Dashboard> {
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
-                      children: const [
-                        SizedBox(height: 8),
-                        EligibleCoupleCard(),
-                        PregnantWomanCard(),
-                        ChildCard(),
-                        HomeMenuScreen(),
+                      children: [
+                        const SizedBox(height: 8),
+                        EligibleCoupleCard(stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
+                            healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
+                            districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped),
+                        const PregnantWomanCard(),
+                        const ChildCard(),
+                        const HomeMenuScreen(),
                       ],
                     ),
                   ),
@@ -142,8 +178,40 @@ class _DashboardState extends ConsumerState<Dashboard> {
     );
   }
 }
+
 class EligibleCoupleCard extends ConsumerWidget {
-  const EligibleCoupleCard({super.key});
+  final String? stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
+      healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
+      districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped;
+
+  const EligibleCoupleCard(this.stateCode, this.stateName, this.districtCode, this.distName, this.healthBlockCode, this.blockName, this.healthFacilityType, this.healthFacilityCode, this.phcName, this.healthSubFacilityCode, this.subPhcName, this.villageCode, this.villageName, this.name, this.talukaCode, this.talukaName, this.contactNo, this.ashaName, this.ashaId, this.ruralUrban, this.districtMddsCode, this.anmId, this.hprId, this.gender, this.healthSubFacilityMapped, this.totalVillageMapped, {super.key});
+
+  /*String? get stateCodeGet => stateCode;
+  String? get stateNameGet => stateName;
+  String? get districtCodeGet => districtCode;
+  String? get distNameGet => distName;
+  String? get healthBlockCodeGet => healthBlockCode;
+  String? get blockNameGet => blockName;
+  String? get healthFacilityTypeGet => healthFacilityType;
+  String? get healthFacilityCodeGet => healthFacilityCode;
+  String? get phcNameGet => phcName;
+  String? get healthSubFacilityCodeGet => healthSubFacilityCode;
+  String? get subPhcNameGet => subPhcName;
+  String? get villageCodeGet => villageCode;
+  String? get villageNameGet => villageName;
+  String? get nameGet => name;
+  String? get talukaCodeGet => talukaCode;
+  String? get talukaNameGet => talukaName;
+  String? get contactNov => contactNo;
+  String? get ashaNameGet => ashaName;
+  String? get ashaIdGet => ashaId;
+  String? get ruralUrbanGet => ruralUrban;
+  String? get districtMddsCodeGet => districtMddsCode;
+  String? get anmIdv => anmId;
+  String? get hprIdv => hprId;
+  String? get genderGet => gender;
+  String? get healthSubFacilityMappedGet => healthSubFacilityMapped;
+  String? get totalVillageMappedv => totalVillageMapped;*/
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -208,7 +276,8 @@ class EligibleCoupleCard extends ConsumerWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const EcRegistration()),
+                          builder: (context) => const EcRegistration()
+                      ),
                     ),
                     child: buildStatBox("${ecsProvider.totalEC}",
                         'lb_registration_registered'.tr(), isTablet),
@@ -219,7 +288,11 @@ class EligibleCoupleCard extends ConsumerWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const TrackingDue()),
+                        // builder: (context) => const TrackingDue()
+                        builder: (context) => EctDueList(stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
+                        healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
+                        districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped),
+                      ),
                     ),
                     child: buildStatBox(
                         "${ecsProvider.alphaCount}",

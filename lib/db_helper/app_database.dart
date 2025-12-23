@@ -3,6 +3,7 @@ import 'package:anmol/models/get_village_detail_response_pojo.dart'
 
 import 'package:anmol/utils/app_utils.dart';
 import 'package:drift/drift.dart';
+import 'package:easy_localization/easy_localization.dart' show DateFormat;
 import 'package:flutter/foundation.dart';
 
 import '../models/get_master_block_res_pojo.dart';
@@ -49,6 +50,7 @@ import '../tables/imnci_weight.dart';
 import '../tables/infant_details.dart';
 import '../tables/infant_pnc.dart';
 import '../tables/method.dart';
+import '../tables/method_ppmc_ppc.dart';
 import '../tables/mother_pnc.dart';
 import '../tables/ndhm_consent_description.dart';
 import '../tables/ndhm_service_description.dart';
@@ -142,6 +144,7 @@ part 'app_database.g.dart';
     Villages,
     VillageDets,
     WhoseMobileChild,
+    MethodPpmcPpc,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -234,6 +237,7 @@ class AppDatabase extends _$AppDatabase {
       }
     },
   );
+
   Future<int> insertEcs(EcsCompanion entry) => into(ecs).insert(entry);
   // Future<void> insertVillageDetails(VillageDetail villageDetails) async {
   //   await into(villageDets).insert(
@@ -344,17 +348,13 @@ class AppDatabase extends _$AppDatabase {
       //   // print("Row =>district_code ${row["District_Code"]}");
       // }
       stateCode = int.tryParse(row["State_Code"]?.toString() ?? "0") ?? 0;
-      healthBlockCode =
-          int.tryParse(row["HealthBlock_Code"]?.toString() ?? "0") ?? 0;
+      healthBlockCode = int.tryParse(row["HealthBlock_Code"]?.toString() ?? "0") ?? 0;
       districtCode = int.tryParse(row["District_Code"]?.toString() ?? "0") ?? 0;
       talukaCode = int.tryParse(row["Taluka_Code"]?.toString() ?? "0") ?? 0;
-      healthFacilityCode =
-          int.tryParse(row["HealthFacilityCode"]?.toString() ?? "0") ?? 0;
+      healthFacilityCode = int.tryParse(row["HealthFacilityCode"]?.toString() ?? "0") ?? 0;
       contactNo = int.tryParse(row["Contact_no"]?.toString() ?? "0") ?? 0;
-      healthSubFacilityCode =
-          int.tryParse(row["HealthSubFacility_Code"]?.toString() ?? "0") ?? 0;
-      healthFacilityType =
-          int.tryParse(row["HealthFacility_Type"]?.toString() ?? "0") ?? 0;
+      healthSubFacilityCode = int.tryParse(row["HealthSubFacility_Code"]?.toString() ?? "0") ?? 0;
+      healthFacilityType = int.tryParse(row["HealthFacility_Type"]?.toString() ?? "0") ?? 0;
       villageCode = int.tryParse(row["Village_Code"]?.toString() ?? "0") ?? 0;
       typeId = int.tryParse(row["asha_dets_nic_ex1"]?.toString() ?? "0") ?? 0;
     }
@@ -4154,4 +4154,112 @@ class AppDatabase extends _$AppDatabase {
     return result > 0;
   }
 
+  Future<int> insertEcTracking(EcTrackingCompanion entry) => into(ecTracking).insert(entry);
+
+  Future<int> insertOrUpdateEcsTrackingService({
+    required String ecNo,
+    required String rchId,
+    required String caseNo,
+    required String mobileId,
+    required String visitDate,
+    required String pregnant,
+    required String pregnancyTest,
+    required String method,
+    required String otherMethod,
+    required String visitNo,
+    required String ashaId,
+    required String anmId,
+    required String villageId,
+    required String pregTestResult,
+    required String methodRecdDate
+  }) async {
+
+    debugPrint("visitDate: $visitDate");
+    debugPrint("methodRecdDate: $methodRecdDate");
+
+    // Check if record exists
+    final existing = await (select(ecTracking)
+      ..where((tbl) =>
+      tbl.rchId.equals(int.parse(rchId)) &
+      tbl.caseNo.equals(int.parse(caseNo)) &
+      tbl.visitNo.equals(int.parse(visitNo))))
+        .getSingleOrNull();
+
+    final companion = EcTrackingCompanion.insert(
+      ecNo: Value(int.parse(ecNo)),
+      rchId: Value(int.parse(rchId)),
+      caseNo: Value(int.parse(caseNo)),
+      mobileId: Value(int.parse(mobileId)),
+      visitDate: Value(visitDate),
+      pregnant: Value(pregnant),
+      pregnantTest: Value(pregnancyTest),
+      method: Value(method),
+      otherMethod: Value(otherMethod),
+      visitNo: Value(int.parse(visitNo)),
+      ashaId: Value(ashaId),
+      anmId: Value(int.parse(anmId)),
+      villageId: Value(villageId),
+      pregResult: Value(pregTestResult),
+      methodRecdDate: Value(methodRecdDate),
+    );
+
+    debugPrint("existing: $existing");
+
+    final ecsCompanion = EcsCompanion.insert(
+        surveyDate: Value(visitDate),
+        pregnant: Value(pregnant),
+        resources: Value(method),
+        visitNo: Value(int.parse(visitNo)),
+        pregRegStatus: Value(0)
+    );
+    // into(ecs).insert(ecsCompanion);
+    // Updating ecs table from EcTracking Visit
+    (update(ecs)
+      ..where((tbl) =>
+          tbl.id.equals(int.parse(mobileId))))
+        .write(ecsCompanion);
+
+    if (existing != null) {
+      // UPDATE
+      return (update(ecTracking)
+        ..where((tbl) =>
+        tbl.rchId.equals(int.parse(rchId)) &
+        tbl.caseNo.equals(int.parse(caseNo)) &
+        tbl.visitNo.equals(int.parse(visitNo))))
+          .write(companion);
+    } else {
+      // INSERT
+      return into(ecTracking).insert(companion);
+    }
+  }
+
+  Future<int> insertPendWebNic({
+    required String msg,
+    required int sent,
+    required String mobileId,
+    required String rchId,
+    required String url,
+    required String rtype,
+    required String stateCode,
+    required int caseNo,
+    required String? message
+  }) async {
+    final now = DateFormat('dd-MM-yyyy HH:mm:ss').format(DateTime.now());
+    String messageStr = message ?? "";
+
+    final companion = PendWebNicCompanion.insert(
+      msg: msg,
+      sent: Value(sent.toString()),
+      mobileId: Value(int.parse(mobileId)),
+      url: url,
+      rchId: Value(int.parse(rchId)),
+      rtype: Value(int.parse(rtype)),
+      stateCode: Value(stateCode.toString()),
+      pendEx1: Value(now),
+      caseNo: Value(caseNo),
+      message: Value(message)
+    );
+
+    return into(pendWebNic).insert(companion);
+  }
 }

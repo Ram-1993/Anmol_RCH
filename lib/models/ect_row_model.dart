@@ -1,0 +1,50 @@
+/// Created By Nawab Singh Koli
+class EctRowModel {
+
+  final String id, n_id, ec_no, name, hname, age, hage, rchSrNo, address, whose_mobile, religion, caste, bpl, family_planning,
+      adhar, hadhar, mobile, rch_id, survey_date, case_no, visit_no, financial_year, child, resources, ex_text2, village,
+      HealthSubFacility_Code, subcenter, asha_id, wife_DOB, children_born_male, childern_born_female, pvtg_tagging,
+      HBsAg_Test, HBsAg_Date, HBsAg_Result, sent, healthIdNumber, healthId;
+
+  EctRowModel({
+    required this.id,
+    required this.n_id,
+    required this.ec_no,
+    required this.name,
+    required this.hname,
+    required this.age,
+    required this.hage,
+    required this.rchSrNo,
+    required this.address,
+    required this.whose_mobile,
+    required this.religion,
+    required this.caste,
+    required this.bpl,
+    required this.family_planning,
+    required this.adhar,
+    required this.hadhar,
+    required this.mobile,
+    required this.rch_id,
+    required this.survey_date,
+    required this.case_no,
+    required this.visit_no,
+    required this.financial_year,
+    required this.child,
+    required this.resources,
+    required this.ex_text2,
+    required this.village,
+    required this.HealthSubFacility_Code,
+    required this.subcenter,
+    required this.asha_id,
+    required this.wife_DOB,
+    required this.children_born_male,
+    required this.childern_born_female,
+    required this.pvtg_tagging,
+    required this.HBsAg_Test,
+    required this.HBsAg_Date,
+    required this.HBsAg_Result,
+    required this.sent,
+    required this.healthIdNumber,
+    required this.healthId
+  });
+}

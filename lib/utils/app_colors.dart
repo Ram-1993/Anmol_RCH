@@ -130,5 +130,7 @@ class AppColors {
   static const Color lightPurple = Color(0xFF995FC6);
   static const Color darkSky = Color(0xFF126597);
   static const Color lightSky = Color(0xFF15A0F3);
+  static const Color totalRecordColor = Color(0xFFDDE4C1);
+  static const Color offWhite = Colors.white54;
 
 }

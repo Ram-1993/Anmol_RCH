@@ -25,4 +25,16 @@ class AppStyles {
     fontWeight: FontWeight.normal,
     color: Colors.black87,
   );
+
+  static final textSize_10 = GoogleFonts.poppins(
+    fontSize: 10,
+    fontWeight: FontWeight.normal,
+    color: Colors.black87,
+  );
+
+  static final textSize_12 = GoogleFonts.poppins(
+    fontSize: 12,
+    fontWeight: FontWeight.normal,
+    color: Colors.black87,
+  );
 }

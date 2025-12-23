@@ -9,8 +9,7 @@ class SubHeaderAshaScreen extends ConsumerStatefulWidget {
   final String village;
   final String asha;
   final List<Map<String, String>> villageListWithCode;
-  final void Function(String, String, String)
-  callbackFunction; // 👈 typed callback
+  final void Function(String, String, String) callbackFunction; // 👈 typed callback
 
   const SubHeaderAshaScreen({
     super.key,

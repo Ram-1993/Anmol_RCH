@@ -52,6 +52,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       _customButton(
                         text: 'anm_login'.tr(), // Default text
                         onPressed: () async {
+                          // Navigator.pushNamed(context, "dashboard");
+
                           final loggedIn = await SyncState.isLoggedIn();
                           final syncState = ref.read(syncNotifierProvider);
 

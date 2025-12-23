@@ -1,11 +1,12 @@
 
 import 'package:anmol/provider/providers.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../db_helper/app_database.dart';
 import '../repository/ecs_repository.dart';
-
+import '../tables/village_dets.dart';
 
 class EcsProvider extends ChangeNotifier {
   final EcsRepository _repository;
@@ -43,6 +44,12 @@ class EcsProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _subCenter = [];
   List<Map<String, dynamic>> get subCenter => _subCenter;
 
+  List<Map<String, dynamic>> _subCenterWithAll = [];
+  List<Map<String, dynamic>> get subCenterWithAll => _subCenterWithAll;
+
+  List<Map<String, dynamic>> _subCenterWithoutAll = [];
+  List<Map<String, dynamic>> get subCenterWithoutAll => _subCenterWithoutAll;
+
   // List<String> _subCenter = [];
   // List<String>  get subCenter => _subCenter;
 
@@ -69,6 +76,9 @@ class EcsProvider extends ChangeNotifier {
 
   String? _error;
   String? get error => _error;
+
+  List<Map<String, dynamic>> _methodList = [];
+  List<Map<String, dynamic>> get methodList => _methodList;
 
   EcsProvider(this._repository);
 
@@ -99,15 +109,19 @@ class EcsProvider extends ChangeNotifier {
     // --- ANM/Sub-center Data --- //
     _anmDetails = await _repository.getAllAnmDetails();
 
-
     _subCenter = await _repository.getAllSubCentersVillageDets();
+
+    _subCenterWithAll = await _repository.getSubCentersWithAll();
+    _subCenterWithoutAll = await _repository.getSubCentersWithoutAll();
+
+    _villagesList = await _repository.getAllVillageNames('0', true);
 
 
     // _subCenter.forEach((sub) {
     //   print('🏥tagtest ${sub['subCenterName']} (${sub['subCenterCode']})');
     // });
 
-    for (final sub in _subCenter) {
+    /*for (final sub in _subCenter) {
       final subCenterCode = sub['subCenterCode'];
       final subCenterName = sub['subCenterName'];
       if (kDebugMode) {
@@ -130,12 +144,31 @@ class EcsProvider extends ChangeNotifier {
           print('⚠️tag_  No villages found for subCenterCode: $subCenterCode');
         }
       }
-
-    }
-
+    }*/
 
     _loading = false;
     notifyListeners();
+  }
+
+  // ---- Get all SubCenters ---- //
+  Future<List<Map<String, dynamic>>> getSubCentersWithAll() async {
+
+    _subCenterWithAll = await _repository.getSubCentersWithAll();
+    return _subCenterWithAll;
+  }
+
+  Future<List<Map<String, dynamic>>> getSubCentersWithoutAll() async {
+
+    _subCenterWithoutAll = await _repository.getSubCentersWithoutAll();
+    return _subCenterWithoutAll;
+  }
+
+  // ---- Get all villages ---- //
+  Future<List<Map<String, dynamic>>> getAllVillageNames(String? subCenterCode, bool allFlag) async {
+
+    // _villagesList.clear();
+    _villagesList = await _repository.getAllVillageNames(subCenterCode, allFlag);
+    return _villagesList;
   }
 
   Future<void> fetchVillageDetails(String subCenterCode, String villageCode,) async {
@@ -195,6 +228,192 @@ class EcsProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> getMethodContraception() async {
+    _loading = true;
+    notifyListeners();
+
+    try {
+      _methodList = await _repository.getMethodContraception();
+    }
+    catch (e) {
+      debugPrint("Error while fetching methods.");
+      _methodList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<QueryRow>> getEctDueList(String? healthSubFacilityCode, String? villageCode, String? financialYear) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> ectDueList = [];
+    try {
+      ectDueList = await _repository.getEctDueList(healthSubFacilityCode, villageCode, financialYear);
+    }
+    catch (e) {
+      debugPrint("Error while fetching methods.");
+      ectDueList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return ectDueList;
+  }
+
+  Future<List<QueryRow>> getAllEcsListCustom(String search) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> ectDueList = [];
+    try {
+      ectDueList = await _repository.getAllEcsListCustom(search);
+    }
+    catch (e) {
+      debugPrint("Error while fetching methods.");
+      ectDueList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return ectDueList;
+  }
+
+  Future<List<QueryRow>> getEctVisitList(String mobileId, String caseNo) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> ectVisitList = [];
+    try {
+      ectVisitList = await _repository.getEctVisitList(mobileId, caseNo);
+    }
+    catch (e) {
+      debugPrint("Error while fetching methods.");
+      ectVisitList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return ectVisitList;
+  }
+
+  // Get Multiple rows
+  Future<List<QueryRow>> getMethodName(String methodCode) async {
+    _loading = true;
+    notifyListeners();
+    List<QueryRow> methodNameList = [];
+    try {
+      methodNameList = await _repository.getMethodName(methodCode);
+    }
+    catch (e) {
+      debugPrint("Error while fetching method name.");
+      methodNameList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return methodNameList;
+  }
+
+  // Get Single row
+  Future<QueryRow?> getSingleMethodName(String methodCode) async {
+    _loading = true;
+    notifyListeners();
+
+    final methodName = await _repository.getSingleMethodName(methodCode);
+
+    _loading = false;
+    notifyListeners();
+
+    return methodName;
+  }
+
+  Future<List<QueryRow>> getDetailsBySubcenterVillage(String subCenterCode, String villageCode) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> detailsBySubcenterVillageList = [];
+
+    try {
+      detailsBySubcenterVillageList = await _repository.getDetailsBySubcenterVillage(subCenterCode, villageCode);
+    }
+    catch (e) {
+      debugPrint("Error while fetching method name.");
+      detailsBySubcenterVillageList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return detailsBySubcenterVillageList;
+  }
+
+  Future<bool> isRecordFailed(String id) async {
+    bool status = false;
+
+    _loading = true;
+    notifyListeners();
+    debugPrint("isRecordFailed id: $id");
+
+    try {
+      status = await _repository.isRecordFailed(id);
+    }
+    catch (e) {
+      debugPrint("Error while fetching isRecordFailed.");
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+    debugPrint("isRecordFailed status: $status");
+
+    return status;
+  }
+
+  Future<int> isPreviousRecordPending(String rchId, String mobileId) async {
+    _loading = true;
+    notifyListeners();
+
+    int status = 0;
+    try {
+      status = await _repository.isPreviousRecordPending(rchId, mobileId);
+    }
+    catch (e) {
+      debugPrint("Error while fetching isPreviousRecordPending.");
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return status;
+  }
+
+/*
+  Future<bool> isRecordFailed(String id) async {
+    String hbsag = '${dotenv.env['HBSAG_UPDATE']}';
+
+    final result = await db.customSelect(
+      'SELECT * FROM pend_web_nic WHERE message != '' AND url != $hbsag AND mobile_id = ? GROUP BY mobile_id',
+      variables: [Variable.withString(id)],
+      readsFrom: {db.pendWebNic},
+    ).get();
+
+    return result.isNotEmpty ? true : false;
+  }
+   */
 }
 
 // ---- Riverpod provider ---- //
