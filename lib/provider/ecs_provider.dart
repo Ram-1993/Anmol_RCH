@@ -255,7 +255,7 @@ class EcsProvider extends ChangeNotifier {
       ectDueList = await _repository.getEctDueList(healthSubFacilityCode, villageCode, financialYear);
     }
     catch (e) {
-      debugPrint("Error while fetching methods.");
+      debugPrint("Error while fetching EctDueList.");
       ectDueList = [];
     }
     finally {
@@ -275,7 +275,27 @@ class EcsProvider extends ChangeNotifier {
       ectDueList = await _repository.getAllEcsListCustom(search);
     }
     catch (e) {
-      debugPrint("Error while fetching methods.");
+      debugPrint("Error while fetching DueList.");
+      ectDueList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return ectDueList;
+  }
+
+  Future<List<QueryRow>> getAllEcsListA2Z(String? healthSubFacilityCode, String? villageCode, String? financialYear) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> ectDueList = [];
+    try {
+      ectDueList = await _repository.getAllEcsListA2Z(healthSubFacilityCode, villageCode, financialYear);
+    }
+    catch (e) {
+      debugPrint("Error while fetching DueList.");
       ectDueList = [];
     }
     finally {
@@ -414,6 +434,66 @@ class EcsProvider extends ChangeNotifier {
     return result.isNotEmpty ? true : false;
   }
    */
+
+  Future<List<QueryRow>> getPwDueList(String? villageCode, String? financialYear) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> dueList = [];
+    try {
+      dueList = await _repository.getPwDueList(villageCode, financialYear);
+    }
+    catch (e) {
+      debugPrint("Error while fetching DueList.");
+      dueList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return dueList;
+  }
+
+  Future<List<QueryRow>> getAllPwListCustom(String search) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> dueList = [];
+    try {
+      dueList = await _repository.getAllPwListCustom(search);
+    }
+    catch (e) {
+      debugPrint("Error while fetching DueList.");
+      dueList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return dueList;
+  }
+
+  Future<List<QueryRow>> getAllPwListA2Z(String? healthSubFacilityCode, String? villageCode, String? financialYear) async {
+    _loading = true;
+    notifyListeners();
+
+    List<QueryRow> pwDueList = [];
+    try {
+      pwDueList = await _repository.getAllPwListA2Z(healthSubFacilityCode, villageCode, financialYear);
+    }
+    catch (e) {
+      debugPrint("Error while fetching DueList.");
+      pwDueList = [];
+    }
+    finally {
+      _loading = false;
+      notifyListeners();
+    }
+
+    return pwDueList;
+  }
 }
 
 // ---- Riverpod provider ---- //

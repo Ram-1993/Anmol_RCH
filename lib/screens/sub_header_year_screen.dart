@@ -12,6 +12,7 @@ class SubHeaderYearScreen extends ConsumerStatefulWidget {
   final String subCenter;
   final String village;
   final String years;
+  final int mode;
   // final List<Map<String, String>> villageListWithCode; // ✅ villages with codes
   final void Function(String?, String?, String?, List<QueryRow>) callbackFunction; // 👈 typed callback
 
@@ -20,6 +21,7 @@ class SubHeaderYearScreen extends ConsumerStatefulWidget {
     required this.subCenter,
     required this.village,
     required this.years,
+    required this.mode,
     // required this.villageListWithCode,
     required this.callbackFunction,
   });
@@ -33,21 +35,23 @@ class _SubHeaderYearScreenState extends ConsumerState<SubHeaderYearScreen> {
   String? selectedVillage;    // Village
   String? selectedYears;     // YEAR
   late EcsProvider ecsProvider;
+  late int mode;
 
-  List<QueryRow> ectDueList = [];
+  List<QueryRow> dueList = [];
 
   void _onSelectionChange() {
     debugPrint("Header:- SubCenter: $selectedSubCenter | Village: $selectedVillage | Year: $selectedYears",);
     /*if (selectedSubCenter != null && selectedVillage != null && selectedYears != null) {
-      widget.callbackFunction(selectedSubCenter!, selectedVillage!, selectedYears!, ectDueList!);
+      widget.callbackFunction(selectedSubCenter!, selectedVillage!, selectedYears!, dueList!);
     }*/
-    widget.callbackFunction(selectedSubCenter, selectedVillage, selectedYears, ectDueList);
+    widget.callbackFunction(selectedSubCenter, selectedVillage, selectedYears, dueList);
   }
 
   @override
   void initState() {
     super.initState();
     ecsProvider = ref.read(ecsProviderProvider);
+    mode = widget.mode;
 
     /*WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ecsProvider.getSubCentersWithAll();
@@ -126,7 +130,14 @@ class _SubHeaderYearScreenState extends ConsumerState<SubHeaderYearScreen> {
 
                               ecsProvider.getAllVillageNames(selectedSubCenter, true);
                             });
-                            ectDueList = await ecsProvider.getEctDueList(selectedSubCenter, selectedVillage, selectedYears);
+
+                            if(mode == 2) {
+                              dueList = await ecsProvider.getEctDueList(selectedSubCenter, selectedVillage, selectedYears);
+                            }
+                            else if(mode == 3) {
+                              dueList = await ecsProvider.getPwDueList(selectedVillage, selectedYears);
+                            }
+
                             debugPrint('🏡 Selected subCenterCode: $selectedSubCenter');
                             _onSelectionChange();
                           }
@@ -194,7 +205,14 @@ class _SubHeaderYearScreenState extends ConsumerState<SubHeaderYearScreen> {
                                 selectedVillage = value;
                                 // selectedYears = null; // ✅ Reset ASHA dropdown when village changes
                               });
-                              ectDueList = await ecsProvider.getEctDueList(selectedSubCenter, selectedVillage, selectedYears);
+
+                              if(mode == 2) {
+                                dueList = await ecsProvider.getEctDueList(selectedSubCenter, selectedVillage, selectedYears);
+                              }
+                              else if(mode == 3) {
+                                dueList = await ecsProvider.getPwDueList(selectedVillage, selectedYears);
+                              }
+
                               debugPrint('🏡 Selected Village Code: $selectedVillage');
                               // _fetchAshaDetails(value,); // ✅ call once when user selects
                               _onSelectionChange();
@@ -272,7 +290,14 @@ class _SubHeaderYearScreenState extends ConsumerState<SubHeaderYearScreen> {
                                 setState(() {
                                   selectedYears = value;
                                 });
-                                ectDueList = await ecsProvider.getEctDueList(selectedSubCenter, selectedVillage, selectedYears);
+
+                                if(mode == 2) {
+                                  dueList = await ecsProvider.getEctDueList(selectedSubCenter, selectedVillage, selectedYears);
+                                }
+                                else if(mode == 3) {
+                                  dueList = await ecsProvider.getPwDueList(selectedVillage, selectedYears);
+                                }
+
                                 debugPrint('🏡 Selected Year: $selectedYears');
                                 _onSelectionChange();
                               }

@@ -55,6 +55,7 @@ class MyApp extends ConsumerWidget {
       locale: context.locale, // from EasyLocalization
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
+      // home: const Dashboard(),
       home: const SplashScreen(),
       /*initialRoute: '/',
       routes: {

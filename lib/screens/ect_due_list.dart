@@ -127,6 +127,7 @@ class _EctDueListState extends ConsumerState<EctDueList> {
               subCenter: 'Sub Center',
               village: 'Village',
               years: 'Reg. Year',
+              mode: 2,
               // villageListWithCode: villageListWithCode,
               callbackFunction: _onVillageSelected,
             ),
@@ -243,11 +244,20 @@ class _EctDueListState extends ConsumerState<EctDueList> {
                 ),
                 Expanded(
                   flex: 2,
-                  child: Container(
-                      margin: const EdgeInsets.all(4),
-                      color: AppColors.yellow,
-                      child: Image.asset('assets/images/atoz.png')
-                      // child: Icon(Icons.abc),
+                  child: InkWell(
+                    onTap: () async {
+                      ectDueList = await ecsProvider.getAllEcsListA2Z(subCenterID, villageID, yearID);
+                      minCount = ectDueList.length;
+                      maxCount = ectDueList.length;
+                      debugPrint("ectDueList length: ${ectDueList.length}");
+                      setState(() { });
+                    },
+                    child: Container(
+                        margin: const EdgeInsets.all(4),
+                        color: AppColors.yellow,
+                        child: Image.asset('assets/images/atoz.png')
+                        // child: Icon(Icons.abc),
+                    ),
                   )
                 )
               ],

@@ -1,4 +1,5 @@
 import 'package:anmol/screens/drawer.dart';
+import 'package:anmol/screens/pw_due_list.dart';
 import 'package:anmol/screens/tracking_due.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -162,7 +163,9 @@ class _DashboardState extends ConsumerState<Dashboard> {
                         EligibleCoupleCard(stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
                             healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
                             districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped),
-                        const PregnantWomanCard(),
+                        PregnantWomanCard(stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
+                            healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
+                            districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped),
                         const ChildCard(),
                         const HomeMenuScreen(),
                       ],
@@ -314,7 +317,11 @@ class EligibleCoupleCard extends ConsumerWidget {
 }
 
 class PregnantWomanCard extends ConsumerWidget {
-  const PregnantWomanCard({super.key});
+  final String? stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
+      healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
+      districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped;
+
+  const PregnantWomanCard(this.stateCode, this.stateName, this.districtCode, this.distName, this.healthBlockCode, this.blockName, this.healthFacilityType, this.healthFacilityCode, this.phcName, this.healthSubFacilityCode, this.subPhcName, this.villageCode, this.villageName, this.name, this.talukaCode, this.talukaName, this.contactNo, this.ashaName, this.ashaId, this.ruralUrban, this.districtMddsCode, this.anmId, this.hprId, this.gender, this.healthSubFacilityMapped, this.totalVillageMapped, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -377,8 +384,20 @@ class PregnantWomanCard extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: buildStatBox("${ecsProvider.pregCount}",
-                          'lb_registration_registered'.tr(), isTablet),
+                      child: InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PwDueList(stateCode, stateName, districtCode, distName, healthBlockCode, blockName, healthFacilityType, healthFacilityCode, phcName,
+                                healthSubFacilityCode, subPhcName, villageCode, villageName, name, talukaCode, talukaName, contactNo, ashaName, ashaId, ruralUrban,
+                                districtMddsCode, anmId, hprId, gender, healthSubFacilityMapped, totalVillageMapped),
+                          ),
+                        ),
+                        child: buildStatBox(
+                            "${ecsProvider.pregCount}",
+                            'lb_registration_registered'.tr(),
+                            isTablet),
+                      ),
                     ),
                     Expanded(
                       child: buildStatBox("${ecsProvider.ancCount}",

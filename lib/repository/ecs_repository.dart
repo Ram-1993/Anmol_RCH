@@ -361,6 +361,10 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
     ).get();
 
     final result = query.map((row) {
+      debugPrint('village_name: ${row.data['village_name']}');
+      debugPrint('village_code: ${row.data['village_code']}');
+      debugPrint('sub_center_code: ${row.data['sub_center_code']}');
+      debugPrint('sub_center_name: ${row.data['sub_center_name']}');
       return {
         "villageName": row.data['village_name'] as String,
         "villageCode": row.data['village_code'] as String,
@@ -591,6 +595,47 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
     return result; // List<QueryRow>
   }
 
+  Future<List<QueryRow>> getAllEcsListA2Z(String? healthSubFacilityCode, String? villageCode, String? financialYear) async {
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT DISTINCT p.sent, n.HealthIdNumber, n.HealthId, e.*, e.ec_no _id 
+      FROM ecs e 
+      LEFT OUTER JOIN pend_web_nic p ON (e.ec_no = p.mobile_id ) 
+      LEFT OUTER JOIN t_ndhmservice n ON (e.id = n._id ) 
+      WHERE ((e.pregnant = 'N' or e.pregnant = 'D') AND e.Deleted_From_Server= '0') 
+    ''');
+
+    if (healthSubFacilityCode != null && healthSubFacilityCode.isNotEmpty && healthSubFacilityCode != '0') {
+      query.write(' AND e.HealthSubFacility_Code = ?');
+      variables.add(Variable.withString(healthSubFacilityCode));
+    }
+
+    if (villageCode != null && villageCode.isNotEmpty && villageCode != '0') {
+      query.write(' AND e.village = ?');
+      variables.add(Variable.withString(villageCode));
+    }
+
+    if (financialYear != null && financialYear.isNotEmpty && !financialYear.contains('All')) {
+      query.write(' AND e.financial_year = ?');
+      variables.add(Variable.withString(financialYear));
+    }
+
+    query.write(' GROUP BY e.rch_id ,p.mobile_id ORDER BY e.name');
+
+    debugPrint("getEctDueList query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.ecs, db.pendWebNic, db.tNdhmservice},
+    ).get();
+
+    debugPrint('getEctDueList length: ${{result.length}}');
+
+    return result; // List<QueryRow>
+  }
+
   Future<List<QueryRow>> getEctVisitList(String mobileId, String caseNo) async {
     final List<Variable> variables = [];
     final StringBuffer query = StringBuffer('''
@@ -693,6 +738,116 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
     }
 
     return result.length;
+  }
+
+  Future<List<QueryRow>> getPwDueList(String? villageCode, String? financialYear) async {
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT DISTINCT 
+      p.sent, n.HealthIdNumber, n.HealthId,e.*, e.ec_no _id 
+      FROM ecs e 
+      LEFT OUTER JOIN pend_web_nic p ON (e.ec_no = p.mobile_id ) 
+      LEFT OUTER JOIN t_ndhmservice n ON (e.id = n._id ) 
+      WHERE (e.pregnant = 'Y' and e.pregRegstatus = 0 AND e.Deleted_From_Server= '0' AND e.Entry_Type !='1') AND (e.survey_date NOT NULL AND e.survey_date <> '' AND (Date(survey_date) >= ((substr(Date('now'), 0, instr(Date('now'),'-')) - 2) || '-04-01'))) 
+    ''');
+
+    if (villageCode != null && villageCode.isNotEmpty && villageCode != '0') {
+      query.write(' AND e.village = ?');
+      variables.add(Variable.withString(villageCode));
+    }
+
+    if (financialYear != null && financialYear.isNotEmpty && !financialYear.contains('All')) {
+      query.write(' AND e.financial_year = ?');
+      variables.add(Variable.withString(financialYear));
+    }
+
+    query.write(' GROUP BY e.rch_id ,p.mobile_id ORDER BY p.sent DESC, p.id DESC');
+
+    debugPrint("getPwDueList query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.ecs, db.pendWebNic, db.tNdhmservice},
+    ).get();
+
+    debugPrint('getPwDueList length: ${{result.length}}');
+
+    return result; // List<QueryRow>
+  }
+
+  Future<List<QueryRow>> getAllPwListCustom(String search) async {
+    final searchStr = "%$search%";
+
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT p.sent, n.HealthIdNumber, n.HealthId,e.*, e.ec_no _id 
+      FROM ecs e 
+      LEFT OUTER JOIN pend_web_nic p ON (e.ec_no = p.mobile_id) 
+      LEFT OUTER JOIN t_ndhmservice n ON (e.id = n._id ) 
+      WHERE (e.pregnant = 'Y' and e.pregRegstatus = 0 AND e.Deleted_From_Server= '0' AND e.Entry_Type !='1') AND(e.survey_date NOT NULL AND e.survey_date <> '' AND (Date(survey_date) >= ((substr(Date('now'), 0, instr(Date('now'),'-')) - 2) || '-04-01'))) 
+      AND ((e.name LIKE ?) OR (e.rch_id LIKE ?) OR (e.mobile LIKE ?)) 
+      GROUP BY  e.rch_id,p.mobile_id
+    ''');
+
+    variables.add(Variable.withString(searchStr));
+    variables.add(Variable.withString(searchStr));
+    variables.add(Variable.withString(searchStr));
+
+    debugPrint("getPwDueList query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.ecs, db.pendWebNic, db.tNdhmservice},
+    ).get();
+
+    debugPrint('getPwDueList length: ${{result.length}}');
+
+    return result; // List<QueryRow>
+  }
+
+  Future<List<QueryRow>> getAllPwListA2Z(String? healthSubFacilityCode, String? villageCode, String? financialYear) async {
+    final List<Variable> variables = [];
+    final StringBuffer query = StringBuffer('''
+      SELECT p.sent, n.HealthIdNumber, n.HealthId,e.*, e.ec_no _id 
+      FROM ecs e 
+      LEFT OUTER JOIN pend_web_nic p ON (e.ec_no = p.mobile_id) 
+      LEFT OUTER JOIN t_ndhmservice n ON (e.id = n._id ) 
+      WHERE (e.pregnant = 'Y' and e.pregRegstatus = 0 AND e.Deleted_From_Server= '0' AND e.Entry_Type !='1') AND(e.survey_date NOT NULL AND e.survey_date <> '' AND (Date(survey_date) >= ((substr(Date('now'), 0, instr(Date('now'),'-')) - 2) || '-04-01'))) 
+    ''');
+
+    if (healthSubFacilityCode != null && healthSubFacilityCode.isNotEmpty && healthSubFacilityCode != '0') {
+      query.write(' AND e.HealthSubFacility_Code = ?');
+      variables.add(Variable.withString(healthSubFacilityCode));
+    }
+
+    if (villageCode != null && villageCode.isNotEmpty && villageCode != '0') {
+      query.write(' AND e.village = ?');
+      variables.add(Variable.withString(villageCode));
+    }
+
+    if (financialYear != null && financialYear.isNotEmpty && !financialYear.contains('All')) {
+      query.write(' AND e.financial_year = ?');
+      variables.add(Variable.withString(financialYear));
+    }
+
+    query.write(' GROUP BY e.rch_id ,p.mobile_id ORDER BY e.name');
+
+    debugPrint("pwDueList query: $query");
+
+    // Use customSelect to execute the raw SQL safely
+    final result = await db.customSelect(
+      query.toString(),
+      variables: variables,
+      readsFrom: {db.ecs, db.pendWebNic, db.tNdhmservice},
+    ).get();
+
+    debugPrint('pwDueList length: ${{result.length}}');
+
+    return result; // List<QueryRow>
   }
 
 }
