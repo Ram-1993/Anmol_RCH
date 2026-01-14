@@ -1,4 +1,6 @@
+import 'package:anmol/models/pw_row_model.dart';
 import 'package:anmol/screens/ect_due_list_row.dart';
+import 'package:anmol/screens/pw_due_list_row.dart';
 import 'package:anmol/screens/sub_header_year_screen.dart';
 import 'package:anmol/screens/tracking_due.dart';
 import 'package:anmol/utils/app_colors.dart';
@@ -282,7 +284,7 @@ class _PwDueListState extends ConsumerState<PwDueList> {
                     String healthIdNumber = item.read<String?>('HealthIdNumber') ?? 'Not Available';
                     String healthId = item.read<String?>('HealthId') ?? '';
 
-                    final ectRowModel = EctRowModel(id: id, n_id: n_id, ec_no: ec_no, name: name, hname: hname, age: age, hage: hage,
+                    final pwRowModel = PwRowModel(id: id, n_id: n_id, ec_no: ec_no, name: name, hname: hname, age: age, hage: hage,
                         rchSrNo: rchSrNo, address: address, whose_mobile: whose_mobile, religion: religion, caste: caste, bpl: bpl,
                         family_planning: family_planning, adhar: adhar, hadhar: hadhar, mobile: mobile, rch_id: rch_id,
                         survey_date: survey_date, case_no: case_no, visit_no: visit_no, financial_year: financial_year, child: child,
@@ -295,12 +297,12 @@ class _PwDueListState extends ConsumerState<PwDueList> {
                         '$resources → $ex_text2 → $sent → $healthId → $healthIdNumber → $village → $asha_id → $financial_year → $wife_DOB');
                     debugPrint("✅ Selected → SubCenter: $subCenterID | Village: $villageID | Year: $yearID",);
 
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => TrackingDue(ectRowModel: ectRowModel,)));
+                    // Navigator.push(context, MaterialPageRoute(builder: (context) => TrackingDue(ectRowModel: pwRowModel,)));
 
                   },
                   child: Column(
                     children: [
-                      EctDueListRow(index: index, id: id, n_id: n_id, ec_no: ec_no, name: name, hname: hname, age: age, hage: hage,
+                      PwDueListRow(index: index, id: id, n_id: n_id, ec_no: ec_no, name: name, hname: hname, age: age, hage: hage,
                           rchSrNo: rchSrNo, address: address, whose_mobile: whose_mobile, religion: religion, caste: caste, bpl: bpl,
                           family_planning: family_planning, adhar: adhar, hadhar: hadhar, mobile: mobile, rch_id: rch_id,
                           survey_date: survey_date, case_no: case_no, visit_no: visit_no, financial_year: financial_year, child: child,
