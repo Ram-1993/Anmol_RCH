@@ -263,7 +263,7 @@ class _TrackingDueState extends ConsumerState<TrackingDue> {
       debugPrint("ectDateDisplay: $ectDateDisplay");
       debugPrint("ectDateStr: $ectDateStr");
       debugPrint("ectDateStr 1: ${DateTime.parse(ectDateStr)}");
-      debugPrint("ectDate1: ${DateUtilsHelper.parse(DateUtilsHelper.displayToApi(ectDateController.text))}");
+      //debugPrint("ectDate1: ${DateUtilsHelper.parse(DateUtilsHelper.displayToApi(ectDateController.text))}");
 
     } catch (e) {
       debugPrint('Error: $e');

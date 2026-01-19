@@ -1,5 +1,33 @@
 import 'package:intl/intl.dart';
 class DateUtilsHelper {
+  static final DateFormat apiFormat = DateFormat('yyyy-MM-dd');
+  static final DateFormat displayFormat = DateFormat('dd-MM-yyyy');
+
+  /// API (yyyy-MM-dd) → UI (dd-MM-yyyy)
+  static String apiToDisplay(String? apiDate) {
+    if (apiDate == null || apiDate.isEmpty) return '';
+    try {
+      final date = apiFormat.parse(apiDate);
+      return displayFormat.format(date);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// UI (dd-MM-yyyy) → API (yyyy-MM-dd)
+  static String displayToApi(String? displayDate) {
+    if (displayDate == null || displayDate.isEmpty) return '';
+    try {
+      final date = displayFormat.parse(displayDate);
+      return apiFormat.format(date);
+    } catch (_) {
+      return '';
+    }
+  }
+}
+
+/*
+class DateUtilsHelper {
   // Define common date formats
   static final DateFormat apiFormat = DateFormat('yyyy-MM-dd');
   static final DateFormat displayFormat = DateFormat('dd-MM-yyyy');
@@ -32,3 +60,4 @@ class DateUtilsHelper {
     return date != null ? toApiString(date) : null;
   }
 }
+*/

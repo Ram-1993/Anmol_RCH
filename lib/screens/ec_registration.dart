@@ -2,10 +2,11 @@ import 'dart:convert';
 
 import 'package:anmol/db_helper/app_database.dart';
 import 'package:anmol/screens/sub_header_asha_screen.dart';
+import 'package:anmol/screens/sub_header_year_screen.dart';
 import 'package:anmol/utils/app_utils.dart';
 import 'package:anmol/utils/date_utils.dart';
 import 'package:anmol/utils/sync_data_entry.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, QueryRow;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -92,7 +93,11 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
   String? talukaCode;
   String? villageName;
   String? facilityName;
-
+  List<Map<String, String>> villageListWithCode = [];
+  String? appVersion;
+  String? subCenterID = '';
+  String? villageID = '';
+  String? yearID = '';
   final List<String> whoseMobileList = [
     "Woman",
     "Husband",
@@ -115,10 +120,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
 
   Map<String, dynamic> _bankDetails = {};
   final _formKey = GlobalKey<FormState>();
-
-  List<Map<String, String>> villageListWithCode = [];
-  String? appVersion;
-  String subCenterID = '';
   String villageCode = '';
   String ashaID = '';
 
@@ -130,6 +131,17 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
     _initListeners();
     _loadData();
 
+  }
+  // Callback from child widget
+  void _onVillageSelected(String? subCenterId, String? villageCode, String? year, List<QueryRow> dueList) {
+    setState(() {
+      subCenterID = subCenterId;
+      villageID = villageCode;
+      yearID = year;
+    });
+
+    debugPrint("✅ Selected → SubCenter: $subCenterID | Village: $villageID | Year: $yearID",);
+    debugPrint('pwDueList length: ${{dueList.length}}');
   }
 
   void _initListeners() {
@@ -197,7 +209,7 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
     AppLogger.d("getVillageCode2:: $subCenterID");
 
     final ecsProvider = ref.read(ecsProviderProvider);
-    await ecsProvider.fetchVillageDetails(subCenterID, villageCode);
+    await ecsProvider.fetchVillageDetails(subCenterID!, villageCode);
     final villageData = ecsProvider.villageDetailsList.isNotEmpty
         ? ecsProvider.villageDetailsList.first
         : null;
@@ -271,12 +283,15 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SubHeaderAshaScreen(
-              subCenter: 'subcenter'.tr(),
-              village: 'village'.tr(),
-              asha: 'lb_ad_asha'.tr(),
-              villageListWithCode: villageListWithCode,
-              callbackFunction: callback,
+            Container(
+              child: SubHeaderYearScreen(
+                subCenter: 'Sub Center',
+                village: 'Village',
+                years: 'Reg. Year',
+                mode: 3,
+                // villageListWithCode: villageListWithCode,
+                callbackFunction: _onVillageSelected,
+              ),
             ),
             const RegistrationRow(),
             const SizedBox(height: 10),

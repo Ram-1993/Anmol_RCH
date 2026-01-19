@@ -1,6 +1,7 @@
 import 'package:anmol/models/pw_row_model.dart';
 import 'package:anmol/screens/ect_due_list_row.dart';
 import 'package:anmol/screens/pw_due_list_row.dart';
+import 'package:anmol/screens/pw_registration.dart';
 import 'package:anmol/screens/sub_header_year_screen.dart';
 import 'package:anmol/screens/tracking_due.dart';
 import 'package:anmol/utils/app_colors.dart';
@@ -297,7 +298,7 @@ class _PwDueListState extends ConsumerState<PwDueList> {
                         '$resources → $ex_text2 → $sent → $healthId → $healthIdNumber → $village → $asha_id → $financial_year → $wife_DOB');
                     debugPrint("✅ Selected → SubCenter: $subCenterID | Village: $villageID | Year: $yearID",);
 
-                    // Navigator.push(context, MaterialPageRoute(builder: (context) => TrackingDue(ectRowModel: pwRowModel,)));
+                Navigator.push(context, MaterialPageRoute(builder: (context) => PwRegistration(pwRowModel: pwRowModel,)));
 
                   },
                   child: Column(
