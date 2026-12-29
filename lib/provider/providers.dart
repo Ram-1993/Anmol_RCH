@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../db_helper/app_database.dart';
 import '../repository/ecs_repository.dart';
 import '../provider/ecs_provider.dart';

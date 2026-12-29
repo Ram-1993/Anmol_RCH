@@ -4177,5 +4177,6 @@
   "injectable_mpa": "INJECTABLE MPA",
   "select_sub_center": "Please select Sub Center",
   "select_village": "Please select Village",
-  "service_date_on_before_ect_visit_date": "Service Date should be on or before EC Tracking Visit Date."
+  "service_date_on_before_ect_visit_date": "Service Date should be on or before EC Tracking Visit Date.",
+  "compother": "Other(Complication)."
 }

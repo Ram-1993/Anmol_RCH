@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../db_helper/app_database.dart';
 import '../repository/ecs_repository.dart';
 import '../tables/village_dets.dart';
@@ -114,37 +115,7 @@ class EcsProvider extends ChangeNotifier {
     _subCenterWithAll = await _repository.getSubCentersWithAll();
     _subCenterWithoutAll = await _repository.getSubCentersWithoutAll();
 
-    _villagesList = await _repository.getAllVillageNames('0', true);
-
-
-    // _subCenter.forEach((sub) {
-    //   print('🏥tagtest ${sub['subCenterName']} (${sub['subCenterCode']})');
-    // });
-
-    /*for (final sub in _subCenter) {
-      final subCenterCode = sub['subCenterCode'];
-      final subCenterName = sub['subCenterName'];
-      if (kDebugMode) {
-        print('🩺 tag_ SubCenter Name: $subCenterName | Code: $subCenterCode');
-      }
-
-      _villagesList = await _repository.getAllVillageNames(subCenterCode);
-// ✅ Check if list has data
-      if (_villagesList.isNotEmpty) {
-        if (kDebugMode) {
-          print('📦tag_ Total Villages: ${_villagesList.length}');
-        }
-        for (var village in _villagesList) {
-          if (kDebugMode) {
-            print('🏡 tag_ Village Name: ${village['villageName']} | Code: ${village['villageCode']} | SubCenter: ${village['subCenterName']}');
-          }
-        }
-      } else {
-        if (kDebugMode) {
-          print('⚠️tag_  No villages found for subCenterCode: $subCenterCode');
-        }
-      }
-    }*/
+   _villagesList = await _repository.getAllVillageNames('0', true);
 
     _loading = false;
     notifyListeners();
@@ -170,6 +141,7 @@ class EcsProvider extends ChangeNotifier {
     _villagesList = await _repository.getAllVillageNames(subCenterCode, allFlag);
     return _villagesList;
   }
+
 
   Future<void> fetchVillageDetails(String subCenterCode, String villageCode,) async {
     _loading = true;
@@ -494,6 +466,7 @@ class EcsProvider extends ChangeNotifier {
 
     return pwDueList;
   }
+
 }
 
 // ---- Riverpod provider ---- //

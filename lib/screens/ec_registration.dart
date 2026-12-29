@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:anmol/db_helper/app_database.dart';
 import 'package:anmol/screens/sub_header_asha_screen.dart';
+import 'package:anmol/screens/sub_header_asha_screen_new.dart';
 import 'package:anmol/screens/sub_header_year_screen.dart';
 import 'package:anmol/utils/app_utils.dart';
 import 'package:anmol/utils/date_utils.dart';
@@ -19,7 +20,6 @@ import '../models/request_pojo.dart';
 import '../models/setnew_eligible_couple_reqpojo.dart';
 import '../provider/ecs_provider.dart';
 import '../utils/aes_util.dart';
-import '../utils/age_calculator.dart';
 import '../utils/app_logger.dart';
 import '../utils/app_styles.dart';
 import '../utils/custom_date_text_field.dart';
@@ -41,6 +41,9 @@ class EcRegistration extends ConsumerStatefulWidget {
 }
 
 class _EcRegistrationState extends ConsumerState<EcRegistration> {
+  // Date format used by CustomDateTextField
+  static const String _dateFormat = 'dd-MMM-yyyy';
+
   // Controllers
   final dateOfRegCtr = TextEditingController();
   final financialYearCtr = TextEditingController();
@@ -65,6 +68,7 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
   final branchNameCtr = TextEditingController();
   final accountNoCtr = TextEditingController();
   final ifscCodeCtr = TextEditingController();
+
   int maleChildren = 0;
   int femaleChildren = 0;
   int maleCount = 0;
@@ -73,8 +77,7 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
   int ageMonthsCount = 0;
   bool isNameChecked = false;
 
-  // Initial Selected Value
-
+  // Selected values
   String? selectedWhoseMobile;
   String? selectedReligion;
   String? selectedCaste;
@@ -97,7 +100,8 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
   String? appVersion;
   String? subCenterID = '';
   String? villageID = '';
-  String? yearID = '';
+  String? ashaID = '';
+
   final List<String> whoseMobileList = [
     "Woman",
     "Husband",
@@ -121,52 +125,120 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
   Map<String, dynamic> _bankDetails = {};
   final _formKey = GlobalKey<FormState>();
   String villageCode = '';
-  String ashaID = '';
+  bool _showPartA = true; // toggle UI sections
 
-  bool _showPartA = true; // ✅ toggle UI sections
-
+  // ---------------------------------------------------------------------------
+  // Lifecycle
+  // ---------------------------------------------------------------------------
   @override
   void initState() {
     super.initState();
-    _initListeners();
+    // Date of Registration -> Financial Year
+    dateOfRegCtr.addListener(_updateFinancialYear);
+    // Date of Birth -> Current Age
+    dateOfBirthCtr.addListener(_updateCurrentAge);
     _loadData();
-
   }
+
+  @override
+  void dispose() {
+    dateOfRegCtr.removeListener(_updateFinancialYear);
+    dateOfBirthCtr.removeListener(_updateCurrentAge);
+
+    for (final c in [
+      dateOfRegCtr,
+      financialYearCtr,
+      rchCtr,
+      sNoCtr,
+      nameOfWomanCtr,
+      dateOfBirthCtr,
+      currentAgeCtr,
+      ageAtMarriageCtr,
+      hNameCtr,
+      hCurrentAgeCtr,
+      hAgeAtMarriageCtr,
+      addressCtr,
+      mobileCtr,
+      religionCtr,
+      casteCtr,
+      infertilityReferCtr,
+      locationCtr,
+      bankNameCtr,
+      branchNameCtr,
+      accountNoCtr,
+      ifscCodeCtr,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Auto-fill helpers
+  // ---------------------------------------------------------------------------
+
+  /// Date of Registration selected -> Financial Year auto filled.
+  void _updateFinancialYear() {
+    final regDate = _tryParseDate(dateOfRegCtr.text);
+    financialYearCtr.text = regDate == null ? '' : _financialYearFor(regDate);
+  }
+
+  /// Date of Birth selected -> Current Age auto filled (completed years).
+  void _updateCurrentAge() {
+    final dob = _tryParseDate(dateOfBirthCtr.text);
+    currentAgeCtr.text = dob == null ? '' : _ageFrom(dob).toString();
+  }
+
+  DateTime? _tryParseDate(String text) {
+    final value = text.trim();
+    if (value.isEmpty) return null;
+    try {
+      return DateFormat(_dateFormat).parseStrict(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  int _financialStartYear(DateTime date) =>
+      date.month >= 4 ? date.year : date.year - 1;
+
+  /// Indian financial year (April–March), e.g. 15-Aug-2025 -> "2025-26"
+  String _financialYearFor(DateTime date) {
+    final startYear = _financialStartYear(date);
+    final endYear = ((startYear + 1) % 100).toString().padLeft(2, '0');
+    return '$startYear-$endYear';
+  }
+
+  int _ageFrom(DateTime dob) {
+    final today = DateTime.now();
+    var age = today.year - dob.year;
+    final hadBirthday = today.month > dob.month ||
+        (today.month == dob.month && today.day >= dob.day);
+    if (!hadBirthday) age--;
+    return age < 0 ? 0 : age;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Data loading
+  // ---------------------------------------------------------------------------
+
   // Callback from child widget
-  void _onVillageSelected(String? subCenterId, String? villageCode, String? year, List<QueryRow> dueList) {
+  void _onVillageSelected(
+      String? subCenterId,
+      String? villageCode,
+      String? asha,
+      ) {
     setState(() {
       subCenterID = subCenterId;
       villageID = villageCode;
-      yearID = year;
+      ashaID = asha;
+      // keep the village code used for saving in sync with the selection
+      this.villageCode = villageCode ?? '';
     });
 
-    debugPrint("✅ Selected → SubCenter: $subCenterID | Village: $villageID | Year: $yearID",);
-    debugPrint('pwDueList length: ${{dueList.length}}');
-  }
-
-  void _initListeners() {
-    dateOfBirthCtr.addListener(() {
-      if (dateOfBirthCtr.text.isNotEmpty) {
-        final age = AgeCalculator.calculateAge(dateOfBirthCtr.text);
-        currentAgeCtr.text = age.toString();
-      } else {
-        currentAgeCtr.clear();
-      }
-    });
-
-    dateOfRegCtr.addListener(() {
-      if (dateOfRegCtr.text.isNotEmpty) {
-        try {
-          final regDate = DateFormat('dd-MMM-yyyy').parse(dateOfRegCtr.text);
-          financialYearCtr.text = AgeCalculator.getFinancialYear(regDate);
-        } catch (_) {
-          financialYearCtr.clear();
-        }
-      } else {
-        financialYearCtr.clear();
-      }
-      setState(() {});
-    });
+    debugPrint(
+      "Selected -> SubCenter: $subCenterID | Village: $villageID | Asha: $ashaID",
+    );
   }
 
   void _loadData() async {
@@ -183,13 +255,11 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
       }).toList();
 
       if (mounted) {
-
         setState(() => villageListWithCode = villages);
 
         if (kDebugMode) {
           print('villages: $villages villageListWithCode: $villageListWithCode');
         }
-
       }
     });
   }
@@ -197,11 +267,11 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
   void callback(String subCenterId, String villageCode, String ashaId) {
     setState(() {
       subCenterID = subCenterId;
-      this.villageCode = villageCode; // ✅ Now assigns correctly
+      this.villageCode = villageCode;
       ashaID = ashaId;
-      AppLogger.d("getVillageCode:: $villageCode");
+      AppLogger.d(" :: $villageCode");
     });
-    _loadVillageUserDetails(); // ← NOW fetch after selection
+    _loadVillageUserDetails(); // fetch after selection
   }
 
   Future<void> _loadVillageUserDetails() async {
@@ -229,8 +299,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
       talukaCode = villageData?['talukaCode']?.toString();
       villageName = villageData?['villageName'];
       facilityName = villageData?['facilityName'];
-      // healthFacilityCode = villageData?['healthFacilityCode'];
-      // healthFacilityType = villageData?['healthFacilityType'];
     });
     if (kDebugMode) {
       print("stateCode = $stateCode");
@@ -246,6 +314,9 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
     appVersion = (await AppUtils.getVersionName()).replaceAll('.', '');
   }
 
+  // ---------------------------------------------------------------------------
+  // Build
+  // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
     final ecsProvider = ref.read(ecsProviderProvider);
@@ -263,17 +334,19 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
       body: villageListWithCode.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : AnimatedSwitcher(
-              duration: const Duration(milliseconds: 400),
-              transitionBuilder: (child, animation) =>
-                  FadeTransition(opacity: animation, child: child),
-              child: _showPartA
-                  ? _buildPartA(context)
-                  : _buildPartB(context, db, parsedId, parsedEcNo),
-            ),
+        duration: const Duration(milliseconds: 400),
+        transitionBuilder: (child, animation) =>
+            FadeTransition(opacity: animation, child: child),
+        child: _showPartA
+            ? _buildPartA(context)
+            : _buildPartB(context, db, parsedId, parsedEcNo),
+      ),
     );
   }
 
-  /// ✅ Part A UI
+  // ---------------------------------------------------------------------------
+  // Part A
+  // ---------------------------------------------------------------------------
   Widget _buildPartA(BuildContext context) {
     return SingleChildScrollView(
       key: const ValueKey("partA"),
@@ -283,19 +356,17 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              child: SubHeaderYearScreen(
-                subCenter: 'Sub Center',
-                village: 'Village',
-                years: 'Reg. Year',
-                mode: 3,
-                // villageListWithCode: villageListWithCode,
-                callbackFunction: _onVillageSelected,
-              ),
+            SubHeaderAshaScreenNew(
+              subCenter: 'Sub Center',
+              village: 'Village',
+              asha: 'Asha',
+              villageListWithCode: villageListWithCode,
+              callbackFunction: _onVillageSelected,
             ),
             const RegistrationRow(),
             const SizedBox(height: 10),
 
+            // Date of Registration -> Financial Year (auto)
             CustomDateTextField(
               label: "reg_date".tr(),
               controller: dateOfRegCtr,
@@ -323,6 +394,8 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
               controller: nameOfWomanCtr,
             ),
             const SizedBox(height: 10),
+
+            // Date of Birth -> Current Age (auto)
             CustomDateTextField(
               label: "lb_imnciv_dob".tr(),
               controller: dateOfBirthCtr,
@@ -351,45 +424,11 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                     setState(() => _bankDetails = data);
                   },
                 ),
-                //const SizedBox(height: 20),
               ],
             ),
             Center(
               child: ElevatedButton(
-                onPressed: () {
-                  if (!_formKey.currentState!.validate()) return;
-                  if (ashaID.isEmpty || ashaID == "Select ASHA") {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Please select ASHA")),
-                    );
-                    return;
-                  }
-                  final hasBankAccount = _bankDetails['hasBankAccount'];
-                  if (hasBankAccount == null || hasBankAccount.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          "Please select whether you have a bank account (Yes or No)",
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-                  if (hasBankAccount == "yes") {
-                    if ((_bankDetails['bankName']?.isEmpty ?? true) ||
-                        (_bankDetails['branchName']?.isEmpty ?? true) ||
-                        (_bankDetails['accountNo']?.isEmpty ?? true) ||
-                        (_bankDetails['ifscCode']?.isEmpty ?? true)) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Please fill all bank details"),
-                        ),
-                      );
-                      return;
-                    }
-                  }
-                  setState(() => _showPartA = false);
-                },
+                onPressed: _onContinueToPartB,
                 child: const Text("Continue → Part B"),
               ),
             ),
@@ -400,22 +439,62 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
     );
   }
 
-  /// ✅ Part B UI
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  bool _isBankDetailsIncomplete() {
+    if (_bankDetails['hasBankAccount'] != "Yes") return false;
+    return (_bankDetails['bankName']?.toString().isEmpty ?? true) ||
+        (_bankDetails['branchName']?.toString().isEmpty ?? true) ||
+        (_bankDetails['accountNo']?.toString().isEmpty ?? true) ||
+        (_bankDetails['ifscCode']?.toString().isEmpty ?? true);
+  }
+
+  void _onContinueToPartB() {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (ashaID == null || ashaID!.isEmpty || ashaID == "Select ASHA") {
+      _showMessage("Please select ASHA");
+      return;
+    }
+
+    final hasBankAccount = _bankDetails['hasBankAccount'];
+    if (hasBankAccount == null || hasBankAccount.toString().isEmpty) {
+      _showMessage(
+        "Please select whether you have a bank account (Yes or No)",
+      );
+      return;
+    }
+
+    if (_isBankDetailsIncomplete()) {
+      _showMessage("Please fill all bank details");
+      return;
+    }
+
+    setState(() => _showPartA = false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Part B
+  // ---------------------------------------------------------------------------
   Widget _buildPartB(
-    BuildContext context,
-    AppDatabase db,
-    int parsedId,
-    int parsedEcNo,
-  ) {
+      BuildContext context,
+      AppDatabase db,
+      int parsedId,
+      int parsedEcNo,
+      ) {
     return SingleChildScrollView(
       key: const ValueKey("partB"),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 50),
       child: StatefulBuilder(
         builder: (context, setState) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// --- SINGLE NAME WITH RIGHT-SIDE CHECKBOX ---
+              /// --- HUSBAND DETAILS WITH RIGHT-SIDE CHECKBOX ---
               Container(
                 padding: const EdgeInsets.symmetric(
                   vertical: 8,
@@ -429,14 +508,12 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Text(
                         "Husband Details",
-                        style: const TextStyle(fontSize: 16),
+                        style: TextStyle(fontSize: 16),
                       ),
                     ),
-
-                    /// Checkbox
                     Row(
                       children: [
                         Checkbox(
@@ -448,7 +525,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                             }
                           },
                         ),
-
                         if (isNameChecked)
                           const Text(
                             "NA",
@@ -468,13 +544,11 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
               if (!isNameChecked) ...[
                 CustomTextField(label: "hname".tr(), controller: hNameCtr),
                 const SizedBox(height: 10),
-
                 CustomTextField(
                   label: "lb_rchecdtl_curage".tr(),
                   controller: hCurrentAgeCtr,
                 ),
                 const SizedBox(height: 10),
-
                 CustomTextField(
                   label: "mage".tr(),
                   controller: hAgeAtMarriageCtr,
@@ -505,9 +579,7 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 selectedValue: selectedWhoseMobile,
                 itemLabel: (value) => value,
                 onChanged: (val) {
-                  setState(() {
-                    selectedWhoseMobile = val;
-                  });
+                  setState(() => selectedWhoseMobile = val);
                 },
               ),
               const SizedBox(height: 10),
@@ -519,9 +591,7 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 selectedValue: selectedReligion,
                 itemLabel: (value) => value,
                 onChanged: (val) {
-                  setState(() {
-                    selectedReligion = val;
-                  });
+                  setState(() => selectedReligion = val);
                 },
               ),
               const SizedBox(height: 10),
@@ -540,16 +610,15 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 },
               ),
               const SizedBox(height: 10),
-              // ✅ Show PVTG only when caste = ST
+
+              // Show PVTG only when caste = ST
               if (selectedCaste == "ST") ...[
                 CustomRadioGroup(
                   label: "PVTG Tagging",
                   options: ["Yes", "No"],
                   selectedValue: selectedPVTG,
                   onChanged: (val) {
-                    setState(() {
-                      selectedPVTG = val;
-                    });
+                    setState(() => selectedPVTG = val);
                   },
                 ),
                 const SizedBox(height: 10),
@@ -564,7 +633,9 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 onChanged: (val) {
                   setState(() {
                     selectedEconomicStatus = val;
-                    print("getEconomic $selectedEconomicStatus");
+                    if (kDebugMode) {
+                      print("getEconomic $selectedEconomicStatus");
+                    }
                   });
                 },
               ),
@@ -587,8 +658,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
               // ------------------------
               // No. of Live Children
               // ------------------------
-
-              // Show the heading only if any live children exist
               if (maleChildren > 0 || femaleChildren > 0) ...[
                 const SizedBox(height: 10),
                 const Text(
@@ -597,7 +666,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 ),
               ],
 
-              // Show Male Counter
               if (maleChildren > 0) ...[
                 const SizedBox(height: 10),
                 CounterBox(
@@ -612,7 +680,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 ),
               ],
 
-              // Show Female Counter
               if (femaleChildren > 0) ...[
                 const SizedBox(height: 10),
                 CounterBox(
@@ -636,7 +703,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                   "Details of Live Youngest Child",
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-
                 const SizedBox(height: 10),
 
                 /// Age in Years
@@ -650,7 +716,6 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                     setState(() => ageYearsCount > 0 ? ageYearsCount-- : null);
                   },
                 ),
-
                 const SizedBox(height: 10),
 
                 /// Age in Months
@@ -659,27 +724,24 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                   value: ageMonthsCount,
                   onIncrement: () {
                     setState(
-                      () => ageMonthsCount < 11 ? ageMonthsCount++ : null,
+                          () => ageMonthsCount < 11 ? ageMonthsCount++ : null,
                     );
                   },
                   onDecrement: () {
                     setState(
-                      () => ageMonthsCount > 0 ? ageMonthsCount-- : null,
+                          () => ageMonthsCount > 0 ? ageMonthsCount-- : null,
                     );
                   },
                 ),
-
                 const SizedBox(height: 10),
 
-                /// Gender Selection (Combined)
+                /// Gender Selection
                 CustomRadioGroup(
                   label: "Gender",
                   options: _buildGenderOptions(),
                   selectedValue: selectedGender,
                   onChanged: (val) {
-                    setState(() {
-                      selectedGender = val;
-                    });
+                    setState(() => selectedGender = val);
                   },
                 ),
               ],
@@ -695,9 +757,8 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                     if (kDebugMode) {
                       print("getEC $selectedEcInfertile");
                     }
-                    // ✅ Reset text fields when NO selected
+                    // Reset inner fields when NO selected
                     if (selectedEcInfertile == "No") {
-                      // Reset inner fields when dropdown changes
                       infertilityReferCtr.clear();
                       locationCtr.clear();
                       selectedReferralFacility = null;
@@ -714,13 +775,10 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                   selectedValue: selectedReferralFacility,
                   itemLabel: (value) => value,
                   onChanged: (val) {
-                    setState(() {
-                      selectedReferralFacility = val;
-                    });
+                    setState(() => selectedReferralFacility = val);
                   },
                 ),
                 const SizedBox(height: 10),
-                // Optional: show text field when “Other” selected
                 if (selectedReferralFacility == "FRU") ...[
                   CustomTextField(
                     label: "Infertility Refer".tr(),
@@ -746,190 +804,12 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   OutlinedButton(
-                    onPressed: () => setState(() => _showPartA = true),
+                    // uses the State's setState (outer), not the builder's
+                    onPressed: () => this.setState(() => _showPartA = true),
                     child: const Text("← Back"),
                   ),
                   ElevatedButton(
-                    onPressed: () async {
-                      if (_bankDetails['hasBankAccount'] == "yes") {
-                        if ((_bankDetails['bankName']?.isEmpty ?? true) ||
-                            (_bankDetails['branchName']?.isEmpty ?? true) ||
-                            (_bankDetails['accountNo']?.isEmpty ?? true) ||
-                            (_bankDetails['ifscCode']?.isEmpty ?? true)) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Please fill all bank details"),
-                            ),
-                          );
-                          return;
-                        }
-                      }
-                      final ecs = EcsCompanion.insert(
-                        id: Value(parsedId),
-                        ecNo: Value(parsedEcNo),
-                        distt: Value(
-                          ValueConverter.toStringValue(districtCode),
-                        ),
-                        block: Value(ValueConverter.toStringValue(blockCode)),
-                        phc: Value(facilityName),
-                        subcenter: Value(subCenterID),
-                        village: Value(villageCode),
-                        surveyDate: Value(
-                          DateUtilsHelper.displayToApi(dateOfRegCtr.text),
-                        ),
-                        name: Value(nameOfWomanCtr.text),
-                        age: Value(int.tryParse(currentAgeCtr.text)),
-                        hname: Value(hNameCtr.text),
-                        hage: Value(
-                          int.tryParse(hCurrentAgeCtr.text.trim()) ?? 0,
-                        ),
-                        address: Value(addressCtr.text),
-                        mobile: Value(mobileCtr.text),
-                        caste: Value(casteCtr.text),
-                        religion: Value(religionCtr.text),
-                        marriageYear: Value(
-                          int.tryParse(ageAtMarriageCtr.text),
-                        ),
-                        bpl: Value(selectedEconomicStatus == "BPL" ? "1" : "0"),
-                        aliveSon: Value(maleChildren),
-                        aliveDaughter: Value(femaleChildren),
-                        ychildYear: Value(ageYearsCount),
-                        ychildMonth: Value(ageMonthsCount),
-                        ashaId: Value(int.tryParse(ashaID)),
-                        visitNo: Value(0),
-                        caseNo: Value(1),
-                        rchSrNo: Value(int.tryParse(rchCtr.text) ?? 0),
-                        bankCode: Value(_bankDetails['bankName']),
-                        branchName: Value(_bankDetails['branchName']),
-                        accNo: Value(_bankDetails['accountNo']),
-                        ifscCode: Value(_bankDetails['ifscCode']),
-                        whoseMobile: Value(selectedWhoseMobile),
-                        hbankName: Value(_bankDetails['hbank_name']),
-                        hbankAcc: Value(int.tryParse(_bankDetails['accountNo']?.toString() ?? "",) ?? 0,),
-                        hbankBranch: Value(_bankDetails['hbank_branch']),
-                        financialYear: Value(financialYearCtr.text),
-                        childrenBornMale: Value(maleCount),
-                        childrenBornFemale: Value(femaleCount),
-                        ageAtMarriage: Value(
-                          int.tryParse(hAgeAtMarriageCtr.text) ?? 0,
-                        ),
-                        healthSubFacilityCode: Value(subCenterID),
-                        wifeDob: Value(
-                          DateUtilsHelper.displayToApi(dateOfBirthCtr.text),
-                        ),
-                        pvtgTagging: Value(selectedPVTG),
-                      );
-                      await db.insertEcs(ecs);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Inserted successfully")),
-                      );
-
-                      // call api to send data over server
-                      final int timeMillis =
-                          DateTime.now().millisecondsSinceEpoch;
-
-                      final getNewEligibleCoupleReqPojo =
-                          SetNewEligibleCoupleReqPojo(
-                            stateCode: ValueConverter.toInt(stateCode),
-                            districtCode: ValueConverter.toInt(districtCode),
-                            ruralUrban: '',
-                            healthBlockCode: blockCode ?? 0,
-                            talukaCode: talukaCode.toString(),
-                            healthFacilityType: healthFacilityType ?? 0,
-                            healthFacilityCode: healthFacilityCode ?? 0,
-                            healthSubFacilityCode: healthSubFacilityCode ?? 0,
-                            villageCode: int.tryParse(villageCode) ?? 0,
-                            financialYr: financialYearCtr.text,
-                            financialYear:
-                                int.tryParse(financialYearCtr.text) ?? 0,
-                            registerSrno: int.tryParse(sNoCtr.text) ?? 0,
-                            registrationDate: dateOfRegCtr.text,
-                            registrationNo: parsedEcNo.toString(),
-                            caseNo: int.tryParse(casteCtr.text) ?? 0,
-                            wifeName: nameOfWomanCtr.text,
-                            husbandName: hNameCtr.text,
-                            whoseMobile: selectedWhoseMobile.toString(),
-                            landlineNo: '',
-                            mobileNo: mobileCtr.text,
-                            wifeCurrentAge:
-                                int.tryParse(currentAgeCtr.text) ?? 0,
-                            wifeMarryAge:
-                                int.tryParse(ageAtMarriageCtr.text) ?? 0,
-                            husbandCurrentAge:
-                                int.tryParse(hCurrentAgeCtr.text) ?? 0,
-                            husbandMarryAge:
-                                int.tryParse(hAgeAtMarriageCtr.text) ?? 0,
-                            aadharNo: '',
-                            address: addressCtr.text,
-                            religionCode: religionCtr.text,
-                            caste: casteCtr.text,
-                            identityType: 0,
-                            identityNumber: '',
-                            maleChildBorn: maleChildren,
-                            femaleChildBorn: femaleChildren,
-                            maleChildLive: maleCount,
-                            femaleChildLive: femaleCount,
-                            youngChildGender: selectedGender.toString(),
-                            youngChildAgeMonth: ageMonthsCount,
-                            youngChildAgeYear: ageYearsCount,
-                            infertilityStatus: '',
-                            infertilityOption: 0,
-                            infertilityRefer: '',
-                            infertilityReferDh: 0,
-                            anmId: 0,
-                            ashaId: int.tryParse(ashaID) ?? 0,
-                            ipAddress: '',
-                            createdBy: 0,
-                            bplApl: '',
-                            husbandAadhaarNo: '',
-                            pwAadhaarLinked: 0,
-                            pwBankId: _bankDetails['bankName'],
-                            pwAccNo: _bankDetails['accountNo'],
-                            pwIfscCode: _bankDetails['ifscCode'],
-                            pwBranchName: _bankDetails['branchName'],
-                            husbandAadhaarLinked: 0,
-                            husbandBankId: _bankDetails['hbank_name'],
-                            husbandAccNo: _bankDetails['haccount_no']
-                                .toString(),
-                            husbandIfscCode: _bankDetails['hifsc_code']
-                                .toString(),
-                            husbandBranchName: _bankDetails['hbank_branch']
-                                .toString(),
-                            mobileId: 0,
-                            eid: parsedId,
-                            eidt: '',
-                            husbandEid: 0,
-                            husbandEidt: '',
-                            mode: 0,
-                            wifeDob: dateOfBirthCtr.text,
-                            pvtg: selectedPVTG.toString(),
-                          );
-
-                      final String jsonPayload = jsonEncode(
-                        getNewEligibleCoupleReqPojo.toJson(),
-                      );
-                      final String keel = AESUtil.generateInput(
-                        timeMillis.toString(),
-                        jsonPayload,
-                      );
-                      final String deel = AESUtil.getDeelHashKey(
-                        timeMillis.toString(),
-                      );
-                      final requestPojo = RequestPojo(keel: keel, deel: deel);
-
-                      final response = SyncDataEntry(
-                        context: context,
-                        syncHandlerInterface: MyHandler(),
-                        endPoint: '${dotenv.env['EC_REGISTRATION']}',
-                        token: await AppUtils.getBearerToken(),
-                        param2: stateCode.toString(),
-                        requestPojo: requestPojo.toJson(),
-                      ).requestData();
-
-                      AppLogger.d(tag: 'getECSResult', response.toString());
-
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => _submit(context, db, parsedId, parsedEcNo),
                     child: const Text("Submit"),
                   ),
                 ],
@@ -941,16 +821,183 @@ class _EcRegistrationState extends ConsumerState<EcRegistration> {
     );
   }
 
-  List<String> _buildGenderOptions() {
-    List<String> options = [];
+  // ---------------------------------------------------------------------------
+  // Submit
+  // ---------------------------------------------------------------------------
+  Future<void> _submit(
+      BuildContext context,
+      AppDatabase db,
+      int parsedId,
+      int parsedEcNo,
+      ) async {
+    if (_isBankDetailsIncomplete()) {
+      _showMessage("Please fill all bank details");
+      return;
+    }
 
+    final regDate = _tryParseDate(dateOfRegCtr.text);
+    final financialStartYear =
+    regDate == null ? 0 : _financialStartYear(regDate);
+    final ashaIdInt = int.tryParse(ashaID ?? '') ?? 0;
+
+    final ecs = EcsCompanion.insert(
+      id: Value(parsedId),
+      ecNo: Value(parsedEcNo),
+      distt: Value(ValueConverter.toStringValue(districtCode)),
+      block: Value(ValueConverter.toStringValue(blockCode)),
+      phc: Value(facilityName),
+      subcenter: Value(subCenterID),
+      village: Value(villageCode),
+      surveyDate: Value(DateUtilsHelper.displayToApi(dateOfRegCtr.text)),
+      name: Value(nameOfWomanCtr.text),
+      age: Value(int.tryParse(currentAgeCtr.text)),
+      hname: Value(hNameCtr.text),
+      hage: Value(int.tryParse(hCurrentAgeCtr.text.trim()) ?? 0),
+      address: Value(addressCtr.text),
+      mobile: Value(mobileCtr.text),
+      caste: Value(selectedCaste),
+      religion: Value(selectedReligion),
+      marriageYear: Value(int.tryParse(ageAtMarriageCtr.text)),
+      bpl: Value(selectedEconomicStatus == "BPL" ? "1" : "0"),
+      aliveSon: Value(maleChildren),
+      aliveDaughter: Value(femaleChildren),
+      ychildYear: Value(ageYearsCount),
+      ychildMonth: Value(ageMonthsCount),
+      ashaId: Value(ashaIdInt),
+      visitNo: Value(0),
+      caseNo: Value(1),
+      rchSrNo: Value(int.tryParse(rchCtr.text) ?? 0),
+      bankCode: Value(_bankDetails['bankName']),
+      branchName: Value(_bankDetails['branchName']),
+      accNo: Value(_bankDetails['accountNo']),
+      ifscCode: Value(_bankDetails['ifscCode']),
+      whoseMobile: Value(selectedWhoseMobile),
+      hbankName: Value(_bankDetails['hbank_name']),
+      hbankAcc: Value(
+        int.tryParse(_bankDetails['accountNo']?.toString() ?? "") ?? 0,
+      ),
+      hbankBranch: Value(_bankDetails['hbank_branch']),
+      financialYear: Value(financialYearCtr.text),
+      childrenBornMale: Value(maleCount),
+      childrenBornFemale: Value(femaleCount),
+      ageAtMarriage: Value(int.tryParse(hAgeAtMarriageCtr.text) ?? 0),
+      healthSubFacilityCode: Value(subCenterID),
+      wifeDob: Value(DateUtilsHelper.displayToApi(dateOfBirthCtr.text)),
+      pvtgTagging: Value(selectedPVTG),
+    );
+
+    await db.insertEcs(ecs);
+    if (!mounted) return;
+    _showMessage("Inserted successfully");
+
+    // call api to send data over server
+    final int timeMillis = DateTime.now().millisecondsSinceEpoch;
+
+    final getNewEligibleCoupleReqPojo = SetNewEligibleCoupleReqPojo(
+      stateCode: ValueConverter.toInt(stateCode),
+      districtCode: ValueConverter.toInt(districtCode),
+      ruralUrban: '',
+      healthBlockCode: blockCode ?? 0,
+      talukaCode: talukaCode.toString(),
+      healthFacilityType: healthFacilityType ?? 0,
+      healthFacilityCode: healthFacilityCode ?? 0,
+      healthSubFacilityCode: healthSubFacilityCode ?? 0,
+      villageCode: int.tryParse(villageCode) ?? 0,
+      financialYr: financialYearCtr.text,
+      financialYear: financialStartYear,
+      registerSrno: int.tryParse(sNoCtr.text) ?? 0,
+      registrationDate: dateOfRegCtr.text,
+      registrationNo: parsedEcNo.toString(),
+      caseNo: 1,
+      wifeName: nameOfWomanCtr.text,
+      husbandName: hNameCtr.text,
+      whoseMobile: selectedWhoseMobile.toString(),
+      landlineNo: '',
+      mobileNo: mobileCtr.text,
+      wifeCurrentAge: int.tryParse(currentAgeCtr.text) ?? 0,
+      wifeMarryAge: int.tryParse(ageAtMarriageCtr.text) ?? 0,
+      husbandCurrentAge: int.tryParse(hCurrentAgeCtr.text) ?? 0,
+      husbandMarryAge: int.tryParse(hAgeAtMarriageCtr.text) ?? 0,
+      aadharNo: '',
+      address: addressCtr.text,
+      religionCode: selectedReligion ?? '',
+      caste: selectedCaste ?? '',
+      identityType: 0,
+      identityNumber: '',
+      maleChildBorn: maleChildren,
+      femaleChildBorn: femaleChildren,
+      maleChildLive: maleCount,
+      femaleChildLive: femaleCount,
+      youngChildGender: selectedGender.toString(),
+      youngChildAgeMonth: ageMonthsCount,
+      youngChildAgeYear: ageYearsCount,
+      infertilityStatus: '',
+      infertilityOption: 0,
+      infertilityRefer: '',
+      infertilityReferDh: 0,
+      anmId: 0,
+      ashaId: ashaIdInt,
+      ipAddress: '',
+      createdBy: 0,
+      bplApl: '',
+      husbandAadhaarNo: '',
+      pwAadhaarLinked: 0,
+      pwBankId: _bankDetails['bankName'],
+      pwAccNo: _bankDetails['accountNo'],
+      pwIfscCode: _bankDetails['ifscCode'],
+      pwBranchName: _bankDetails['branchName'],
+      husbandAadhaarLinked: 0,
+      husbandBankId: _bankDetails['hbank_name'],
+      husbandAccNo: _bankDetails['haccount_no']?.toString() ?? '',
+      husbandIfscCode: _bankDetails['hifsc_code']?.toString() ?? '',
+      husbandBranchName: _bankDetails['hbank_branch']?.toString() ?? '',
+      mobileId: 0,
+      eid: parsedId,
+      eidt: '',
+      husbandEid: 0,
+      husbandEidt: '',
+      mode: 0,
+      wifeDob: dateOfBirthCtr.text,
+      pvtg: selectedPVTG.toString(),
+    );
+
+    final String jsonPayload = jsonEncode(
+      getNewEligibleCoupleReqPojo.toJson(),
+    );
+    final String keel = AESUtil.generateInput(
+      timeMillis.toString(),
+      jsonPayload,
+    );
+    final String deel = AESUtil.getDeelHashKey(timeMillis.toString());
+    final requestPojo = RequestPojo(keel: keel, deel: deel);
+
+    if (!mounted) return;
+    final response = SyncDataEntry(
+      context: context,
+      syncHandlerInterface: MyHandler(),
+      endPoint: '${dotenv.env['EC_REGISTRATION']}',
+      token: await AppUtils.getBearerToken(),
+      param2: stateCode.toString(),
+      requestPojo: requestPojo.toJson(),
+    ).requestData();
+
+    AppLogger.d(tag: 'getECSResult', response.toString());
+
+    if (!mounted) return;
+    Navigator.pop(context);
+  }
+
+  List<String> _buildGenderOptions() {
+    final options = <String>[];
     if (maleChildren > 0) options.add("Male");
     if (femaleChildren > 0) options.add("Female");
-
     return options;
   }
 }
 
+// =============================================================================
+// Registration row
+// =============================================================================
 class RegistrationRow extends StatelessWidget {
   const RegistrationRow({super.key});
 
@@ -987,47 +1034,15 @@ class RegistrationRow extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Container(
-                      height: 40,
-                      margin: const EdgeInsets.only(right: 5),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFbb3a1d),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "link_from_healthId".tr(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.white,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                      ),
+                    child: _RegButton(
+                      color: const Color(0xFFbb3a1d),
+                      text: "link_from_healthId".tr(),
                     ),
                   ),
                   Expanded(
-                    child: Container(
-                      height: 40,
-                      margin: const EdgeInsets.only(right: 5),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF007f99),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "create_from_healthId".tr(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.white,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                      ),
+                    child: _RegButton(
+                      color: const Color(0xFF007f99),
+                      text: "create_from_healthId".tr(),
                     ),
                   ),
                 ],
@@ -1040,6 +1055,37 @@ class RegistrationRow extends StatelessWidget {
   }
 }
 
+class _RegButton extends StatelessWidget {
+  final Color color;
+  final String text;
+
+  const _RegButton({required this.color, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 40,
+      margin: const EdgeInsets.only(right: 5),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 12, color: Colors.white),
+        overflow: TextOverflow.ellipsis,
+        maxLines: 2,
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// Bank details form
+// =============================================================================
 class BankDetailsForm extends ConsumerStatefulWidget {
   final TextEditingController bankNameCtr;
   final TextEditingController branchNameCtr;
@@ -1081,7 +1127,6 @@ class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ✅ Reusable Radio Group (Yes/No)
           CustomRadioGroup(
             label: "bank_details".tr(),
             options: ["Yes", "No"],
@@ -1090,7 +1135,6 @@ class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
               setState(() {
                 _hasBankAccount = val;
                 if (val == "No") {
-                  // Clear fields if "No" selected
                   widget.bankNameCtr.clear();
                   widget.branchNameCtr.clear();
                   widget.accountNoCtr.clear();
@@ -1100,38 +1144,31 @@ class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
               _updateParent();
             },
           ),
-
           const SizedBox(height: 10),
-
-          // ✅ Show extra fields if "Yes"
           if (_hasBankAccount == "Yes") ...[
             BankSearchField(
               controller: widget.bankNameCtr,
               onChanged: (_) => _updateParent(),
             ),
             const SizedBox(height: 10),
-
             CustomTextField(
               label: "branch".tr(),
               controller: widget.branchNameCtr,
               onChanged: (_) => _updateParent(),
             ),
             const SizedBox(height: 10),
-
             CustomTextField(
               label: "account_no".tr(),
               controller: widget.accountNoCtr,
               onChanged: (_) => _updateParent(),
             ),
             const SizedBox(height: 10),
-
             CustomTextField(
               label: "lb_ecreg_ifsccode".tr(),
               controller: widget.ifscCodeCtr,
               onChanged: (_) => _updateParent(),
             ),
           ],
-
           const SizedBox(height: 20),
         ],
       ),

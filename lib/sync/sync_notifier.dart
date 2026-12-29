@@ -3,6 +3,7 @@ import 'package:anmol/sync/sync_progress_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'sync_progress_state.dart';
 import 'sync_coordinator.dart';
 

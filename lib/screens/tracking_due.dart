@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../db_helper/app_database.dart';
 import '../handler/my_handler.dart';
@@ -556,8 +557,8 @@ class _TrackingDueState extends ConsumerState<TrackingDue> {
                       CustomDateTextField(
                         label: 'lb_vlhl_dov'.tr(),
                         controller: ectDateController,
-                        firstDate: ectFirstDate,
-                        lastDate: ectLastDate,
+                        //firstDate: ectFirstDate,
+                       // lastDate: ectLastDate,
                       ),
                       SizedBox(height: 4,),
                       CustomTextField(
@@ -809,8 +810,8 @@ class _TrackingDueState extends ConsumerState<TrackingDue> {
                                         CustomDateTextField(
                                           label: 'service_date'.tr(),
                                           controller: serviceDateController,
-                                          firstDate: serviceDateFirstDate,
-                                          lastDate: serviceDateLastDate,
+                                        //  firstDate: serviceDateFirstDate,
+                                         // lastDate: serviceDateLastDate,
                                         ),
                                         SizedBox(
                                           height: 4,

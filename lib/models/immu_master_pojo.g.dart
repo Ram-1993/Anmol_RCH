@@ -25,11 +25,11 @@ Map<String, dynamic> _$ImmuMasterPojoToJson(ImmuMasterPojo instance) =>
     };
 
 Immunization _$ImmunizationFromJson(Map<String, dynamic> json) => Immunization(
-  immuCode: (json['immu_code'] as num).toInt(),
-  immuName: json['immu_name'] as String,
-  immuOrder: (json['immu_order'] as num).toInt(),
-  flag: (json['flag'] as num).toInt(),
-);
+      immuCode: (json['immu_code'] as num).toInt(),
+      immuName: json['immu_name'] as String,
+      immuOrder: (json['immu_order'] as num).toInt(),
+      flag: (json['flag'] as num).toInt(),
+    );
 
 Map<String, dynamic> _$ImmunizationToJson(Immunization instance) =>
     <String, dynamic>{

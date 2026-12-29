@@ -27,139 +27,136 @@ Map<String, dynamic> _$CTResponsePojoToJson(CTResponsePojo instance) =>
     };
 
 Data _$DataFromJson(Map<String, dynamic> json) => Data(
-  childTracking:
-      (json['child_tracking'] as List<dynamic>?)
-          ?.map((e) => ChildTrackingList.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      [],
-);
+      childTracking: (json['child_tracking'] as List<dynamic>?)
+              ?.map(
+                  (e) => ChildTrackingList.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+    );
 
 Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
-  'child_tracking': instance.childTracking.map((e) => e.toJson()).toList(),
-};
+      'child_tracking': instance.childTracking.map((e) => e.toJson()).toList(),
+    };
 
 Message _$MessageFromJson(Map<String, dynamic> json) => Message(
-  status: json['status'] as String? ?? '',
-  statusCode: json['status_code'] as String? ?? '',
-  msg: json['msg'] as String? ?? '',
-);
+      status: json['status'] as String? ?? '',
+      statusCode: json['status_code'] as String? ?? '',
+      msg: json['msg'] as String? ?? '',
+    );
 
 Map<String, dynamic> _$MessageToJson(Message instance) => <String, dynamic>{
-  'status': instance.status,
-  'status_code': instance.statusCode,
-  'msg': instance.msg,
-};
+      'status': instance.status,
+      'status_code': instance.statusCode,
+      'msg': instance.msg,
+    };
 
 Result _$ResultFromJson(Map<String, dynamic> json) => Result(
-  count: json['count'] as String? ?? '',
-  totalRecords: json['total_records'] as String? ?? '',
-);
+      count: json['count'] as String? ?? '',
+      totalRecords: json['total_records'] as String? ?? '',
+    );
 
 Map<String, dynamic> _$ResultToJson(Result instance) => <String, dynamic>{
-  'count': instance.count,
-  'total_records': instance.totalRecords,
-};
+      'count': instance.count,
+      'total_records': instance.totalRecords,
+    };
 
-ChildTrackingList _$ChildTrackingListFromJson(
-  Map<String, dynamic> json,
-) => ChildTrackingList(
-  rowNumber: json['RowNumber'] == null ? '' : safeString(json['RowNumber']),
-  sNo: json['SNo'] == null ? '' : safeString(json['SNo']),
-  stateCode: json['State_Code'] == null ? '' : safeString(json['State_Code']),
-  districtCode: json['District_Code'] == null
-      ? ''
-      : safeString(json['District_Code']),
-  ruralUrban: json['Rural_Urban'] == null
-      ? ''
-      : safeString(json['Rural_Urban']),
-  healthBlockCode: json['HealthBlock_Code'] == null
-      ? ''
-      : safeString(json['HealthBlock_Code']),
-  talukaCode: json['Taluka_Code'] == null
-      ? ''
-      : safeString(json['Taluka_Code']),
-  healthFacilityType: json['HealthFacility_Type'] == null
-      ? ''
-      : safeString(json['HealthFacility_Type']),
-  healthFacilityCode: json['HealthFacility_Code'] == null
-      ? ''
-      : safeString(json['HealthFacility_Code']),
-  healthSubFacilityCode: json['HealthSubFacility_Code'] == null
-      ? ''
-      : safeString(json['HealthSubFacility_Code']),
-  villageCode: json['Village_Code'] == null
-      ? ''
-      : safeString(json['Village_Code']),
-  registrationNo: json['Registration_no'] == null
-      ? ''
-      : safeString(json['Registration_no']),
-  immuCode: json['Immu_code'] == null ? '' : safeString(json['Immu_code']),
-  immuDate: json['Immu_date'] == null ? '' : safeString(json['Immu_date']),
-  immuSource: json['Immu_Source'] == null
-      ? ''
-      : safeString(json['Immu_Source']),
-  aefiSerious: json['AEFI_Serious'] == null
-      ? ''
-      : safeString(json['AEFI_Serious']),
-  seriousReason: json['Serious_Reason'] == null
-      ? ''
-      : safeString(json['Serious_Reason']),
-  vacName: json['Vac_Name'] == null ? '' : safeString(json['Vac_Name']),
-  vacBatch: json['Vac_batch'] == null ? '' : safeString(json['Vac_batch']),
-  vacExpDate: json['Vac_exp_date'] == null
-      ? ''
-      : safeString(json['Vac_exp_date']),
-  vacManuf: json['Vac_manuf'] == null ? '' : safeString(json['Vac_manuf']),
-  anmId: json['ANM_ID'] == null ? '' : safeString(json['ANM_ID']),
-  ashaId: json['ASHA_ID'] == null ? '' : safeString(json['ASHA_ID']),
-  ipAddress: json['IP_address'] == null ? '' : safeString(json['IP_address']),
-  createdBy: json['Created_by'] == null ? '' : safeString(json['Created_by']),
-  createdOn: json['Created_On'] == null ? '' : safeString(json['Created_On']),
-  remarks: json['Remarks'] == null ? '' : safeString(json['Remarks']),
-  reasonClosure: json['Reason_closure'] == null
-      ? ''
-      : safeString(json['Reason_closure']),
-  deathReason: json['Death_reason'] == null
-      ? ''
-      : safeString(json['Death_reason']),
-  otherDeathReason: json['Other_Death_reason'] == null
-      ? ''
-      : safeString(json['Other_Death_reason']),
-  closureRemarks: json['Closure_Remarks'] == null
-      ? ''
-      : safeString(json['Closure_Remarks']),
-  nonSeriousReason: json['NonSerious_Reason'] == null
-      ? ''
-      : safeString(json['NonSerious_Reason']),
-  fullyImmunized: json['Fully_Immunized'] == null
-      ? ''
-      : safeString(json['Fully_Immunized']),
-  receivedAllVaccines: json['Received_AllVaccines'] == null
-      ? ''
-      : safeString(json['Received_AllVaccines']),
-  deathPlace: json['DeathPlace'] == null ? '' : safeString(json['DeathPlace']),
-  deathDate: json['DeathDate'] == null ? '' : safeString(json['DeathDate']),
-  mobileId: json['Mobile_ID'] == null ? '' : safeString(json['Mobile_ID']),
-  updatedBy: json['Updated_By'] == null ? '' : safeString(json['Updated_By']),
-  updatedOn: json['Updated_On'] == null ? '' : safeString(json['Updated_On']),
-  idNo: json['ID_No'] == null ? '' : safeString(json['ID_No']),
-  sourceId: json['SourceID'] == null ? '' : safeString(json['SourceID']),
-  caseClosure: json['Case_closure'] == null
-      ? ''
-      : safeString(json['Case_closure']),
-  reasonClosureOther: json['Reason_closure_Other'] == null
-      ? ''
-      : safeString(json['Reason_closure_Other']),
-  delUpdateDate: json['Del_Update_date'] == null
-      ? ''
-      : safeString(json['Del_Update_date']),
-  totalRecords: json['TotalRecords'] == null
-      ? ''
-      : safeString(json['TotalRecords']),
-  totalPageSize: json['TotalPageSize'] == null
-      ? ''
-      : safeString(json['TotalPageSize']),
-);
+ChildTrackingList _$ChildTrackingListFromJson(Map<String, dynamic> json) =>
+    ChildTrackingList(
+      rowNumber: json['RowNumber'] == null ? '' : safeString(json['RowNumber']),
+      sNo: json['SNo'] == null ? '' : safeString(json['SNo']),
+      stateCode:
+          json['State_Code'] == null ? '' : safeString(json['State_Code']),
+      districtCode: json['District_Code'] == null
+          ? ''
+          : safeString(json['District_Code']),
+      ruralUrban:
+          json['Rural_Urban'] == null ? '' : safeString(json['Rural_Urban']),
+      healthBlockCode: json['HealthBlock_Code'] == null
+          ? ''
+          : safeString(json['HealthBlock_Code']),
+      talukaCode:
+          json['Taluka_Code'] == null ? '' : safeString(json['Taluka_Code']),
+      healthFacilityType: json['HealthFacility_Type'] == null
+          ? ''
+          : safeString(json['HealthFacility_Type']),
+      healthFacilityCode: json['HealthFacility_Code'] == null
+          ? ''
+          : safeString(json['HealthFacility_Code']),
+      healthSubFacilityCode: json['HealthSubFacility_Code'] == null
+          ? ''
+          : safeString(json['HealthSubFacility_Code']),
+      villageCode:
+          json['Village_Code'] == null ? '' : safeString(json['Village_Code']),
+      registrationNo: json['Registration_no'] == null
+          ? ''
+          : safeString(json['Registration_no']),
+      immuCode: json['Immu_code'] == null ? '' : safeString(json['Immu_code']),
+      immuDate: json['Immu_date'] == null ? '' : safeString(json['Immu_date']),
+      immuSource:
+          json['Immu_Source'] == null ? '' : safeString(json['Immu_Source']),
+      aefiSerious:
+          json['AEFI_Serious'] == null ? '' : safeString(json['AEFI_Serious']),
+      seriousReason: json['Serious_Reason'] == null
+          ? ''
+          : safeString(json['Serious_Reason']),
+      vacName: json['Vac_Name'] == null ? '' : safeString(json['Vac_Name']),
+      vacBatch: json['Vac_batch'] == null ? '' : safeString(json['Vac_batch']),
+      vacExpDate:
+          json['Vac_exp_date'] == null ? '' : safeString(json['Vac_exp_date']),
+      vacManuf: json['Vac_manuf'] == null ? '' : safeString(json['Vac_manuf']),
+      anmId: json['ANM_ID'] == null ? '' : safeString(json['ANM_ID']),
+      ashaId: json['ASHA_ID'] == null ? '' : safeString(json['ASHA_ID']),
+      ipAddress:
+          json['IP_address'] == null ? '' : safeString(json['IP_address']),
+      createdBy:
+          json['Created_by'] == null ? '' : safeString(json['Created_by']),
+      createdOn:
+          json['Created_On'] == null ? '' : safeString(json['Created_On']),
+      remarks: json['Remarks'] == null ? '' : safeString(json['Remarks']),
+      reasonClosure: json['Reason_closure'] == null
+          ? ''
+          : safeString(json['Reason_closure']),
+      deathReason:
+          json['Death_reason'] == null ? '' : safeString(json['Death_reason']),
+      otherDeathReason: json['Other_Death_reason'] == null
+          ? ''
+          : safeString(json['Other_Death_reason']),
+      closureRemarks: json['Closure_Remarks'] == null
+          ? ''
+          : safeString(json['Closure_Remarks']),
+      nonSeriousReason: json['NonSerious_Reason'] == null
+          ? ''
+          : safeString(json['NonSerious_Reason']),
+      fullyImmunized: json['Fully_Immunized'] == null
+          ? ''
+          : safeString(json['Fully_Immunized']),
+      receivedAllVaccines: json['Received_AllVaccines'] == null
+          ? ''
+          : safeString(json['Received_AllVaccines']),
+      deathPlace:
+          json['DeathPlace'] == null ? '' : safeString(json['DeathPlace']),
+      deathDate: json['DeathDate'] == null ? '' : safeString(json['DeathDate']),
+      mobileId: json['Mobile_ID'] == null ? '' : safeString(json['Mobile_ID']),
+      updatedBy:
+          json['Updated_By'] == null ? '' : safeString(json['Updated_By']),
+      updatedOn:
+          json['Updated_On'] == null ? '' : safeString(json['Updated_On']),
+      idNo: json['ID_No'] == null ? '' : safeString(json['ID_No']),
+      sourceId: json['SourceID'] == null ? '' : safeString(json['SourceID']),
+      caseClosure:
+          json['Case_closure'] == null ? '' : safeString(json['Case_closure']),
+      reasonClosureOther: json['Reason_closure_Other'] == null
+          ? ''
+          : safeString(json['Reason_closure_Other']),
+      delUpdateDate: json['Del_Update_date'] == null
+          ? ''
+          : safeString(json['Del_Update_date']),
+      totalRecords:
+          json['TotalRecords'] == null ? '' : safeString(json['TotalRecords']),
+      totalPageSize: json['TotalPageSize'] == null
+          ? ''
+          : safeString(json['TotalPageSize']),
+    );
 
 Map<String, dynamic> _$ChildTrackingListToJson(ChildTrackingList instance) =>
     <String, dynamic>{

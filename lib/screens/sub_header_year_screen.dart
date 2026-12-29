@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' show QueryRow;
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -127,6 +126,7 @@ class _SubHeaderYearScreenState extends ConsumerState<SubHeaderYearScreen> {
                               selectedSubCenter = value;
                               selectedVillage = null;
                               // selectedYears = null; // ✅ Reset ASHA dropdown when village changes
+                              debugPrint('🏡 SelectedSubCenterCodeRam: $selectedSubCenter');
 
                               ecsProvider.getAllVillageNames(selectedSubCenter, true);
                             });
@@ -322,8 +322,8 @@ class _SubHeaderYearScreenState extends ConsumerState<SubHeaderYearScreen> {
     );
   }
 
-  Future<void> _fetchAshaDetails(String villageCode) async {
+/*  Future<void> _fetchAshaDetails(String villageCode) async {
     await ref.read(ecsProviderProvider).fetchAshaDetails(villageCode);
     // No setState needed → ref.watch auto refreshes ASHA dropdown
-  }
+  }*/
 }

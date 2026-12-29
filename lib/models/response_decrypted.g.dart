@@ -7,7 +7,11 @@ part of 'response_decrypted.dart';
 // **************************************************************************
 
 ResponseDecrypted _$ResponseDecryptedFromJson(Map<String, dynamic> json) =>
-    ResponseDecrypted(response: json['response'] as String?);
+    ResponseDecrypted(
+      response: json['response'] as String?,
+    );
 
 Map<String, dynamic> _$ResponseDecryptedToJson(ResponseDecrypted instance) =>
-    <String, dynamic>{'response': instance.response};
+    <String, dynamic>{
+      'response': instance.response,
+    };

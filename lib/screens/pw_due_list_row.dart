@@ -9,7 +9,7 @@ class PwDueListRow extends StatelessWidget {
   final String id, n_id, ec_no, name, hname, age, hage, rchSrNo, address, whose_mobile, religion, caste, bpl, family_planning,
       adhar, hadhar, mobile, rch_id, survey_date, case_no, visit_no, financial_year, child, resources, ex_text2, village,
       HealthSubFacility_Code, subcenter, asha_id, wife_DOB, children_born_male, childern_born_female, pvtg_tagging,
-      HBsAg_Test, HBsAg_Date, HBsAg_Result, sent, healthIdNumber, healthId;
+      HBsAg_Test, HBsAg_Date, HBsAg_Result, sent, healthIdNumber, healthId,jsy;
 
   const PwDueListRow({
     super.key,
@@ -52,7 +52,8 @@ class PwDueListRow extends StatelessWidget {
     required this.HBsAg_Result,
     required this.sent,
     required this.healthIdNumber,
-    required this.healthId
+    required this.healthId,
+    required this.jsy
   });
 
   @override

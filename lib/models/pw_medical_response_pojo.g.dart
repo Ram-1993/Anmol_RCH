@@ -7,60 +7,59 @@ part of 'pw_medical_response_pojo.dart';
 // **************************************************************************
 
 PwMedicalResponsePojo _$PwMedicalResponsePojoFromJson(
-  Map<String, dynamic> json,
-) => PwMedicalResponsePojo(
-  message: json['message'] == null
-      ? null
-      : Message.fromJson(json['message'] as Map<String, dynamic>),
-  result: json['result'] == null
-      ? null
-      : Result.fromJson(json['result'] as Map<String, dynamic>),
-  data: json['data'] == null
-      ? null
-      : Data.fromJson(json['data'] as Map<String, dynamic>),
-);
+        Map<String, dynamic> json) =>
+    PwMedicalResponsePojo(
+      message: json['message'] == null
+          ? null
+          : Message.fromJson(json['message'] as Map<String, dynamic>),
+      result: json['result'] == null
+          ? null
+          : Result.fromJson(json['result'] as Map<String, dynamic>),
+      data: json['data'] == null
+          ? null
+          : Data.fromJson(json['data'] as Map<String, dynamic>),
+    );
 
 Map<String, dynamic> _$PwMedicalResponsePojoToJson(
-  PwMedicalResponsePojo instance,
-) => <String, dynamic>{
-  'message': instance.message?.toJson(),
-  'result': instance.result?.toJson(),
-  'data': instance.data?.toJson(),
-};
+        PwMedicalResponsePojo instance) =>
+    <String, dynamic>{
+      'message': instance.message?.toJson(),
+      'result': instance.result?.toJson(),
+      'data': instance.data?.toJson(),
+    };
 
 Message _$MessageFromJson(Map<String, dynamic> json) => Message(
-  status: json['status'] as String,
-  statusCode: json['status_code'] as String? ?? '',
-  msg: json['msg'] as String,
-);
+      status: json['status'] as String,
+      statusCode: json['status_code'] as String? ?? '',
+      msg: json['msg'] as String,
+    );
 
 Map<String, dynamic> _$MessageToJson(Message instance) => <String, dynamic>{
-  'status': instance.status,
-  'status_code': instance.statusCode,
-  'msg': instance.msg,
-};
+      'status': instance.status,
+      'status_code': instance.statusCode,
+      'msg': instance.msg,
+    };
 
 Result _$ResultFromJson(Map<String, dynamic> json) => Result(
-  count: json['count'] as String,
-  totalRecords: json['total_records'] as String,
-);
+      count: json['count'] as String,
+      totalRecords: json['total_records'] as String,
+    );
 
 Map<String, dynamic> _$ResultToJson(Result instance) => <String, dynamic>{
-  'count': instance.count,
-  'total_records': instance.totalRecords,
-};
+      'count': instance.count,
+      'total_records': instance.totalRecords,
+    };
 
 Data _$DataFromJson(Map<String, dynamic> json) => Data(
-  motherMedical:
-      (json['motherMedical'] as List<dynamic>?)
-          ?.map((e) => MotherMedical.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
-);
+      motherMedical: (json['motherMedical'] as List<dynamic>?)
+              ?.map((e) => MotherMedical.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
 
 Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
-  'motherMedical': instance.motherMedical,
-};
+      'motherMedical': instance.motherMedical,
+    };
 
 MotherMedical _$MotherMedicalFromJson(Map<String, dynamic> json) =>
     MotherMedical(

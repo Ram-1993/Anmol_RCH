@@ -1,11 +1,7 @@
-import 'package:anmol/models/get_village_detail_response_pojo.dart'
-    hide AshaDetail;
-
 import 'package:anmol/utils/app_utils.dart';
 import 'package:drift/drift.dart';
 import 'package:easy_localization/easy_localization.dart' show DateFormat;
 import 'package:flutter/foundation.dart';
-
 import '../models/get_master_block_res_pojo.dart';
 import '../models/get_master_facility_res_pojo.dart';
 import '../models/immu_master_pojo.dart';
@@ -15,9 +11,7 @@ import '../tables/anc.dart';
 import '../tables/anc_visit.dart';
 import '../tables/anm_log.dart';
 import '../tables/api_logs.dart';
-
 import '../models/get_nhm_response_pojo.dart';
-
 import '../tables/asha_dets.dart';
 import '../tables/bank_details.dart';
 import '../tables/birth_defect.dart';
@@ -66,7 +60,6 @@ import '../tables/response_data.dart';
 import '../tables/sync_progress_table.dart';
 import '../tables/sync_status.dart';
 import '../tables/t_ndhm_aadhar_exists.dart';
-
 import '../tables/t_ndhmservices.dart';
 import '../tables/total_count.dart';
 import '../tables/vhnd_session.dart';
@@ -75,9 +68,8 @@ import '../tables/village_dets.dart';
 import '../tables/app_state_tables.dart';
 import '../tables/asha_details.dart';
 import '../tables/asha_dets_nic.dart';
-import '../tables/whose_mobile_child.dart';
+import '../tables/whose_mobile.dart';
 import 'connection.dart';
-
 part 'app_database.g.dart';
 
 @DriftDatabase(
@@ -130,10 +122,10 @@ part 'app_database.g.dart';
     PendWeb,
     PendWebNic,
     PhcChcMaster,
-    PregRegs,
+    PregReg,
     PregnantWoman,
     ReferralFacilities,
-    ReligionCodes,
+    ReligionCode,
     ResponseData,
     SyncProgressTable,
     SyncStatus,
@@ -143,7 +135,7 @@ part 'app_database.g.dart';
     VhndSession,
     Villages,
     VillageDets,
-    WhoseMobileChild,
+    WhoseMobile,
     MethodPpmcPpc,
   ],
 )
@@ -160,15 +152,13 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertAnmDetails(NhmDetail detail, String anmId) async {
     final entry = AshaDetsNicCompanion.insert(
       stateCode: detail.stateCode.toString(),
-      stateName: detail.StateName ?? '',
+      stateName: detail.StateName,
       districtCode: detail.districtCode.toString(),
       districtName: detail.districtNameEng ?? '',
       healthBlockCode: detail.HealthBlock_Code.toString(),
       blockName: detail.Block_Name_E ?? '',
       healthFacilityCode: detail.HealthFacilty_Code.toString(),
-      phcName:
-          detail.PHC_NAME
-              .replaceAll("'", " ")
+      phcName: detail.PHC_NAME.replaceAll("'", " ")
               .replaceAll(RegExp(r"\s+"), " ")
               .trim() ??
           '',
@@ -1134,7 +1124,7 @@ class AppDatabase extends _$AppDatabase {
     final result = await customSelect(
       'SELECT row_id FROM preg_reg WHERE mcts_id = ? AND case_no = ? ORDER BY row_id ASC LIMIT 1',
       variables: [Variable.withString(rchId), Variable.withString(caseNo)],
-      readsFrom: {pregRegs}, // your table reference
+      readsFrom: {pregReg}, // your table reference
     ).get();
 
     return result.isNotEmpty;
@@ -1175,8 +1165,8 @@ class AppDatabase extends _$AppDatabase {
     required String entryType,
     required String qrCode,
   }) async {
-    return await into(pregRegs).insert(
-      PregRegsCompanion(
+    return await into(pregReg).insert(
+      PregRegCompanion(
         rowId: Value(await getMaxRowIdPregReg()),
         mobile: Value(int.parse(mobileNo)),
         whoseMobile: Value(mobileRelatesTo),
@@ -2015,13 +2005,13 @@ class AppDatabase extends _$AppDatabase {
     required String pastIllness,
   }) async {
     final updateCount =
-        await (update(pregRegs)..where(
+        await (update(pregReg)..where(
               (t) =>
                   t.mctsId.equals(registrationNo) &
                   t.caseNo.equals(int.parse(caseNo)),
             ))
             .write(
-              PregRegsCompanion(
+              PregRegCompanion(
                 ashaId: Value(int.parse(ashaId)),
                 pregComp: Value(lastPregComplication),
                 lmp: Value(lmpDate),
@@ -2118,7 +2108,7 @@ class AppDatabase extends _$AppDatabase {
         Variable.withString(registrationNo),
         Variable.withString(caseNo),
       ],
-      readsFrom: {pregRegs},
+      readsFrom: {pregReg},
     ).getSingleOrNull();
 
     if (result != null) {
@@ -2196,7 +2186,7 @@ class AppDatabase extends _$AppDatabase {
     final result = await customSelect(
       'SELECT mstate, miscarriage FROM preg_reg WHERE mcts_id = ?',
       variables: [Variable<String>(registrationNo)],
-      readsFrom: {pregRegs},
+      readsFrom: {pregReg},
     ).getSingleOrNull();
 
     bool mstate = result?.read<bool>('mstate') ?? false;
@@ -2246,7 +2236,7 @@ class AppDatabase extends _$AppDatabase {
         Variable<String>(registrationNo),
         Variable<String>(caseNo),
       ],
-      updates: {pregRegs},
+      updates: {pregReg},
     );
 
     return rowsUpdated > 0;
@@ -2494,7 +2484,7 @@ class AppDatabase extends _$AppDatabase {
         Variable.withString(registrationNo),
         Variable.withString(caseNo),
       ],
-      readsFrom: {pregRegs}, // your preg_reg table
+      readsFrom: {pregReg}, // your preg_reg table
     ).getSingleOrNull();
 
     if (result == null) return [];
@@ -2580,7 +2570,7 @@ class AppDatabase extends _$AppDatabase {
     final query = customSelect(
       'SELECT mobile FROM preg_reg WHERE _id = ?',
       variables: [Variable.withString(id)],
-      readsFrom: {pregRegs},
+      readsFrom: {pregReg},
     );
 
     final result = await query.getSingleOrNull();
@@ -2627,14 +2617,14 @@ class AppDatabase extends _$AppDatabase {
   ) async {
     try {
       final updatedRows =
-          await (update(pregRegs) // pregRegs is your Drift table
+          await (update(pregReg) // pregRegs is your Drift table
                 ..where(
                   (tbl) =>
                       tbl.mctsId.equals(registrationNo) &
                       tbl.caseNo.equals(int.parse(caseNo)),
                 ))
               .write(
-                PregRegsCompanion(
+                PregRegCompanion(
                   dob: Value(deliveryDate),
                   mstate: Value(
                     deliveryComplication.trim().toUpperCase() == 'G' ? 1 : 0,
@@ -2731,7 +2721,7 @@ class AppDatabase extends _$AppDatabase {
       final result = await customSelect(
         'SELECT COUNT(row_id) as count FROM preg_reg WHERE mcts_id = :rchId AND case_no = :caseNo ORDER BY row_id ASC LIMIT 1',
         variables: [Variable<String>(rchId), Variable<String>(caseNo)],
-        readsFrom: {pregRegs}, // pregRegs is your Drift table
+        readsFrom: {pregReg}, // pregRegs is your Drift table
       ).getSingleOrNull();
 
       if (result != null) {
@@ -2750,7 +2740,7 @@ class AppDatabase extends _$AppDatabase {
       'SELECT name, hname, mobile, dob, mstate, ec_no, HBsAg_Test, HBsAg_Date, HBsAg_Result '
       'FROM preg_reg WHERE mcts_id = :rchId LIMIT 1',
       variables: [Variable<String>(rchId)],
-      readsFrom: {pregRegs}, // pregRegs is your Drift table
+      readsFrom: {pregReg}, // pregRegs is your Drift table
     ).getSingleOrNull();
 
     List<String> data = [];
@@ -2806,13 +2796,13 @@ class AppDatabase extends _$AppDatabase {
   }) async {
     final maxRowIdQuery = await customSelect(
       'SELECT MAX(row_id) as maxRow FROM preg_reg',
-      readsFrom: {pregRegs},
+      readsFrom: {pregReg},
     ).getSingleOrNull();
 
     final rowId = (maxRowIdQuery?.read<int>('maxRow') ?? 0) + 1;
 
-    return await into(pregRegs).insert(
-      PregRegsCompanion(
+    return await into(pregReg).insert(
+      PregRegCompanion(
         rowId: Value(rowId),
         ashaId: Value(int.parse(ashaId)),
         id: Value(int.parse(id)),
@@ -2856,7 +2846,7 @@ class AppDatabase extends _$AppDatabase {
     final result = await customSelect(
       'SELECT whose_mobile FROM preg_reg WHERE mcts_id = :rchID AND case_no = :caseNo',
       variables: [Variable<String>(rchID), Variable<String>(caseNo)],
-      readsFrom: {pregRegs}, // your Drift table
+      readsFrom: {pregReg}, // your Drift table
     ).getSingleOrNull();
 
     if (result != null) {
@@ -2969,7 +2959,7 @@ class AppDatabase extends _$AppDatabase {
     final infantCount = int.tryParse(infantNo) ?? 1;
 
     final lastRows =
-        await (select(pregRegs)
+        await (select(pregReg)
               ..where(
                 (t) =>
                     t.mctsId.equals(registrationNo) &
@@ -2988,14 +2978,14 @@ class AppDatabase extends _$AppDatabase {
 
     // Step 3: Update that row
     final updated =
-        await (update(pregRegs)..where(
+        await (update(pregReg)..where(
               (t) =>
                   t.mctsId.equals(registrationNo) &
                   t.caseNo.equals(int.parse(caseNo)) &
                   t.rowId.equals(maxRowId),
             ))
             .write(
-              PregRegsCompanion(
+              PregRegCompanion(
                 cname: Value(infantName),
                 csex: Value(genderInfant),
                 cweight: Value(int.parse(weight)),
@@ -3222,13 +3212,13 @@ class AppDatabase extends _$AppDatabase {
     required String motherDeath,
   }) async {
     // 1. Custom SELECT (like your rawQuery)
-    final query = select(pregRegs)
+    final query = select(pregReg)
       ..where((tbl) => tbl.mctsId.equals(registrationNo));
 
     final record = await query.getSingleOrNull();
 
     // 2. Prepare update
-    final companion = PregRegsCompanion(
+    final companion = PregRegCompanion(
       mctsId: Value(registrationNo),
       caseNo: Value(int.parse(caseNo)),
       pnc1Date: Value(pncDate),
@@ -3242,7 +3232,7 @@ class AppDatabase extends _$AppDatabase {
 
     // 3. Custom UPDATE with WHERE clause
     final rowsUpdated =
-        await (update(pregRegs)..where(
+        await (update(pregReg)..where(
               (tbl) =>
                   tbl.mctsId.equals(registrationNo) &
                   tbl.caseNo.equals(int.parse(caseNo)),
@@ -3352,7 +3342,7 @@ class AppDatabase extends _$AppDatabase {
 
     // 1. Fetch cstate for the infant
     final queryResult = await (select(
-      pregRegs,
+      pregReg,
     )..where((tbl) => tbl.crchId.equals(int.parse(infantRegistration)))).get();
 
     String cstate = "";
@@ -3385,10 +3375,10 @@ class AppDatabase extends _$AppDatabase {
     // 3. Perform update
     final rowsUpdated =
         await (update(
-              pregRegs,
+              pregReg,
             )..where((tbl) => tbl.crchId.equals(int.parse(infantRegistration))))
             .write(
-              PregRegsCompanion(
+              PregRegCompanion(
                 cstate: Value(int.parse(cstateValue)),
                 dstate: Value(1),
                 dropOut: Value(0),
@@ -3587,7 +3577,7 @@ class AppDatabase extends _$AppDatabase {
       WHERE e.mstate = 'true' OR e.mstate = '1'
       GROUP BY e.mcts_id
       ''',
-        readsFrom: {pregRegs, pendWebNic}, // optional, tables involved
+        readsFrom: {pregReg, pendWebNic}, // optional, tables involved
       );
 
       final result = await query.get();
@@ -3652,9 +3642,9 @@ class AppDatabase extends _$AppDatabase {
     if (cQrCode.isEmpty) return false;
 
     final updated =
-        await (update(pregRegs)
+        await (update(pregReg)
               ..where((t) => t.crchId.equals(int.parse(crchId))))
-            .write(PregRegsCompanion(cQrCode: Value(cQrCode)));
+            .write(PregRegCompanion(cQrCode: Value(cQrCode)));
 
     return updated > 0;
   }
@@ -3779,7 +3769,7 @@ class AppDatabase extends _$AppDatabase {
         Variable.withString(hbigDate),
         Variable.withString(registrationNo),
       ],
-      updates: {pregRegs}, // Drift table reference
+      updates: {pregReg}, // Drift table reference
     );
 
     return rowsUpdated > 0;
@@ -3831,8 +3821,8 @@ class AppDatabase extends _$AppDatabase {
 
     final String childRegEligibility = (sNo == null || sNo.isEmpty) ? "0" : "1";
 
-    return await into(pregRegs).insert(
-      PregRegsCompanion(
+    return await into(pregReg).insert(
+      PregRegCompanion(
         rowId: Value(await getMaxRowIdPregReg()),
         ashaId: Value(int.parse(ashaId)),
         id: Value(int.parse(id_)),
@@ -3876,7 +3866,7 @@ class AppDatabase extends _$AppDatabase {
     final result = await customSelect(
       'SELECT COUNT(*) as cnt FROM preg_table WHERE crch_id = ? AND mcts_id IS NOT NULL',
       variables: [Variable<String>(crchId)],
-      readsFrom: {pregRegs},
+      readsFrom: {pregReg},
     ).getSingle();
 
     final count = result.data['cnt'] as int? ?? 0;
@@ -4042,7 +4032,7 @@ class AppDatabase extends _$AppDatabase {
       'SELECT _id, case_no, ec_no, infant_no FROM preg_reg WHERE crch_id = ?',
       variables: [Variable.withString(registrationNo)],
       readsFrom: {
-        pregRegs,
+        pregReg,
       }, // optional: table reference if you have a Table named pregReg
     ).get();
 
@@ -4261,5 +4251,33 @@ class AppDatabase extends _$AppDatabase {
     );
 
     return into(pendWebNic).insert(companion);
+  }
+  /// 🔹 Get Religion Name
+  Future<String?> getReligionName(int id) async {
+
+    final result = await (select(religionCode)
+      ..where((tbl) => tbl.id.equals(id)))
+        .getSingleOrNull();
+
+    if (result != null) {
+      print("Religion Found: ${result.nameEn}");
+      return result.nameEn;
+    }
+    print("Religion not found");
+    return null;
+  }
+
+  Future<String?> getMobileName(String mobileCode) async {
+
+    final result = await (select(whoseMobile)
+      ..where((tbl) => tbl.code.equals(mobileCode)))
+        .getSingleOrNull();
+
+    return result?.nameEn; // nameEn column value return
+  }
+
+  /// Equivalent of insertPreg()
+  Future<int> insertPreg(PregRegCompanion data) {
+    return into(pregReg).insert(data);
   }
 }

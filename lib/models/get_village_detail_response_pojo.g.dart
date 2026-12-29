@@ -7,46 +7,46 @@ part of 'get_village_detail_response_pojo.dart';
 // **************************************************************************
 
 GetVillageDetailResponsePojo _$GetVillageDetailResponsePojoFromJson(
-  Map<String, dynamic> json,
-) => GetVillageDetailResponsePojo(
-  status: json['status'] as bool,
-  statusCode: json['status_code'] as String,
-  message: json['message'] as String,
-  data: json['data'] == null
-      ? null
-      : Data.fromJson(json['data'] as Map<String, dynamic>),
-);
+        Map<String, dynamic> json) =>
+    GetVillageDetailResponsePojo(
+      status: json['status'] as bool,
+      statusCode: json['status_code'] as String,
+      message: json['message'] as String,
+      data: json['data'] == null
+          ? null
+          : Data.fromJson(json['data'] as Map<String, dynamic>),
+    );
 
 Map<String, dynamic> _$GetVillageDetailResponsePojoToJson(
-  GetVillageDetailResponsePojo instance,
-) => <String, dynamic>{
-  'status': instance.status,
-  'status_code': instance.statusCode,
-  'message': instance.message,
-  'data': instance.data?.toJson(),
-};
+        GetVillageDetailResponsePojo instance) =>
+    <String, dynamic>{
+      'status': instance.status,
+      'status_code': instance.statusCode,
+      'message': instance.message,
+      'data': instance.data?.toJson(),
+    };
 
 Data _$DataFromJson(Map<String, dynamic> json) => Data(
-  villageDetail: (json['Village_Detail'] as List<dynamic>)
-      .map((e) => VillageDetail.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  ashaDetail: (json['Asha_Detail'] as List<dynamic>)
-      .map((e) => AshaDetail.fromJson(e as Map<String, dynamic>))
-      .toList(),
-);
+      villageDetail: (json['Village_Detail'] as List<dynamic>)
+          .map((e) => VillageDetail.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      ashaDetail: (json['Asha_Detail'] as List<dynamic>)
+          .map((e) => AshaDetail.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
 
 Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
-  'Village_Detail': instance.villageDetail.map((e) => e.toJson()).toList(),
-  'Asha_Detail': instance.ashaDetail.map((e) => e.toJson()).toList(),
-};
+      'Village_Detail': instance.villageDetail.map((e) => e.toJson()).toList(),
+      'Asha_Detail': instance.ashaDetail.map((e) => e.toJson()).toList(),
+    };
 
 AshaDetail _$AshaDetailFromJson(Map<String, dynamic> json) => AshaDetail(
-  healthSubFacilityCode: json['HealthSubFacility_Code'] as String,
-  villageCode: json['Village_Code'] as String,
-  ashaName: json['Asha_name'] as String,
-  ashaMob: json['Asha_Mob'] as String,
-  ashaCode: json['Asha_Code'] as String,
-);
+      healthSubFacilityCode: json['HealthSubFacility_Code'] as String,
+      villageCode: json['Village_Code'] as String,
+      ashaName: json['Asha_name'] as String,
+      ashaMob: json['Asha_Mob'] as String,
+      ashaCode: json['Asha_Code'] as String,
+    );
 
 Map<String, dynamic> _$AshaDetailToJson(AshaDetail instance) =>
     <String, dynamic>{

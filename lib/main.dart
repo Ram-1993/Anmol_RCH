@@ -1,6 +1,5 @@
 import 'package:anmol/screens/dashboard.dart';
 import 'package:anmol/screens/ect_due_list.dart';
-import 'package:anmol/screens/tracking_due.dart';
 import 'package:drift/drift.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -55,9 +54,9 @@ class MyApp extends ConsumerWidget {
       locale: context.locale, // from EasyLocalization
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
-        home: const Dashboard(),
-      //home: const SplashScreen(),
-      /*initialRoute: '/',
+     // home: const Dashboard(),
+      home: const SplashScreen(),
+/*      initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(),
         'dashboard': (context) => const Dashboard(),

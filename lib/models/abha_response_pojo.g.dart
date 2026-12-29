@@ -27,38 +27,38 @@ Map<String, dynamic> _$AbhaResponsePojoToJson(AbhaResponsePojo instance) =>
     };
 
 Message _$MessageFromJson(Map<String, dynamic> json) => Message(
-  status: json['status'] as String,
-  statusCode: json['status_code'] as String? ?? '',
-  msg: json['msg'] as String? ?? '',
-);
+      status: json['status'] as String,
+      statusCode: json['status_code'] as String? ?? '',
+      msg: json['msg'] as String? ?? '',
+    );
 
 Map<String, dynamic> _$MessageToJson(Message instance) => <String, dynamic>{
-  'status': instance.status,
-  'status_code': instance.statusCode,
-  'msg': instance.msg,
-};
+      'status': instance.status,
+      'status_code': instance.statusCode,
+      'msg': instance.msg,
+    };
 
 Result _$ResultFromJson(Map<String, dynamic> json) => Result(
-  count: json['count'] as String? ?? '',
-  totalRecords: json['total_records'] as String? ?? '',
-);
+      count: json['count'] as String? ?? '',
+      totalRecords: json['total_records'] as String? ?? '',
+    );
 
 Map<String, dynamic> _$ResultToJson(Result instance) => <String, dynamic>{
-  'count': instance.count,
-  'total_records': instance.totalRecords,
-};
+      'count': instance.count,
+      'total_records': instance.totalRecords,
+    };
 
 Data _$DataFromJson(Map<String, dynamic> json) => Data(
-  abhaRegistration:
-      (json['abhaRegistration'] as List<dynamic>?)
-          ?.map((e) => AbhaRegistration.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      [],
-);
+      abhaRegistration: (json['abhaRegistration'] as List<dynamic>?)
+              ?.map((e) => AbhaRegistration.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+    );
 
 Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
-  'abhaRegistration': instance.abhaRegistration.map((e) => e.toJson()).toList(),
-};
+      'abhaRegistration':
+          instance.abhaRegistration.map((e) => e.toJson()).toList(),
+    };
 
 AbhaRegistration _$AbhaRegistrationFromJson(Map<String, dynamic> json) =>
     AbhaRegistration(

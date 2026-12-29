@@ -4,6 +4,7 @@ import 'package:anmol/screens/tracking_due.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../models/ec_registration_response.dart';
 import '../provider/ecs_provider.dart';
 import '../utils/app_colors.dart';
@@ -180,6 +181,7 @@ class _DashboardState extends ConsumerState<Dashboard> {
       ),
     );
   }
+
 }
 
 class EligibleCoupleCard extends ConsumerWidget {
@@ -395,7 +397,7 @@ class PregnantWomanCard extends ConsumerWidget {
                         ),
                         child: buildStatBox(
                             "${ecsProvider.pregCount}",
-                            'lb_registration_registered'.tr(),
+                            'str_reg_due'.tr(),
                             isTablet),
                       ),
                     ),

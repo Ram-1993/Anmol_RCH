@@ -7,6 +7,7 @@ import 'package:anmol/sync/sync_progress_state.dart';
 import 'package:drift/drift.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';

@@ -82,7 +82,7 @@ class EcsRepository {
    and (e.miscarriage='false' or e.miscarriage='0' or e.miscarriage is null) and e.anc_checkup < 12 and e.dstate = 0 GROUP BY  e.mcts_id,e.case_no,p.mobile_id) a
    INNER JOIN (SELECT mcts_id,max(case_no) case_no from preg_reg GROUP BY  mcts_id) b on a.mcts_id=b.mcts_id and a.case_no=b.case_no
     ''',
-          readsFrom: {db.pregRegs, db.pendWebNic},
+          readsFrom: {db.pregReg, db.pendWebNic},
         )
         .getSingle();
     // Drift returns all columns as Strings by default, so parse safely
@@ -101,7 +101,7 @@ class EcsRepository {
    GROUP BY  e.mcts_id,p.mobile_id ) a inner join (SELECT mcts_id,max(case_no) case_no from preg_reg GROUP BY  mcts_id) b 
    on a.mcts_id=b.mcts_id and a.case_no=b.case_no
     ''',
-          readsFrom: {db.pregRegs, db.pendWebNic},
+          readsFrom: {db.pregReg, db.pendWebNic},
         )
         .getSingle();
     // Drift returns all columns as Strings by default, so parse safely
@@ -120,7 +120,7 @@ class EcsRepository {
  and e.Deleted_From_Server <> 1 GROUP BY e._id, e.mcts_id, e.case_no) a inner join
  (SELECT mcts_id,max(case_no) case_no from preg_reg GROUP BY  mcts_id) b on a.mcts_id=b.mcts_id and a.case_no=b.case_no
     ''',
-          readsFrom: {db.pregRegs, db.pendWebNic},
+          readsFrom: {db.pregReg, db.pendWebNic},
         )
         .getSingle();
     // Drift returns all columns as Strings by default, so parse safely
@@ -146,7 +146,7 @@ WHERE
     AND e.csex IS NULL
     AND (e.mcts_id != 0 AND e.mcts_id != '');  
       ''',
-          readsFrom: {db.pregRegs, db.pendWebNic},
+          readsFrom: {db.pregReg, db.pendWebNic},
         )
         .getSingle();
     // Drift returns all columns as Strings by default, so parse safely
@@ -175,7 +175,7 @@ FROM (SELECT _id, asha_id, crch_id, name, ec_no, mobile, hname, dob,
       AND (cstate = '' OR cstate IS NULL OR cstate = 0 OR cstate = 'false')
     GROUP BY _id, infant_no)
       ''',
-          readsFrom: {db.pregRegs},
+          readsFrom: {db.pregReg},
         )
         .getSingle();
     // Drift returns all columns as Strings by default, so parse safely
@@ -196,7 +196,7 @@ FROM (SELECT _id, asha_id, crch_id, name, ec_no, mobile, hname, dob,
     p.cstate='false') and p.child_reg = 0 and ((julianday('now') - julianday(p.dob)) 
     < 2192) GROUP BY p._id, p.infant_no)
       ''',
-          readsFrom: {db.pregRegs, db.pregnantWoman},
+          readsFrom: {db.pregReg, db.pregnantWoman},
         )
         .getSingle();
     // Drift returns all columns as Strings by default, so parse safely
@@ -215,7 +215,7 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
  where e.dob is not null and e.cname is not null and e.child_reg <> 0 and (e.cstate is null or
   e.cstate ='' or e.cstate=0 or e.cstate='false') GROUP BY e._id, e.infant_no)
       ''',
-          readsFrom: {db.pregRegs, db.pendWebNic},
+          readsFrom: {db.pregReg, db.pendWebNic},
         )
         .getSingle();
     // Drift returns all columns as Strings by default, so parse safely
@@ -309,18 +309,18 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
         "subCenterName": row.data['subCenterName'] ?? '',
       };
     }).toList();
-
+    print("SubCenter List: $result"); // ✅ print
     return result; // ✅ return the list
   }
 
-  /*Future<List<Map<String, dynamic>>> getAllVillageNames(
+/*  Future<List<Map<String, dynamic>>> getAllVillageNamesECS(
       String subCenterCode,
       ) async {
     final query = await db
         .customSelect(
       '''
         SELECT _id, village_name, village_code, sub_center_code, sub_center_name
-        FROM village_dets 
+        FROM village_dets
         WHERE sub_center_code = ?
         ''',
       variables: [Variable.withString(subCenterCode)],
@@ -340,7 +340,7 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
 
   Future<List<Map<String, dynamic>>> getAllVillageNames(String? subCenterCode, bool allFlag) async {
     debugPrint("subCenterCode passed: $subCenterCode");
-    // If subCenterCode is null, empty, or "0", return only the default row
+
     if (subCenterCode == null || subCenterCode.trim().isEmpty || subCenterCode == "0") {
       return [
         {
@@ -352,31 +352,29 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
       ];
     }
 
-    // Otherwise, load villages for the given subCenterCode
-    final query = await db
-        .customSelect(
-      'SELECT _id, village_name, village_code, sub_center_code ,sub_center_name FROM village_dets where sub_center_code = ?',
+    final query = await db.customSelect(
+      '''
+    SELECT _id, village_name, village_code, sub_center_code, sub_center_name
+    FROM village_dets
+    WHERE sub_center_code = ?
+    AND village_name != 'MCTS'
+    ''',
       variables: [Variable.withString(subCenterCode)],
       readsFrom: {db.villageDets},
     ).get();
 
     final result = query.map((row) {
-      debugPrint('village_name: ${row.data['village_name']}');
-      debugPrint('village_code: ${row.data['village_code']}');
-      debugPrint('sub_center_code: ${row.data['sub_center_code']}');
-      debugPrint('sub_center_name: ${row.data['sub_center_name']}');
+      final data = row.data;
+
       return {
-        "villageName": row.data['village_name'] as String,
-        "villageCode": row.data['village_code'] as String,
-        "subCenterCode": row.data['sub_center_code'] as String,
-        "subCenterName": row.data['sub_center_name'] as String,
+        "villageName": data['village_name']?.toString() ?? '',
+        "villageCode": data['village_code']?.toString() ?? '',
+        "subCenterCode": data['sub_center_code']?.toString() ?? '',
+        "subCenterName": data['sub_center_name']?.toString() ?? '',
       };
     }).toList();
 
-    debugPrint('allFlag village: $allFlag');
-
-    if(allFlag) {
-      // Insert "All" at index 0
+    if (allFlag) {
       result.insert(0, {
         "villageName": "All",
         "villageCode": "0",
@@ -825,6 +823,8 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
     }
 
     if (villageCode != null && villageCode.isNotEmpty && villageCode != '0') {
+
+
       query.write(' AND e.village = ?');
       variables.add(Variable.withString(villageCode));
     }

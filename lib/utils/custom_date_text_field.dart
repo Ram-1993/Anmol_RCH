@@ -1,33 +1,29 @@
-import 'package:flutter/foundation.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-
-import 'custom_date_picker.dart';
-
 
 class CustomDateTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
-  final DateTime? initialDate;
-  final DateTime? firstDate;
-  final DateTime? lastDate;
+  final Function(DateTime date)? onDateSelected;
 
   const CustomDateTextField({
     super.key,
     required this.controller,
     required this.label,
-    this.initialDate,
-    this.firstDate,
-    this.lastDate
+    this.onDateSelected,
   });
 
   void _openCalendar(BuildContext context) async {
-    String? date = await CustomCalendarPicker.pickDate(context, initialDate: initialDate, firstDate: firstDate, lastDate: lastDate);
-    if (date != null) {
-      controller.text = date;
-      if (kDebugMode) {
-        print("Date Selected: $date");
-        // print(controller.text);
-      }
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+      controller.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+      onDateSelected?.call(pickedDate); // 🔥 callback
     }
   }
 
@@ -40,7 +36,7 @@ class CustomDateTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         suffixIcon: IconButton(
-          icon: const Icon(Icons.calendar_month_sharp, color: Colors.grey),
+          icon: const Icon(Icons.calendar_month_sharp),
           onPressed: () => _openCalendar(context),
         ),
         border: OutlineInputBorder(
@@ -50,3 +46,4 @@ class CustomDateTextField extends StatelessWidget {
     );
   }
 }
+
