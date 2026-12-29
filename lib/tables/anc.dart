@@ -1,0 +1,50 @@
+import 'package:drift/drift.dart';
+
+class Anc extends Table {
+  IntColumn get id => integer().autoIncrement()(); // _id INTEGER PRIMARY KEY AUTOINCREMENT
+  TextColumn get ashaId => text().nullable()();
+  IntColumn get mobileId => integer().nullable()();
+  IntColumn get ecNo => integer().nullable()();
+  IntColumn get rchId => integer().nullable()();
+  TextColumn get villageId => text().nullable()();
+  TextColumn get anmId => text().nullable()();
+  TextColumn get ancPlace => text().nullable()();
+  TextColumn get placeName => text().nullable()();
+  DateTimeColumn get ancDate => dateTime().nullable()();
+  TextColumn get ancWeeks => text().nullable()();
+  IntColumn get ancVisit => integer().nullable()();
+  IntColumn get ancPeriod => integer().nullable()();
+  TextColumn get abortion => text().nullable()();
+  TextColumn get abortionType => text().nullable()();
+  TextColumn get abortionFacility => text().nullable()();
+  DateTimeColumn get abortionDate => dateTime().nullable()();
+  RealColumn get weight => real().nullable()(); // REAL(3,1)
+  IntColumn get dia => integer().withDefault(const Constant(0))();
+  IntColumn get sys => integer().withDefault(const Constant(0))();
+  RealColumn get hb => real().nullable()(); // REAL(2,1)
+  TextColumn get urineSugar => text().nullable()();
+  TextColumn get urineAlbumin => text().nullable()();
+  IntColumn get fasting => integer().withDefault(const Constant(0))();
+  IntColumn get postPrandial => integer().nullable()();
+  DateTimeColumn get tt1Date => dateTime().nullable()();
+  DateTimeColumn get tt2Date => dateTime().nullable()();
+  DateTimeColumn get ttBooster => dateTime().nullable()();
+  IntColumn get faTabs => integer().nullable()();
+  IntColumn get ifaTabs => integer().nullable()();
+  IntColumn get fundalHeight => integer().nullable()();
+  IntColumn get foetalHeartRate => integer().nullable()();
+  TextColumn get foetalPosition => text().nullable()();
+  TextColumn get foetalMovements => text().nullable()();
+  TextColumn get highRiskSymptoms => text().nullable()();
+  TextColumn get otherHighRisk => text().nullable()();
+  TextColumn get referralFacility => text().nullable()();
+  TextColumn get placeReferral => text().nullable()();
+  TextColumn get maternalDeath => text().nullable()();
+  TextColumn get probableCause => text().nullable()();
+  TextColumn get deathCause => text().nullable()();
+  DateTimeColumn get deathDate => dateTime().nullable()();
+  IntColumn get dstate => integer().withDefault(const Constant(0))();
+  TextColumn get ancEx1 => text().nullable()();
+  TextColumn get ancEx2 => text().nullable()();
+  TextColumn get ancEx3 => text().nullable()();
+}
