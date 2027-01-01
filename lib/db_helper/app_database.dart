@@ -2,6 +2,7 @@ import 'package:anmol/utils/app_utils.dart';
 import 'package:drift/drift.dart';
 import 'package:easy_localization/easy_localization.dart' show DateFormat;
 import 'package:flutter/foundation.dart';
+
 import '../models/get_master_block_res_pojo.dart';
 import '../models/get_master_facility_res_pojo.dart';
 import '../models/immu_master_pojo.dart';
@@ -11,7 +12,9 @@ import '../tables/anc.dart';
 import '../tables/anc_visit.dart';
 import '../tables/anm_log.dart';
 import '../tables/api_logs.dart';
+
 import '../models/get_nhm_response_pojo.dart';
+
 import '../tables/asha_dets.dart';
 import '../tables/bank_details.dart';
 import '../tables/birth_defect.dart';
@@ -60,6 +63,7 @@ import '../tables/response_data.dart';
 import '../tables/sync_progress_table.dart';
 import '../tables/sync_status.dart';
 import '../tables/t_ndhm_aadhar_exists.dart';
+
 import '../tables/t_ndhmservices.dart';
 import '../tables/total_count.dart';
 import '../tables/vhnd_session.dart';
@@ -68,8 +72,9 @@ import '../tables/village_dets.dart';
 import '../tables/app_state_tables.dart';
 import '../tables/asha_details.dart';
 import '../tables/asha_dets_nic.dart';
-import '../tables/whose_mobile.dart';
+import '../tables/whose_mobile_child.dart';
 import 'connection.dart';
+
 part 'app_database.g.dart';
 
 @DriftDatabase(
@@ -125,7 +130,7 @@ part 'app_database.g.dart';
     PregReg,
     PregnantWoman,
     ReferralFacilities,
-    ReligionCode,
+    ReligionCodes,
     ResponseData,
     SyncProgressTable,
     SyncStatus,
@@ -135,7 +140,7 @@ part 'app_database.g.dart';
     VhndSession,
     Villages,
     VillageDets,
-    WhoseMobile,
+    WhoseMobileChild,
     MethodPpmcPpc,
   ],
 )
@@ -154,36 +159,32 @@ class AppDatabase extends _$AppDatabase {
       stateCode: detail.stateCode.toString(),
       stateName: detail.StateName,
       districtCode: detail.districtCode.toString(),
-      districtName: detail.districtNameEng ?? '',
+      districtName: detail.districtNameEng,
       healthBlockCode: detail.HealthBlock_Code.toString(),
-      blockName: detail.Block_Name_E ?? '',
+      blockName: detail.Block_Name_E,
       healthFacilityCode: detail.HealthFacilty_Code.toString(),
-      phcName: detail.PHC_NAME.replaceAll("'", " ")
-              .replaceAll(RegExp(r"\s+"), " ")
-              .trim() ??
-          '',
+      phcName: detail.PHC_NAME
+          .replaceAll("'", " ")
+          .replaceAll(RegExp(r"\s+"), " ")
+          .trim(),
       healthSubFacilityCode: detail.HealthSubFacility_Code.toString(),
-      subPhcName:
-          detail.SUBPHC_NAME_E
-              .replaceAll("'", " ")
-              .replaceAll(RegExp(r"\s+"), " ")
-              .trim() ??
-          '',
+      subPhcName: detail.SUBPHC_NAME_E
+          .replaceAll("'", " ")
+          .replaceAll(RegExp(r"\s+"), " ")
+          .trim(),
       villageCode: detail.Village_Code.toString(),
-      villageName:
-          detail.Village_Name.replaceAll(
-            "'",
-            " ",
-          ).replaceAll(RegExp(r"\s+"), " ").trim() ??
-          '',
-      name: detail.Name ?? '',
+      villageName: detail.Village_Name.replaceAll(
+        "'",
+        " ",
+      ).replaceAll(RegExp(r"\s+"), " ").trim(),
+      name: detail.Name,
       talukaCode: Value(detail.Taluka_Code),
       talukaName: detail.Taluka_Name.toString(),
-      contactNo: detail.Contact_No ?? '',
+      contactNo: detail.Contact_No,
       aadharNo: detail.Aadhaar_No.toString(),
       ashaName: '',
       ashaId: '',
-      ruralUrban: detail.Rural_Urban ?? '',
+      ruralUrban: detail.Rural_Urban,
       healthFacilityType: detail.HealthFacility_Type.toString(),
       userName: '',
       pwd: '',
@@ -193,7 +194,7 @@ class AppDatabase extends _$AppDatabase {
       ANM_ID: anmId,
       hprId: detail.HPRID.toString(),
       // nullable
-      gender: detail.Gender ?? '',
+      gender: detail.Gender,
       asha_dets_nic_ex2: '',
       healthSubFacilityMapped: detail.HealthSubFacilityMapped.toString(),
       totalVillageMapped: detail.TotalVillageMapped.toString(),
@@ -218,6 +219,29 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) async {
+      // Speeds up the lookups run once per downloaded record during sync and
+      // on every due-list screen. Each statement is isolated so a missing
+      // column in an older DB can never block app start.
+      const indexes = <String>[
+        'CREATE INDEX IF NOT EXISTS idx_ecs_rch_id ON ecs (rch_id)',
+        'CREATE INDEX IF NOT EXISTS idx_ecs_village ON ecs (village)',
+        'CREATE INDEX IF NOT EXISTS idx_ecs_rch_id_case_no ON ecs (rch_id, case_no)',
+        'CREATE INDEX IF NOT EXISTS idx_preg_reg_mcts_id_case_no ON preg_reg (mcts_id, case_no)',
+        'CREATE INDEX IF NOT EXISTS idx_preg_reg_crch_id ON preg_reg (crch_id)',
+        'CREATE INDEX IF NOT EXISTS idx_preg_reg__id ON preg_reg (_id)',
+        'CREATE INDEX IF NOT EXISTS idx_ec_tracking_rch_id_case_no_visit_no ON ec_tracking (rch_id, case_no, visit_no)',
+        'CREATE INDEX IF NOT EXISTS idx_anc_mobile_id ON anc (mobile_id)',
+        'CREATE INDEX IF NOT EXISTS idx_anc_rch_id_anc_visit ON anc (rch_id, anc_visit)',
+        'CREATE INDEX IF NOT EXISTS idx_mother_pnc_mobile_id ON mother_pnc (mobile_id)',
+        'CREATE INDEX IF NOT EXISTS idx_village_dets_village_code ON village_dets (village_code)',
+      ];
+      for (final sql in indexes) {
+        try {
+          await customStatement(sql);
+        } catch (_) {}
+      }
+    },
     onCreate: (m) async {
       await m.createAll(); // creates all tables
     },
@@ -229,6 +253,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   Future<int> insertEcs(EcsCompanion entry) => into(ecs).insert(entry);
+
   // Future<void> insertVillageDetails(VillageDetail villageDetails) async {
   //   await into(villageDets).insert(
   //     VillageDetsCompanion(
@@ -240,7 +265,6 @@ class AppDatabase extends _$AppDatabase {
   // }
   // ✅ get all records
   Future<List<Ec>> getAllEcs() => select(ecs).get();
-
 
   // Insert VillageDetail
 
@@ -338,13 +362,17 @@ class AppDatabase extends _$AppDatabase {
       //   // print("Row =>district_code ${row["District_Code"]}");
       // }
       stateCode = int.tryParse(row["State_Code"]?.toString() ?? "0") ?? 0;
-      healthBlockCode = int.tryParse(row["HealthBlock_Code"]?.toString() ?? "0") ?? 0;
+      healthBlockCode =
+          int.tryParse(row["HealthBlock_Code"]?.toString() ?? "0") ?? 0;
       districtCode = int.tryParse(row["District_Code"]?.toString() ?? "0") ?? 0;
       talukaCode = int.tryParse(row["Taluka_Code"]?.toString() ?? "0") ?? 0;
-      healthFacilityCode = int.tryParse(row["HealthFacilityCode"]?.toString() ?? "0") ?? 0;
+      healthFacilityCode =
+          int.tryParse(row["HealthFacilityCode"]?.toString() ?? "0") ?? 0;
       contactNo = int.tryParse(row["Contact_no"]?.toString() ?? "0") ?? 0;
-      healthSubFacilityCode = int.tryParse(row["HealthSubFacility_Code"]?.toString() ?? "0") ?? 0;
-      healthFacilityType = int.tryParse(row["HealthFacility_Type"]?.toString() ?? "0") ?? 0;
+      healthSubFacilityCode =
+          int.tryParse(row["HealthSubFacility_Code"]?.toString() ?? "0") ?? 0;
+      healthFacilityType =
+          int.tryParse(row["HealthFacility_Type"]?.toString() ?? "0") ?? 0;
       villageCode = int.tryParse(row["Village_Code"]?.toString() ?? "0") ?? 0;
       typeId = int.tryParse(row["asha_dets_nic_ex1"]?.toString() ?? "0") ?? 0;
     }
@@ -551,12 +579,12 @@ class AppDatabase extends _$AppDatabase {
     return updateCount > 0;
   }
 
-  Future<int> insertAshaDetail(
-    String villageCode,
-    String ashaName,
-    String ashaMob,
-    String ashaCode,
-  ) async {
+  Future<int> insertAshaDetail({
+    required String villageCode,
+    required String ashaMob,
+    required String ashaCode,
+    required String ashaName,
+  }) async {
     final companion = AshaDetailsCompanion.insert(
       villageCode: Value(int.tryParse(villageCode)), // ✅ convert String -> int
       ashaName: Value(ashaName),
@@ -689,11 +717,12 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> insertMasterFacility(Facility facility) async {
-
     if (kDebugMode) {
       print('--- Inserting Facility ---');
       print('Health Facility ID (pid): ${facility.healthFacilityId}');
-      print('Health Facility Name (nameE/nameG): ${facility.healthFacilityName}');
+      print(
+        'Health Facility Name (nameE/nameG): ${facility.healthFacilityName}',
+      );
       print('District ID (dcode): ${facility.districtId}');
       print('Taluka ID (tcode): ${facility.talukaId}');
       print('Health Block ID (bid): ${facility.healthBlockId}');
@@ -962,7 +991,6 @@ class AppDatabase extends _$AppDatabase {
     return rows.first.data['ec_tracking_count'] as int;
   }
 
-
   Future<int> getECRegCountByVillageCode(String villageCode) async {
     final results = await customSelect(
       'SELECT ec_count FROM village_dets WHERE village_code = ?',
@@ -993,8 +1021,8 @@ class AppDatabase extends _$AppDatabase {
   Future<int> getPWRegCountByVillageCode(String villageCode) async {
     final result = await customSelect(
       'SELECT pw_count FROM village_dets '
-          'WHERE village_code = ? '
-          'LIMIT 1',
+      'WHERE village_code = ? '
+      'LIMIT 1',
       variables: [Variable.withString(villageCode)],
       readsFrom: {villageDets},
     ).getSingleOrNull();
@@ -1003,7 +1031,6 @@ class AppDatabase extends _$AppDatabase {
 
     return result.data['pw_count'] as int;
   }
-
 
   Future<int> serverEcReg({
     String? nameWife,
@@ -2617,7 +2644,7 @@ class AppDatabase extends _$AppDatabase {
   ) async {
     try {
       final updatedRows =
-          await (update(pregReg) // pregRegs is your Drift table
+          await (update(pregReg) // pregReg is your Drift table
                 ..where(
                   (tbl) =>
                       tbl.mctsId.equals(registrationNo) &
@@ -2721,7 +2748,7 @@ class AppDatabase extends _$AppDatabase {
       final result = await customSelect(
         'SELECT COUNT(row_id) as count FROM preg_reg WHERE mcts_id = :rchId AND case_no = :caseNo ORDER BY row_id ASC LIMIT 1',
         variables: [Variable<String>(rchId), Variable<String>(caseNo)],
-        readsFrom: {pregReg}, // pregRegs is your Drift table
+        readsFrom: {pregReg}, // pregReg is your Drift table
       ).getSingleOrNull();
 
       if (result != null) {
@@ -2740,7 +2767,7 @@ class AppDatabase extends _$AppDatabase {
       'SELECT name, hname, mobile, dob, mstate, ec_no, HBsAg_Test, HBsAg_Date, HBsAg_Result '
       'FROM preg_reg WHERE mcts_id = :rchId LIMIT 1',
       variables: [Variable<String>(rchId)],
-      readsFrom: {pregReg}, // pregRegs is your Drift table
+      readsFrom: {pregReg}, // pregReg is your Drift table
     ).getSingleOrNull();
 
     List<String> data = [];
@@ -2850,7 +2877,7 @@ class AppDatabase extends _$AppDatabase {
     ).getSingleOrNull();
 
     if (result != null) {
-      return result.read<String>('whose_mobile') ?? '';
+      return result.read<String>('whose_mobile');
     }
 
     return '';
@@ -3274,8 +3301,8 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<String> getResumeVillageCodeForInfantPnc(
-      List<String> villageCodeList,
-      ) async {
+    List<String> villageCodeList,
+  ) async {
     for (final villageCode in villageCodeList) {
       final rows = await customSelect(
         '''
@@ -3296,15 +3323,14 @@ class AppDatabase extends _$AppDatabase {
     return ""; // no match found
   }
 
-
   Future<int> getLoadedCountsForInfantPnc(List<String> villageCodeList) async {
     int count = 0;
 
     for (final villageCode in villageCodeList) {
       final result = await customSelect(
         'SELECT infant_pnc_count FROM village_dets '
-            'WHERE village_code = ? AND infant_pnc_count_download_status = 1 '
-            'LIMIT 1',
+        'WHERE village_code = ? AND infant_pnc_count_download_status = 1 '
+        'LIMIT 1',
         variables: [Variable(villageCode)],
         readsFrom: {villageDets},
       ).getSingleOrNull();
@@ -3317,7 +3343,6 @@ class AppDatabase extends _$AppDatabase {
 
     return count;
   }
-
 
   Future<int> getInfantPncCountByVillageCode(String villageCode) async {
     final rows = await customSelect(
@@ -3332,13 +3357,12 @@ class AppDatabase extends _$AppDatabase {
     return (val is int) ? val : int.tryParse(val.toString()) ?? 0;
   }
 
-
   Future<bool> serverChildPnc({
     required String infantRegistration,
     required String infantDeath,
     required String pncNo,
   }) async {
-    final db = this; // Your Drift database instance
+    // final db = this; // Your Drift database instance
 
     // 1. Fetch cstate for the infant
     final queryResult = await (select(
@@ -3887,33 +3911,33 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  Future<bool> pregRegStatus1(String rchId, String caseNo) async {
+  Future<bool> pregRegtatus1(String rchId, String caseNo) async {
     try {
       final updated = await customUpdate(
-        'UPDATE ecs SET pregRegstatus = 1 WHERE rch_id = ? AND case_no = ?',
+        'UPDATE ecs SET pregRegtatus = 1 WHERE rch_id = ? AND case_no = ?',
         variables: [Variable.withString(rchId), Variable.withString(caseNo)],
       );
       return updated > 0;
     } catch (e) {
       if (kDebugMode) {
-        print('Error in pregRegStatus1: $e');
+        print('Error in pregRegtatus1: $e');
       }
       return false;
     }
   }
 
-  Future<void> updatePregRegStatus() async {
+  Future<void> updatepregRegStatus() async {
     try {
       final c = await getRecordPregRegToUpdateStatus();
 
       for (final row in c) {
         final rchId = row.data['mcts_id'] as String;
         final caseNo = row.data['case_no'] as String;
-        await pregRegStatus1(rchId, caseNo);
+        await pregRegtatus1(rchId, caseNo);
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error in updatePregRegStatus: $e');
+        print('Error in updatepregRegStatus: $e');
       }
     }
   }
@@ -4116,22 +4140,24 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> childTrackingCstateUpdate(String rchId) async {
-    await (update(childTracking)
-      ..where((tbl) => tbl.crchId.equals(int.parse(rchId))))
-        .write(
+    await (update(
+      childTracking,
+    )..where((tbl) => tbl.crchId.equals(int.parse(rchId)))).write(
       ChildTrackingCompanion(
         clouserReason: const Value('updated'), // example update
       ),
     );
   }
 
-
   // Future<void> childTrackingCstateUpdate(String rchId) async {
   //   await (update(childTracking)..where((tbl) => tbl.crchId.equals(int.parse(rchId))))
   //       .write(const ChildTrackingCompanion(status: Value('updated')));
   // }
 
-  Future<bool> vaccinationCountStatusUpdateCustom(String villageCode, int downloadStatus) async {
+  Future<bool> vaccinationCountStatusUpdateCustom(
+    String villageCode,
+    int downloadStatus,
+  ) async {
     final result = await customUpdate(
       'UPDATE village_dets SET vaccination_count_download_status = ? WHERE village_code = ?',
       variables: [
@@ -4144,7 +4170,8 @@ class AppDatabase extends _$AppDatabase {
     return result > 0;
   }
 
-  Future<int> insertEcTracking(EcTrackingCompanion entry) => into(ecTracking).insert(entry);
+  Future<int> insertEcTracking(EcTrackingCompanion entry) =>
+      into(ecTracking).insert(entry);
 
   Future<int> insertOrUpdateEcsTrackingService({
     required String ecNo,
@@ -4161,19 +4188,20 @@ class AppDatabase extends _$AppDatabase {
     required String anmId,
     required String villageId,
     required String pregTestResult,
-    required String methodRecdDate
+    required String methodRecdDate,
   }) async {
-
     debugPrint("visitDate: $visitDate");
     debugPrint("methodRecdDate: $methodRecdDate");
 
     // Check if record exists
-    final existing = await (select(ecTracking)
-      ..where((tbl) =>
-      tbl.rchId.equals(int.parse(rchId)) &
-      tbl.caseNo.equals(int.parse(caseNo)) &
-      tbl.visitNo.equals(int.parse(visitNo))))
-        .getSingleOrNull();
+    final existing =
+        await (select(ecTracking)..where(
+              (tbl) =>
+                  tbl.rchId.equals(int.parse(rchId)) &
+                  tbl.caseNo.equals(int.parse(caseNo)) &
+                  tbl.visitNo.equals(int.parse(visitNo)),
+            ))
+            .getSingleOrNull();
 
     final companion = EcTrackingCompanion.insert(
       ecNo: Value(int.parse(ecNo)),
@@ -4196,26 +4224,26 @@ class AppDatabase extends _$AppDatabase {
     debugPrint("existing: $existing");
 
     final ecsCompanion = EcsCompanion.insert(
-        surveyDate: Value(visitDate),
-        pregnant: Value(pregnant),
-        resources: Value(method),
-        visitNo: Value(int.parse(visitNo)),
-        pregRegStatus: Value(0)
+      surveyDate: Value(visitDate),
+      pregnant: Value(pregnant),
+      resources: Value(method),
+      visitNo: Value(int.parse(visitNo)),
+      pregRegStatus: Value(0),
     );
     // into(ecs).insert(ecsCompanion);
     // Updating ecs table from EcTracking Visit
-    (update(ecs)
-      ..where((tbl) =>
-          tbl.id.equals(int.parse(mobileId))))
-        .write(ecsCompanion);
+    (update(
+      ecs,
+    )..where((tbl) => tbl.id.equals(int.parse(mobileId)))).write(ecsCompanion);
 
     if (existing != null) {
       // UPDATE
-      return (update(ecTracking)
-        ..where((tbl) =>
-        tbl.rchId.equals(int.parse(rchId)) &
-        tbl.caseNo.equals(int.parse(caseNo)) &
-        tbl.visitNo.equals(int.parse(visitNo))))
+      return (update(ecTracking)..where(
+            (tbl) =>
+                tbl.rchId.equals(int.parse(rchId)) &
+                tbl.caseNo.equals(int.parse(caseNo)) &
+                tbl.visitNo.equals(int.parse(visitNo)),
+          ))
           .write(companion);
     } else {
       // INSERT
@@ -4232,7 +4260,7 @@ class AppDatabase extends _$AppDatabase {
     required String rtype,
     required String stateCode,
     required int caseNo,
-    required String? message
+    required String? message,
   }) async {
     final now = DateFormat('dd-MM-yyyy HH:mm:ss').format(DateTime.now());
     String messageStr = message ?? "";
@@ -4247,37 +4275,24 @@ class AppDatabase extends _$AppDatabase {
       stateCode: Value(stateCode.toString()),
       pendEx1: Value(now),
       caseNo: Value(caseNo),
-      message: Value(message)
+      message: Value(message),
     );
 
     return into(pendWebNic).insert(companion);
   }
-  /// 🔹 Get Religion Name
-  Future<String?> getReligionName(int id) async {
 
-    final result = await (select(religionCode)
-      ..where((tbl) => tbl.id.equals(id)))
-        .getSingleOrNull();
+  Future<String> getTotalPendingCount() async {
+    try {
+      final result = await customSelect('''
+      SELECT COUNT(*) AS cnt
+      FROM pend_web_nic
+      WHERE sent = 0 AND rtype != 21
+      ''').getSingle();
 
-    if (result != null) {
-      print("Religion Found: ${result.nameEn}");
-      return result.nameEn;
+      return result.read<int>('cnt').toString();
+    } catch (e, stackTrace) {
+
+      return '0';
     }
-    print("Religion not found");
-    return null;
-  }
-
-  Future<String?> getMobileName(String mobileCode) async {
-
-    final result = await (select(whoseMobile)
-      ..where((tbl) => tbl.code.equals(mobileCode)))
-        .getSingleOrNull();
-
-    return result?.nameEn; // nameEn column value return
-  }
-
-  /// Equivalent of insertPreg()
-  Future<int> insertPreg(PregRegCompanion data) {
-    return into(pregReg).insert(data);
   }
 }

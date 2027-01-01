@@ -1,11 +1,12 @@
-import 'package:anmol/screens/dashboard.dart';
-import 'package:anmol/screens/ect_due_list.dart';
+
+// import 'package:anmol/utils/global_variable.dart';
 import 'package:drift/drift.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+
+import 'core/network/native_config.dart';
 import 'screens/splash_screen.dart';
 import 'db_helper/database_instance.dart';
 
@@ -13,13 +14,16 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Load environment variables
+  await dotenv.load(fileName: ".env");
+
+  // await GlobalVariable.instance.initialize();
 
   // Initialize database
   DatabaseInstance.instance.init();
   final database = DatabaseInstance.instance.db;
 
-  // Load environment variables
-  await dotenv.load(fileName: ".env");
+
 
   // Initialize EasyLocalization
   await EasyLocalization.ensureInitialized();
@@ -54,9 +58,9 @@ class MyApp extends ConsumerWidget {
       locale: context.locale, // from EasyLocalization
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
-     // home: const Dashboard(),
+        // home: const Dashboard(),
       home: const SplashScreen(),
-/*      initialRoute: '/',
+      /*initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(),
         'dashboard': (context) => const Dashboard(),

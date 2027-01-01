@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:anmol/db_helper/app_database.dart';
-import 'package:anmol/screens/sub_header_asha_screen_new.dart';
 import 'package:anmol/screens/sub_header_year_screen.dart';
 import 'package:anmol/utils/app_utils.dart';
 import 'package:anmol/utils/date_utils.dart';
@@ -12,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
+
 import '../db_helper/database_instance.dart';
 import '../handler/my_handler.dart';
 import '../models/pw_row_model.dart';
@@ -24,7 +24,6 @@ import '../utils/app_logger.dart';
 import '../utils/app_styles.dart';
 import '../utils/custom_date_text_field.dart';
 
-import '../utils/number_picker_weight.dart';
 import '../utils/value_converter.dart';
 import '../utils/counter_box.dart';
 import '../utils/custom_dropdown.dart';
@@ -44,7 +43,6 @@ class PwRegistration extends ConsumerStatefulWidget {
 
 class _EcRegistrationState extends ConsumerState<PwRegistration> {
   // Controllers
-  final appDatabase = AppDatabase();
   final lastVisitDateCtr = TextEditingController();
   final dateOfRegCtr = TextEditingController();
   final financialYearCtr = TextEditingController();
@@ -63,17 +61,7 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
   final casteCtr = TextEditingController();
   final infertilityReferCtr = TextEditingController();
   final locationCtr = TextEditingController();
-  final hAgeCtr = TextEditingController();
-  final lmpDateCtr = TextEditingController();
-  final registerTwelveWeekCtr = TextEditingController();
-  final weekRegisterCtr = TextEditingController();
-  final eddCtr = TextEditingController();
-  final otherCompCtr = TextEditingController();
-  final DateOfTestConductCtr = TextEditingController();
-  final DateOfHivTestConductCtr = TextEditingController();
-  final hBsAgDateCtr = TextEditingController();
-  final TextEditingController weightCtr = TextEditingController();
-  final TextEditingController heightCtr = TextEditingController();
+
   // Bank controllers
   final bankNameCtr = TextEditingController();
   final branchNameCtr = TextEditingController();
@@ -94,7 +82,6 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
   String? selectedCaste;
   String? selectedPVTG;
   String? selectedEconomicStatus;
-  String? selectedJsyBeneficiary;
   String? selectedEcInfertile;
   String? selectedReferralFacility;
   String? selectedGender;
@@ -104,41 +91,15 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
   int? healthFacilityCode;
   int? healthFacilityType;
   int? healthSubFacilityCode;
-  String? selectedPastIllness;
-  String? selectedBloodGroupTest;
-  String? selectedFirstPregTest;
-  String? selectedBloodGroup;
-  String? selectedNoOPregencyTest;
-  String? totalNoOfPrevious;
-  String? dropdownExpectedDelivery;
-  String? selectedLocation;
-  List<String> locations = ["New York", "London", "Paris", "Tokyo", "Dubai"];
-  String? vdrLTest;
-  String? testResult;
-  String? hivTestResult;
-  String? hBsAgTestResult;
-  String? selectedVdrLGroup;
-  String? hivTest;
-  String? hBsAgTest;
-  String? selectedHivGroup;
-  String? selectedHBsAgGroup;
 
-  String? selectedCompLastPregency;
-  String? selectedPregOutcome;
-  String? selectedCompLastPregency2;
-  String? selectedPregOutcome2;
   String? talukaCode;
   String? villageName;
   String? facilityName;
-  int? anmId;
-  String? religionName;
-  String? whoseMobileName;
   List<Map<String, String>> villageListWithCode = [];
   String? appVersion;
   String? subCenterID = '';
   String? villageID = '';
   String? yearID = '';
-  String? gps = '';
   final List<String> whoseMobileList = [
     "Woman",
     "Husband",
@@ -158,16 +119,11 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
     "District Hospital",
     "Others",
   ];
-  String selectedItemText = '';
-  List<String> illnessOptions = ['Tuberculosis', 'Diabetes', 'Hypertension','Heart Disease','Epileptic (convulsion)','STI / RTI','HIV+VE','Hepatitis B','Asthma','Other'];
-  List<String> selectedIllnesses = [];
-  final List<String> pregCompOptions = ["Convulsion","Ante partum haemorrhage (Aph)", "Pregnancy Induced Hypertension (PIH)", "Repeated Abortion", "Stillbirth", "Congenital Anomaly", "Caesarean - Section", "Blood Transfusion", "Twins", "Obstructed Labour", "PPH", "Any Other",];
-  List<String> selectedPregComplications = [];
- String selectedCompLastPendency='';
- String selectedCompLastPendency2='';
+
+  Map<String, dynamic> _bankDetails = {};
   final _formKey = GlobalKey<FormState>();
   String villageCode = '';
-  int? ashaID;
+  String ashaID = '';
   bool _showPartA = true; // ✅ toggle UI sections
   late PwRowModel pwRowModel;
   @override
@@ -178,7 +134,7 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
     pwRowModel=widget.pwRowModel;
   }
   // Callback from child widget
-/*  void _onVillageSelected(String? subCenterId, String? villageCode, String? year, List<QueryRow> dueList) {
+  void _onVillageSelected(String? subCenterId, String? villageCode, String? year, List<QueryRow> dueList) {
     setState(() {
       subCenterID = subCenterId;
       villageID = villageCode;
@@ -187,17 +143,8 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
 
     debugPrint("✅ Selected → SubCenter: $subCenterID | Village: $villageID | Year: $yearID",);
     debugPrint('pwDueList length: ${{dueList.length}}');
-  }*/
-  void _onVillageSelected(String? subCenterId, String? villageCode, String? ashaId) {
-    setState(() {
-      subCenterID = subCenterId;
-      villageID = villageCode;
-      ashaID = ashaID;
-    });
-    debugPrint(
-      "✅ Selected → SubCenter: $subCenterID | Village: $villageID | ASHA: $ashaID",
-    );
   }
+
   void _initListeners() {
     dateOfBirthCtr.addListener(() {
       if (dateOfBirthCtr.text.isNotEmpty) {
@@ -249,7 +196,7 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
     });
   }
 
-  void callback(String subCenterId, String villageCode, int ashaId) {
+  void callback(String subCenterId, String villageCode, String ashaId) {
     setState(() {
       subCenterID = subCenterId;
       this.villageCode = villageCode; // ✅ Now assigns correctly
@@ -262,6 +209,7 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
   Future<void> _loadVillageUserDetails() async {
     AppLogger.d("getVillageCode1:: $villageCode");
     AppLogger.d("getVillageCode2:: $subCenterID");
+
     final ecsProvider = ref.read(ecsProviderProvider);
     await ecsProvider.fetchVillageDetails(subCenterID!, villageCode);
     final villageData = ecsProvider.villageDetailsList.isNotEmpty
@@ -270,14 +218,19 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
 
     setState(() {
       stateCode = int.tryParse(villageData?['stateCode']?.toString() ?? '');
-      districtCode = int.tryParse(villageData?['districtCode']?.toString() ?? '',);
+      districtCode = int.tryParse(
+        villageData?['districtCode']?.toString() ?? '',
+      );
       blockCode = int.tryParse(villageData?['blockCode']?.toString() ?? '');
-      healthFacilityCode = int.tryParse(villageData?['healthFacilityCode']?.toString() ?? '',);
-      healthFacilityType = int.tryParse(villageData?['healthFacilityType']?.toString() ?? '',);
+      healthFacilityCode = int.tryParse(
+        villageData?['healthFacilityCode']?.toString() ?? '',
+      );
+      healthFacilityType = int.tryParse(
+        villageData?['healthFacilityType']?.toString() ?? '',
+      );
       talukaCode = villageData?['talukaCode']?.toString();
       villageName = villageData?['villageName'];
       facilityName = villageData?['facilityName'];
-      anmId = villageData?['anm_id'];
       // healthFacilityCode = villageData?['healthFacilityCode'];
       // healthFacilityType = villageData?['healthFacilityType'];
     });
@@ -290,13 +243,13 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
       print("facilityName = $facilityName");
       print("healthFacilityCode = $healthFacilityCode");
       print("healthFacilityType = $healthFacilityType");
-      print("anmId = $anmId");
     }
+
     appVersion = (await AppUtils.getVersionName()).replaceAll('.', '');
   }
-  Future<void> _prefillForm(PwRowModel m) async {
-    // Basic TextFields
-    lastVisitDateCtr.text = DateUtilsHelper.apiToDisplay(m.survey_date);
+  void _prefillForm(PwRowModel m) {
+    lastVisitDateCtr.text =DateUtilsHelper.apiToDisplay(m.survey_date);
+    dateOfRegCtr.text = DateUtilsHelper.apiToDisplay(m.survey_date);
     financialYearCtr.text = m.financial_year;
     rchCtr.text = m.rch_id.toString();
     sNoCtr.text = m.rchSrNo.toString();
@@ -309,60 +262,7 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
     hAgeAtMarriageCtr.text = m.hage;
     addressCtr.text = m.address;
     mobileCtr.text = m.mobile;
-    hAgeCtr.text = m.hage;
-    casteCtr.text = m.caste;
-    selectedHBsAgGroup = m.HBsAg_Test;
-    hBsAgDateCtr.text = m.HBsAg_Date;
-    hBsAgTestResult = m.HBsAg_Result;
-    selectedPVTG = m.pvtg_tagging;
-
-    // Caste Dropdown
-    if (m.caste == "1") {
-      selectedCaste = "SC";
-    } else if (m.caste == "2") {
-      selectedCaste = "ST";
-    } else if (m.caste == "99") {
-      selectedCaste = "Other";
-    } else {
-      selectedCaste = null;
-    }
-
-    if(m.bpl=="2"){
-     selectedEconomicStatus="APL";
-    }else if(m.bpl == "1"){
-      selectedEconomicStatus="BPL";
-    } else if(m.bpl == "99"){
-      selectedEconomicStatus="Don't Know";
-    }
-
-    if(m.jsy=="Y"){
-     selectedJsyBeneficiary="Yes";
-    }else if(m.jsy=="N"){
-      selectedJsyBeneficiary="No";
-
-    }
-
-
-
-
-    // 🔹 Religion & Mobile Name from DB (safe)
-    int? religionId = int.tryParse(m.religion ?? '');
-    String? mobileId =m.whose_mobile;
-    if (religionId != null) {
-      religionName = await appDatabase.getReligionName(religionId);
-    }
-    if (mobileId != null) {
-      whoseMobileName = await appDatabase.getMobileName(mobileId);
-    }
-    // 🔹 Update UI
-    if (mounted) {
-      setState(() {
-        selectedReligion = religionName;
-        selectedWhoseMobile = whoseMobileName;
-      });
-    }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -401,17 +301,18 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-             SubHeaderAshaScreenNew(
-            subCenter: pwRowModel.HealthSubFacility_Code,
-            village: pwRowModel.village,
-            asha: pwRowModel.asha_id,
-            villageListWithCode: villageListWithCode,
-            callbackFunction: _onVillageSelected
-        ),
+            SubHeaderYearScreen(
+              subCenter: 'Sub Center',
+              village: 'Village',
+              years: 'Reg. Year',
+              mode: 3,
+              // villageListWithCode: villageListWithCode,
+              callbackFunction: _onVillageSelected,
+            ),
+            const RegistrationRow(),
             const SizedBox(height: 10),
             CustomTextField(
               label: "last_visit_date".tr(),
-              readOnly: true,
               controller: lastVisitDateCtr,
             ),
             CustomDateTextField(
@@ -424,7 +325,6 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
               controller: financialYearCtr,
               readOnly: true,
             ),
-
             const SizedBox(height: 10),
             CustomTextField(
               label: "lb_alp_rchid".tr(),
@@ -446,102 +346,67 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
               label: "lb_imnciv_dob".tr(),
               controller: dateOfBirthCtr,
             ),
-
             const SizedBox(height: 10),
             CustomTextField(
-              label: "address".tr(),
-              controller: addressCtr,
-            ),
-            const SizedBox(height: 10),
-            CustomTextField(
-              label: "lb_alc_name_of_husband".tr(),
-              controller: hNameCtr,
-            ),
-            const SizedBox(height: 10),
-            CustomTextField(
-              label: "hage".tr(),
-              controller: hAgeCtr,
+              label: "age".tr(),
+              controller: currentAgeCtr,
               readOnly: true,
             ),
             const SizedBox(height: 10),
-            CustomDropdown<String>(
-              hintText: "lb_rchcd_rchidnc_religion".tr(),
-              items: religionList,
-              selectedValue: religionList.contains(selectedReligion)
-                  ? selectedReligion
-                  : null,
-              itemLabel: (value) => value,
-              onChanged: (val) {
-                setState(() {
-                  selectedReligion = val;
-                });
-              },
-            ),
-            const SizedBox(height: 10),
-            CustomRadioGroup(
-              label: "Caste",
-              options: ["SC", "ST", "Other"],
-              selectedValue: selectedCaste,
-              showOtherField: true,
-              onChanged: (val) {
-                setState(() {
-                  selectedCaste = val;
-                  if (kDebugMode) {
-                    print("getCaste $selectedCaste");
-                  }
-                });
-              },
-            ),
-            const SizedBox(height: 10),
-            CustomDropdown<String>(
-              hintText: "whose_mobile".tr(),
-              items: whoseMobileList,
-              selectedValue: selectedWhoseMobile,
-              itemLabel: (value) => value,
-              onChanged: (val) {
-                setState(() {
-                  selectedWhoseMobile = val;
-                });
-              },
-            ),
-            const SizedBox(height: 10),
-            CustomTextField(label: "mobile".tr(), controller: mobileCtr),
-            const SizedBox(height: 10),
-            CustomRadioGroup(
-              label: "Economic Status",
-              options: ["APL", "BPL", "Don't Know"],
-              selectedValue: selectedEconomicStatus,
-              showOtherField: true,
-              onChanged: (val) {
-                setState(() {
-                  selectedEconomicStatus = val;
-                  if (kDebugMode) {
-                    print("getCaste $selectedEconomicStatus");
-                  }
-                });
-              },
-            ),
-            const SizedBox(height: 10),
-            CustomRadioGroup(
-              label: "JSY Beneficiary",
-              options: ["Yes", "No"],
-              selectedValue: selectedJsyBeneficiary,
-              showOtherField: true,
-              onChanged: (val) {
-                setState(() {
-                  selectedJsyBeneficiary = val;
-                  if (kDebugMode) {
-                    print("getCaste $selectedJsyBeneficiary");
-                  }
-                });
-              },
+            CustomTextField(
+              label: "lb_rchecdtl_aam".tr(),
+              controller: ageAtMarriageCtr,
             ),
             const SizedBox(height: 20),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BankDetailsForm(
+                  bankNameCtr: bankNameCtr,
+                  branchNameCtr: branchNameCtr,
+                  accountNoCtr: accountNoCtr,
+                  ifscCodeCtr: ifscCodeCtr,
+                  onBankSelectionChanged: (data) {
+                    setState(() => _bankDetails = data);
+                  },
+                ),
+                //const SizedBox(height: 20),
+              ],
+            ),
             Center(
               child: ElevatedButton(
                 onPressed: () {
                   if (!_formKey.currentState!.validate()) return;
-
+                  if (ashaID.isEmpty || ashaID == "Select ASHA") {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Please select ASHA")),
+                    );
+                    return;
+                  }
+                  final hasBankAccount = _bankDetails['hasBankAccount'];
+                  if (hasBankAccount == null || hasBankAccount.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "Please select whether you have a bank account (Yes or No)",
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  if (hasBankAccount == "yes") {
+                    if ((_bankDetails['bankName']?.isEmpty ?? true) ||
+                        (_bankDetails['branchName']?.isEmpty ?? true) ||
+                        (_bankDetails['accountNo']?.isEmpty ?? true) ||
+                        (_bankDetails['ifscCode']?.isEmpty ?? true)) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Please fill all bank details"),
+                        ),
+                      );
+                      return;
+                    }
+                  }
                   setState(() => _showPartA = false);
                 },
                 child: const Text("Continue → Part B"),
@@ -561,802 +426,537 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
       int parsedId,
       int parsedEcNo,
       ) {
-   return SingleChildScrollView(
+    return SingleChildScrollView(
       key: const ValueKey("partB"),
-      //padding: const EdgeInsets.all(12),
-     padding: const EdgeInsets.fromLTRB(12, 12, 12, 50),
-       child: Column(
-         crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.all(12),
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-             /* CustomDateTextField(
-                label: "last_lmp".tr(),
-                controller: lmpDateCtr,
-              ),*/
-              CustomDateTextField(
-                label: "last_lmp".tr(),
-                controller: lmpDateCtr,
-                onDateSelected: (pickedDate) {
-                  calculatePregnancyData(pickedDate);
-                },
-              ),
-              const SizedBox(height: 10),
-              CustomTextField(
-                label: "reg12week".tr(),
-                controller: registerTwelveWeekCtr,
-                readOnly: true,
-              ),
-              const SizedBox(height: 10),
-              CustomTextField(
-                label: "weekReg".tr(),
-                controller: weekRegisterCtr,
-                readOnly: true,
-              ),
-              const SizedBox(height: 10),
-              CustomTextField(
-                label: "edd".tr(),
-                controller: eddCtr,
-                readOnly: true,
-              ),
-              const SizedBox(height: 10),
-              CustomRadioGroup(
-                label: "past_health".tr(),
-                options: ["Yes", "No"],
-                selectedValue: selectedPastIllness,
-                showOtherField: true,
-                onChanged: (val) {
-                  setState(() {
-                    selectedPastIllness = val;
-                  });
-                  print("getResult:: $val");
-                  if (val == "Yes") {
-                    _showPastIllnessDialog();
-                  } else {
-                    // 🔥 Clear everything on No
-                    setState(() {
-                      selectedIllnesses.clear();
-                      selectedItemText = '';
-                    });
-                  }
-
-                  if (kDebugMode) {
-                    print("getCaste $selectedPastIllness");
-                  }
-                },
-              ),
-// 🔥 Show selected values
-              if (selectedItemText.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: Text(
-                    selectedItemText,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.blue,
-                    ),
-                  ),
+              /// --- SINGLE NAME WITH RIGHT-SIDE CHECKBOX ---
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8,
+                  horizontal: 12,
                 ),
-
-              const SizedBox(height: 10),
-              CustomTextField(
-                label: "illother".tr(),
-                controller: weekRegisterCtr,
-              ),
-              const SizedBox(height: 10),
-              // Blood Test Radio
-              // Blood Test Radio
-              CustomRadioGroup(
-                label: "blood_test".tr(),
-                options: ["Yes", "No"],
-                selectedValue: selectedBloodGroupTest,
-                showOtherField: true,
-                onChanged: (val) {
-                  setState(() {
-                    selectedBloodGroupTest = val;
-
-                    // Reset blood group if No
-                    if (val != "Yes") {
-                      selectedBloodGroup = null;
-                    }
-
-                    if (kDebugMode) {
-                      print("getCaste $selectedBloodGroupTest");
-                    }
-                  });
-                },
-              ),
-
-// Show Blood Group ONLY if Yes selected
-              if (selectedBloodGroupTest == "Yes") ...[
-                const SizedBox(height: 12),
-
-                CustomDropdown<String>(
-                  hintText: "Select Blood Group",
-                  items: const [
-                    "A+",
-                    "A-",
-                    "B+",
-                    "B-",
-                    "O+",
-                    "O-",
-                    "AB+",
-                    "AB-",
-                  ],
-                  selectedValue: selectedBloodGroup,
-                  itemLabel: (value) => value, // since it's already String
-                  onChanged: (val) {
-                    setState(() {
-                      selectedBloodGroup = val;
-                      if (kDebugMode) {
-                        print("Selected Blood Group: $selectedBloodGroup");
-                      }
-                    });
-                  },
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade400),
                 ),
-              ],
-              const SizedBox(height: 10),
-              CustomRadioGroup(
-                label: "first_preg".tr(),
-                options: ["Yes", "No"],
-                selectedValue: selectedNoOPregencyTest,
-                showOtherField: true,
-                onChanged: (val) {
-                  setState(() {
-                    selectedNoOPregencyTest = val;
-
-                    // Reset blood group if No
-                    if (val != "No") {
-                      totalNoOfPrevious = null;
-                    }
-
-                    if (kDebugMode) {
-                      print("getCaste $selectedNoOPregencyTest");
-                    }
-                  });
-                },
-              ),
-// Show Blood Group ONLY if Yes selected
-              if (selectedNoOPregencyTest == "No") ...[
-                const SizedBox(height: 12),
-                CustomDropdown<String>(
-                  hintText: "total_preg".tr(),
-                  items: const ["Select","1", "2", "3", "4", "5", "6", "7", "8","9","10","11","12","13","14","15"],
-                  selectedValue: totalNoOfPrevious,
-                  itemLabel: (value) => value, // since it's already String
-                  onChanged: (val) {
-                    setState(() {
-                      totalNoOfPrevious = val;
-                      if (kDebugMode) {
-                        print("Selected Blood Group: $totalNoOfPrevious");
-                      }
-                    });
-                  },
-                ),
-              ],
-
-          // ========== FIRST BLOCK ==========
-              if ((int.tryParse(totalNoOfPrevious ?? '0') ?? 0) >= 1) ...[
-                const SizedBox(height: 10),
-
-                CustomRadioGroup(
-                  label: "preg_comp".tr(),
-                  options: ["Yes", "No"],
-                  selectedValue: selectedCompLastPregency,
-                  showOtherField: true,
-                  onChanged: (val) {
-                    setState(() {
-                      selectedCompLastPregency = val;
-                    });
-                    if (val == "Yes") {
-                      showPregCompDialog();
-                    } else {
-                      selectedPregComplications.clear();
-                    }
-                  },
-                ),
-
-                if (selectedCompLastPendency.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Text(
-                      selectedCompLastPendency,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.blue,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        "Husband Details",
+                        style: const TextStyle(fontSize: 16),
                       ),
                     ),
-                  ),
 
-                const SizedBox(height: 12),
+                    /// Checkbox
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: isNameChecked,
+                          onChanged: (bool? value) {
+                            setState(() => isNameChecked = value ?? false);
+                            if (kDebugMode) {
+                              print("getData:: $isNameChecked");
+                            }
+                          },
+                        ),
 
-                CustomDropdown<String>(
-                  hintText: "result_preg1".tr(),
-                  items: const [
-                    "Select",
-                    "Live Birth",
-                    "Still Birth",
-                    "Abortion",
+                        if (isNameChecked)
+                          const Text(
+                            "NA",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
-                  selectedValue: selectedPregOutcome,
-                  itemLabel: (value) => value,
-                  onChanged: (val) {
-                    setState(() {
-                      selectedPregOutcome = val;
-                    });
-                  },
                 ),
-              ],
+              ),
 
-
-              if ((int.tryParse(totalNoOfPrevious ?? '0') ?? 0) >= 2) ...[
+              // Hide these fields when checkbox is checked
+              if (!isNameChecked) ...[
+                CustomTextField(label: "hname".tr(), controller: hNameCtr),
                 const SizedBox(height: 10),
 
-                CustomRadioGroup(
-                  label: "preg_comp1".tr(),
-                  options: ["Yes", "No"],
-                  selectedValue: selectedCompLastPregency2,
-                  showOtherField: true,
-                  onChanged: (val) {
-                    setState(() {
-                      selectedCompLastPregency2 = val;
-                    });
-                    if (val == "Yes") {
-                      showPregCompDialog2();
-                    } else {
-                      selectedPregComplications.clear();
-                    }
+                CustomTextField(
+                  label: "lb_rchecdtl_curage".tr(),
+                  controller: hCurrentAgeCtr,
+                ),
+                const SizedBox(height: 10),
+
+                CustomTextField(
+                  label: "mage".tr(),
+                  controller: hAgeAtMarriageCtr,
+                ),
+                const SizedBox(height: 10),
+
+                /// --- BANK DETAILS FORM ---
+                BankDetailsForm(
+                  bankNameCtr: bankNameCtr,
+                  branchNameCtr: branchNameCtr,
+                  accountNoCtr: accountNoCtr,
+                  ifscCodeCtr: ifscCodeCtr,
+                  onBankSelectionChanged: (data) {
+                    setState(() => _bankDetails = data);
                   },
                 ),
-
-                if (selectedCompLastPendency2.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Text(
-                      selectedCompLastPendency2,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ),
-
-                const SizedBox(height: 12),
-
-                CustomDropdown<String>(
-                  hintText: "result_preg".tr(),
-                  items: const [
-                    "Select",
-                    "Live Birth",
-                    "Still Birth",
-                    "Abortion",
-                  ],
-                  selectedValue: selectedPregOutcome2,
-                  itemLabel: (value) => value,
-                  onChanged: (val) {
-                    setState(() {
-                      selectedPregOutcome2 = val;
-                    });
-                  },
-                ),
+                const SizedBox(height: 10),
               ],
 
-              const SizedBox(height: 10),
-              CustomDropdown<String>(
-                hintText: "delivery_planned".tr(),
-                items: const ["....Select....","Urban Health Center", "District Hospital", "Other Public Facility", "Accredited Private Hospital", "Other Private Facility", "Home", "SubDistrict Hospital", "Medical College Hospital","SubCenter","Primary Health Centre","Community Health Center","Referral Hospital"],
-                selectedValue: dropdownExpectedDelivery,
-                itemLabel: (value) => value, // since it's already String
-                onChanged: (val) {
-                  setState(() {
-                    dropdownExpectedDelivery = val;
-                    if (kDebugMode) {
-                      print("Selected Blood Group: $dropdownExpectedDelivery");
-                    }
-                  });
-                },
+              CustomTextField(
+                label: "lb_rchecdtl_address".tr(),
+                controller: addressCtr,
               ),
               const SizedBox(height: 10),
               CustomDropdown<String>(
-                hintText: "Select Location".tr(), // Localized hint
-                items: locations, // The dynamic list of locations
-                selectedValue: selectedLocation,
-                itemLabel: (value) => value, // Since items are Strings, return as is
+                hintText: "whose_mobile".tr(),
+                items: whoseMobileList,
+                selectedValue: selectedWhoseMobile,
+                itemLabel: (value) => value,
                 onChanged: (val) {
                   setState(() {
-                    selectedLocation = val;
+                    selectedWhoseMobile = val;
+                  });
+                },
+              ),
+              const SizedBox(height: 10),
+              CustomTextField(label: "mobile".tr(), controller: mobileCtr),
+              const SizedBox(height: 10),
+              CustomDropdown<String>(
+                hintText: "lb_rchcd_rchidnc_religion".tr(),
+                items: religionList,
+                selectedValue: selectedReligion,
+                itemLabel: (value) => value,
+                onChanged: (val) {
+                  setState(() {
+                    selectedReligion = val;
+                  });
+                },
+              ),
+              const SizedBox(height: 10),
+              CustomRadioGroup(
+                label: "Caste",
+                options: ["SC", "ST", "Other"],
+                selectedValue: selectedCaste,
+                showOtherField: true,
+                onChanged: (val) {
+                  setState(() {
+                    selectedCaste = val;
                     if (kDebugMode) {
-                      print("Selected Location: $selectedLocation");
+                      print("getCaste $selectedCaste");
                     }
                   });
                 },
               ),
               const SizedBox(height: 10),
+              // ✅ Show PVTG only when caste = ST
+              if (selectedCaste == "ST") ...[
+                CustomRadioGroup(
+                  label: "PVTG Tagging",
+                  options: ["Yes", "No"],
+                  selectedValue: selectedPVTG,
+                  onChanged: (val) {
+                    setState(() {
+                      selectedPVTG = val;
+                    });
+                  },
+                ),
+                const SizedBox(height: 10),
+              ],
 
+              const SizedBox(height: 10),
               CustomRadioGroup(
-                label: "vdrl".tr(),
-                options: ["Yes", "No"],
-                selectedValue: vdrLTest,
+                label: "Economic Status",
+                options: ["APL", "BPL", "Don't Know"],
+                selectedValue: selectedEconomicStatus,
                 showOtherField: true,
                 onChanged: (val) {
                   setState(() {
-                    vdrLTest = val;
-
-                    if (val != "Yes") {
-                      selectedVdrLGroup = null;
-                      DateOfTestConductCtr.clear(); // optional reset
-                      testResult = null; // optional reset
-                    }
-
-                    if (kDebugMode) {
-                      print("getCaste $vdrLTest");
-                    }
+                    selectedEconomicStatus = val;
+                    print("getEconomic $selectedEconomicStatus");
                   });
                 },
               ),
+              const SizedBox(height: 10),
 
-              if (vdrLTest == "Yes") ...[
-                const SizedBox(height: 12),
+              ChildrenBornWidget(
+                title: "Total No. of Children Born",
+                maleValue: maleChildren,
+                femaleValue: femaleChildren,
+                onMaleChanged: (value) {
+                  setState(() => maleChildren = value);
+                },
+                onFemaleChanged: (value) {
+                  setState(() => femaleChildren = value);
+                },
+              ),
 
-                CustomDateTextField(
-                  label: "checkup_date".tr(),
-                  controller: DateOfTestConductCtr,
+              const SizedBox(height: 10),
+
+              // ------------------------
+              // No. of Live Children
+              // ------------------------
+
+              // Show the heading only if any live children exist
+              if (maleChildren > 0 || femaleChildren > 0) ...[
+                const SizedBox(height: 10),
+                const Text(
+                  "No. of Live Children",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 12),
+              ],
 
+              // Show Male Counter
+              if (maleChildren > 0) ...[
+                const SizedBox(height: 10),
+                CounterBox(
+                  label: "Male",
+                  value: maleCount,
+                  onIncrement: () {
+                    setState(() => maleCount < 15 ? maleCount++ : null);
+                  },
+                  onDecrement: () {
+                    setState(() => maleCount > 0 ? maleCount-- : null);
+                  },
+                ),
+              ],
+
+              // Show Female Counter
+              if (femaleChildren > 0) ...[
+                const SizedBox(height: 10),
+                CounterBox(
+                  label: "Female",
+                  value: femaleCount,
+                  onIncrement: () {
+                    setState(() => femaleCount < 15 ? femaleCount++ : null);
+                  },
+                  onDecrement: () {
+                    setState(() => femaleCount > 0 ? femaleCount-- : null);
+                  },
+                ),
+              ],
+
+              // ------------------------
+              // Details of Live Youngest Child
+              // ------------------------
+              if (maleChildren > 0 || femaleChildren > 0) ...[
+                const SizedBox(height: 15),
+                const Text(
+                  "Details of Live Youngest Child",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 10),
+
+                /// Age in Years
+                CounterBox(
+                  label: "Age (Years)",
+                  value: ageYearsCount,
+                  onIncrement: () {
+                    setState(() => ageYearsCount < 30 ? ageYearsCount++ : null);
+                  },
+                  onDecrement: () {
+                    setState(() => ageYearsCount > 0 ? ageYearsCount-- : null);
+                  },
+                ),
+
+                const SizedBox(height: 10),
+
+                /// Age in Months
+                CounterBox(
+                  label: "Age (Months)",
+                  value: ageMonthsCount,
+                  onIncrement: () {
+                    setState(
+                          () => ageMonthsCount < 11 ? ageMonthsCount++ : null,
+                    );
+                  },
+                  onDecrement: () {
+                    setState(
+                          () => ageMonthsCount > 0 ? ageMonthsCount-- : null,
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 10),
+
+                /// Gender Selection (Combined)
                 CustomRadioGroup(
-                  label: "test_result".tr(),
-                  options: ["+ve", "-Ve"],
-                  selectedValue: testResult,
+                  label: "Gender",
+                  options: _buildGenderOptions(),
+                  selectedValue: selectedGender,
                   onChanged: (val) {
                     setState(() {
-                      testResult = val;
+                      selectedGender = val;
                     });
                   },
                 ),
               ],
               const SizedBox(height: 10),
-
-
               CustomRadioGroup(
-                label: "hiv".tr(),
+                label: "Is the EC Infertile",
                 options: ["Yes", "No"],
-                selectedValue: hivTest,
+                selectedValue: selectedEcInfertile,
                 showOtherField: true,
                 onChanged: (val) {
                   setState(() {
-                    hivTest = val;
-
-                    if (val != "Yes") {
-                      selectedHivGroup = null;
-                      DateOfHivTestConductCtr.clear(); // optional reset
-                      hivTestResult = null; // optional reset
-                    }
-
+                    selectedEcInfertile = val;
                     if (kDebugMode) {
-                      print("getCaste $hivTest");
+                      print("getEC $selectedEcInfertile");
+                    }
+                    // ✅ Reset text fields when NO selected
+                    if (selectedEcInfertile == "No") {
+                      // Reset inner fields when dropdown changes
+                      infertilityReferCtr.clear();
+                      locationCtr.clear();
+                      selectedReferralFacility = null;
                     }
                   });
                 },
               ),
 
-              if (hivTest == "Yes") ...[
-                const SizedBox(height: 12),
-
-                CustomDateTextField(
-                  label: "checkup_date".tr(),
-                  controller: DateOfHivTestConductCtr,
-                ),
-                const SizedBox(height: 12),
-
-                CustomRadioGroup(
-                  label: "test_result".tr(),
-                  options: ["Refer ICTC", "-Ve"],
-                  selectedValue: hivTestResult,
+              if (selectedEcInfertile == "Yes") ...[
+                const SizedBox(height: 10),
+                CustomDropdown<String>(
+                  hintText: "Name of Referral Facility",
+                  items: referralFacilityList,
+                  selectedValue: selectedReferralFacility,
+                  itemLabel: (value) => value,
                   onChanged: (val) {
                     setState(() {
-                      hivTestResult = val;
+                      selectedReferralFacility = val;
                     });
                   },
                 ),
-              ],
-              const SizedBox(height: 10),
-
-              //**** HBsag Test.......
-
-              CustomRadioGroup(
-                label: "HBsAg Test",
-                options: ["Yes", "No"],
-                selectedValue: hBsAgTest,
-                showOtherField: true,
-                onChanged: (val) {
-                  setState(() {
-                    hBsAgTest = val;
-
-                    if (val != "Yes") {
-                      hBsAgDateCtr.clear(); // optional reset
-                      hBsAgTestResult = null; // optional reset
-                    }
-
-                    if (kDebugMode) {
-                      print("getCaste $hBsAgTest");
-                    }
-                  });
-                },
-              ),
-
-              if (hBsAgTest == "Yes") ...[
-                const SizedBox(height: 12),
-
-                CustomDateTextField(
-                  label: "HBsAg Date",
-                  controller: hBsAgDateCtr,
-                ),
-                const SizedBox(height: 12),
-
-                CustomRadioGroup(
-                  label: "HBsAg Result",
-                  options: ["+Ve", "-Ve"],
-                  selectedValue: hBsAgTestResult,
-                  onChanged: (val) {
-                    setState(() {
-                      hBsAgTestResult = val;
-                    });
-                  },
-                ),
-              ],
-
-
-              const SizedBox(height: 10),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      "weight_reg".tr(),
-                      style: AppStyles.headingTextStyle,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  Flexible(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 60,
-                      child: NumberPickerWeight(
-                        min: 0,
-                        max: 200,   // realistic weight
-                        initialValue: 0,
-                        step: 1,
-                        editable: true,
-                        onChanged: (value) {
-                          weightCtr.text = value.toString();   // 👈 IMPORTANT
-                          debugPrint("Weight: $value");
-                        },
-                      ),
-                    ),
+                const SizedBox(height: 10),
+                // Optional: show text field when “Other” selected
+                if (selectedReferralFacility == "FRU") ...[
+                  CustomTextField(
+                    label: "Infertility Refer".tr(),
+                    controller: infertilityReferCtr,
                   ),
                 ],
-              ),
-              const SizedBox(height: 10),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      "height_reg".tr(),
-                      style: AppStyles.headingTextStyle,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  Flexible(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 60,
-                      child: NumberPickerWeight(
-                        min: 0,
-                        max: 250,   // realistic height
-                        initialValue: 0,
-                        step: 1,
-                        editable: true,
-                        onChanged: (value) {
-                          heightCtr.text = value.toString();   // 👈 IMPORTANT
-                          debugPrint("Height: $value");
-                        },
-                      ),
-                    ),
+                if (selectedReferralFacility == "District Hospital") ...[
+                  CustomTextField(
+                    label: "dplanned_other".tr(),
+                    controller: locationCtr,
                   ),
                 ],
-              ),
-
+                if (selectedReferralFacility == "Others") ...[
+                  CustomTextField(
+                    label: "Infertility Refer".tr(),
+                    controller: infertilityReferCtr,
+                  ),
+                ],
+              ],
 
               const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   OutlinedButton(
-                    onPressed: () {
-                      setState(() {
-                        _showPartA = true;
-                      });
-                    },
+                    onPressed: () => setState(() => _showPartA = true),
                     child: const Text("← Back"),
                   ),
                   ElevatedButton(
                     onPressed: () async {
-                      final pregReg = PregRegCompanion(
-                        ashaId: Value(ashaID ?? 0),
+                      if (_bankDetails['hasBankAccount'] == "yes") {
+                        if ((_bankDetails['bankName']?.isEmpty ?? true) ||
+                            (_bankDetails['branchName']?.isEmpty ?? true) ||
+                            (_bankDetails['accountNo']?.isEmpty ?? true) ||
+                            (_bankDetails['ifscCode']?.isEmpty ?? true)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please fill all bank details"),
+                            ),
+                          );
+                          return;
+                        }
+                      }
+                      final ecs = EcsCompanion.insert(
                         id: Value(parsedId),
-                        villageCode: Value(int.tryParse(villageCode) ?? 0),
-                        name: Value(nameOfWomanCtr.text),
-                        age: Value(int.tryParse(dateOfBirthCtr.text) ?? 0),
                         ecNo: Value(parsedEcNo),
+                        distt: Value(
+                          ValueConverter.toStringValue(districtCode),
+                        ),
+                        block: Value(ValueConverter.toStringValue(blockCode)),
+                        phc: Value(facilityName),
+                        subcenter: Value(subCenterID),
+                        village: Value(villageCode),
+                        surveyDate: Value(
+                          DateUtilsHelper.displayToApi(dateOfRegCtr.text),
+                        ),
+                        name: Value(nameOfWomanCtr.text),
+                        age: Value(int.tryParse(currentAgeCtr.text)),
                         hname: Value(hNameCtr.text),
-                        hage: Value(int.tryParse(hAgeCtr.text) ?? 0),
-                        mobile: Value(int.tryParse(mobileCtr.text) ?? 0),
-                        pregComp: Value(selectedCompLastPendency ?? ""),
-                        lmp: Value(lmpDateCtr.text),
-                        height: Value(int.tryParse(heightCtr.text) ?? 0),
-                        weight: Value(double.tryParse(weightCtr.text) ?? 0.0),
-                        edd: Value(eddCtr.text),
-                        regDate: Value(dateOfRegCtr.text),
-                        gps: Value(gps ?? ""),
-                        anmId: Value(anmId ?? 0),
-                        stateCode: Value((stateCode ?? 0).toString()),
-                        districtCode: Value((districtCode ?? 0).toString()),
-                        healthblockCode: Value((blockCode ?? 0).toString()),
-                        healthfacilityCode: Value((healthFacilityCode ?? 0).toString()),
-                        healthsubfacilityCode: Value((healthSubFacilityCode ?? 0).toString()),
-                        talukaCode: Value(talukaCode ?? ""),
-                        rchSrNo: Value(int.tryParse(sNoCtr.text) ?? 0),
-                        jsy: Value(selectedJsyBeneficiary ?? ""),
-                       ///crchId: Value(rchCtr. ?? ""),
-                        caseNo: Value(int.tryParse(selectedCaste ?? '') ?? 0),
+                        hage: Value(
+                          int.tryParse(hCurrentAgeCtr.text.trim()) ?? 0,
+                        ),
+                        address: Value(addressCtr.text),
+                        mobile: Value(mobileCtr.text),
+                        caste: Value(casteCtr.text),
+                        religion: Value(religionCtr.text),
+                        marriageYear: Value(
+                          int.tryParse(ageAtMarriageCtr.text),
+                        ),
+                        bpl: Value(selectedEconomicStatus == "BPL" ? "1" : "0"),
+                        aliveSon: Value(maleChildren),
+                        aliveDaughter: Value(femaleChildren),
+                        ychildYear: Value(ageYearsCount),
+                        ychildMonth: Value(ageMonthsCount),
+                        ashaId: Value(int.tryParse(ashaID)),
+                        visitNo: Value(0),
+                        caseNo: Value(1),
+                        rchSrNo: Value(int.tryParse(rchCtr.text) ?? 0),
+                        bankCode: Value(_bankDetails['bankName']),
+                        branchName: Value(_bankDetails['branchName']),
+                        accNo: Value(_bankDetails['accountNo']),
+                        ifscCode: Value(_bankDetails['ifscCode']),
+                        whoseMobile: Value(selectedWhoseMobile),
+                        hbankName: Value(_bankDetails['hbank_name']),
+                        hbankAcc: Value(int.tryParse(_bankDetails['accountNo']?.toString() ?? "",) ?? 0,),
+                        hbankBranch: Value(_bankDetails['hbank_branch']),
                         financialYear: Value(financialYearCtr.text),
-                        qrCode: Value(""),
-                        whoseMobile: Value(selectedWhoseMobile ?? ""),
-                        entryType: Value("4"),
-                        hbsAgTest: Value(hBsAgTest ?? ""),
-                        hbsAgDate: Value(hBsAgDateCtr.text),
-                        hbsAgResult: Value(hBsAgTestResult ?? ""),
-                        exText5: Value((selectedPastIllness ?? 0).toString()),
-
+                        childrenBornMale: Value(maleCount),
+                        childrenBornFemale: Value(femaleCount),
+                        ageAtMarriage: Value(
+                          int.tryParse(hAgeAtMarriageCtr.text) ?? 0,
+                        ),
+                        healthSubFacilityCode: Value(subCenterID),
+                        wifeDob: Value(
+                          DateUtilsHelper.displayToApi(dateOfBirthCtr.text),
+                        ),
+                        pvtgTagging: Value(selectedPVTG),
                       );
-
-                      await db.insertPreg(pregReg);
-
+                      await db.insertEcs(ecs);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Inserted Successfully")),
+                        const SnackBar(content: Text("Inserted successfully")),
                       );
+
+                      // call api to send data over server
+                      final int timeMillis =
+                          DateTime.now().millisecondsSinceEpoch;
+
+                      final getNewEligibleCoupleReqPojo =
+                      SetNewEligibleCoupleReqPojo(
+                        stateCode: ValueConverter.toInt(stateCode),
+                        districtCode: ValueConverter.toInt(districtCode),
+                        ruralUrban: '',
+                        healthBlockCode: blockCode ?? 0,
+                        talukaCode: talukaCode.toString(),
+                        healthFacilityType: healthFacilityType ?? 0,
+                        healthFacilityCode: healthFacilityCode ?? 0,
+                        healthSubFacilityCode: healthSubFacilityCode ?? 0,
+                        villageCode: int.tryParse(villageCode) ?? 0,
+                        financialYr: financialYearCtr.text,
+                        financialYear:
+                        int.tryParse(financialYearCtr.text) ?? 0,
+                        registerSrno: int.tryParse(sNoCtr.text) ?? 0,
+                        registrationDate: dateOfRegCtr.text,
+                        registrationNo: parsedEcNo.toString(),
+                        caseNo: int.tryParse(casteCtr.text) ?? 0,
+                        wifeName: nameOfWomanCtr.text,
+                        husbandName: hNameCtr.text,
+                        whoseMobile: selectedWhoseMobile.toString(),
+                        landlineNo: '',
+                        mobileNo: mobileCtr.text,
+                        wifeCurrentAge:
+                        int.tryParse(currentAgeCtr.text) ?? 0,
+                        wifeMarryAge:
+                        int.tryParse(ageAtMarriageCtr.text) ?? 0,
+                        husbandCurrentAge:
+                        int.tryParse(hCurrentAgeCtr.text) ?? 0,
+                        husbandMarryAge:
+                        int.tryParse(hAgeAtMarriageCtr.text) ?? 0,
+                        aadharNo: '',
+                        address: addressCtr.text,
+                        religionCode: religionCtr.text,
+                        caste: casteCtr.text,
+                        identityType: 0,
+                        identityNumber: '',
+                        maleChildBorn: maleChildren,
+                        femaleChildBorn: femaleChildren,
+                        maleChildLive: maleCount,
+                        femaleChildLive: femaleCount,
+                        youngChildGender: selectedGender.toString(),
+                        youngChildAgeMonth: ageMonthsCount,
+                        youngChildAgeYear: ageYearsCount,
+                        infertilityStatus: '',
+                        infertilityOption: 0,
+                        infertilityRefer: '',
+                        infertilityReferDh: 0,
+                        anmId: 0,
+                        ashaId: int.tryParse(ashaID) ?? 0,
+                        ipAddress: '',
+                        createdBy: 0,
+                        bplApl: '',
+                        husbandAadhaarNo: '',
+                        pwAadhaarLinked: 0,
+                        pwBankId: _bankDetails['bankName'],
+                        pwAccNo: _bankDetails['accountNo'],
+                        pwIfscCode: _bankDetails['ifscCode'],
+                        pwBranchName: _bankDetails['branchName'],
+                        husbandAadhaarLinked: 0,
+                        husbandBankId: _bankDetails['hbank_name'],
+                        husbandAccNo: _bankDetails['haccount_no']
+                            .toString(),
+                        husbandIfscCode: _bankDetails['hifsc_code']
+                            .toString(),
+                        husbandBranchName: _bankDetails['hbank_branch']
+                            .toString(),
+                        mobileId: 0,
+                        eid: parsedId,
+                        eidt: '',
+                        husbandEid: 0,
+                        husbandEidt: '',
+                        mode: 0,
+                        wifeDob: dateOfBirthCtr.text,
+                        pvtg: selectedPVTG.toString(),
+                      );
+
+                      final String jsonPayload = jsonEncode(
+                        getNewEligibleCoupleReqPojo.toJson(),
+                      );
+                      final String keel = AESUtil.generateInput(
+                        timeMillis.toString(),
+                        jsonPayload,
+                      );
+                      final String deel = AESUtil.getDeelHashKey(
+                        timeMillis.toString(),
+                      );
+                      final requestPojo = RequestPojo(keel: keel, deel: deel);
+
+                      final response = SyncDataEntry(
+                        context: context,
+                        syncHandlerInterface: MyHandler(),
+                        endPoint: '${dotenv.env['EC_REGISTRATION']}',
+                        token: await AppUtils.getBearerToken(),
+                        param2: stateCode.toString(),
+                        requestPojo: requestPojo.toJson(),
+                      ).requestData();
+
+                      AppLogger.d(tag: 'getECSResult', response.toString());
 
                       Navigator.pop(context);
                     },
                     child: const Text("Submit"),
-                  )
+                  ),
                 ],
               ),
             ],
-          ),
-
-    );
-  }
-  String formatDate(DateTime date) {
-    return "${date.day}-${date.month}-${date.year}";
-  }
-  void calculatePregnancyData(DateTime lmpDate) {
-
-    if (lmpDate.isAfter(DateTime.now())) {
-      return;
-    }
-    // EDD = LMP + 280 days
-    DateTime eddDate = lmpDate.add(const Duration(days: 280));
-
-    // Total pregnancy days till today
-    int totalDays = DateTime.now().difference(lmpDate).inDays;
-
-    int weeks = totalDays ~/ 7;
-
-    // ✅ Set EDD
-    eddCtr.text = DateFormat('dd-MM-yyyy').format(eddDate);
-
-    // ✅ Set week count only
-    weekRegisterCtr.text = "$weeks";
-
-    // ✅ Check 12 week condition
-    if (weeks <= 12) {
-      registerTwelveWeekCtr.text = "Yes";
-    } else {
-      registerTwelveWeekCtr.text = "No";
-    }
-  }
-  void _showPastIllnessDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return StatefulBuilder(
-          builder: (context, setStateDialog) {
-            return AlertDialog(
-              title: const Text('Select Past Illness'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-
-                  children: illnessOptions.map((item) {
-                    return CheckboxListTile(
-                      title: Text(item, style: const TextStyle(fontSize: 15), // 🔥 smaller text if needed
-                      ),
-                      // 🔥 Keep checked state
-                      value: selectedIllnesses.contains(item),
-                      dense: true,                     // 🔥 reduces vertical height
-                      visualDensity: VisualDensity.compact, // 🔥 reduces padding
-                      contentPadding: EdgeInsets.zero, // 🔥 removes left/right padding
-                      controlAffinity: ListTileControlAffinity.leading, // checkbox on left
-
-                      onChanged: (bool? value) {
-                        setStateDialog(() {
-                          if (value == true) {
-                            if (!selectedIllnesses.contains(item)) {
-                              selectedIllnesses.add(item);
-                            }
-                          } else {
-                            selectedIllnesses.remove(item);
-                          }
-
-                          // 🔥 Always sync main text
-                          setState(() {
-                            selectedItemText =
-                                selectedIllnesses.join(', ');
-                          });
-
-                          if (kDebugMode) {
-                            print("getData:: $item");
-                            print("All Selected:: $selectedIllnesses");
-                          }
-                        });
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    if (kDebugMode) {
-                      print('Final Selected: $selectedIllnesses');
-                    }
-                  },
-                  child: const Text('OK'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-  void showPregCompDialog() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setStateDialog) {
-            return AlertDialog(
-              title: const Text("Select Complications"),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: pregCompOptions.map((option) {
-                    return CheckboxListTile(
-                      //title: Text(option),
-                      title: Text(option, style: const TextStyle(fontSize: 15), // 🔥 smaller text if needed
-                      ),
-                      dense: true,                     // 🔥 reduces vertical height
-                      visualDensity: VisualDensity.compact, // 🔥 reduces padding
-                      contentPadding: EdgeInsets.zero, // 🔥 removes left/right padding
-                      controlAffinity: ListTileControlAffinity.leading, // checkbox on left
-
-                      value: selectedPregComplications.contains(option),
-                      onChanged: (checked) {
-                        setStateDialog(() {
-                          if (checked == true) {
-                            selectedPregComplications.add(option);
-                          } else {
-                            selectedPregComplications.remove(option);
-                          }
-
-                          // 🔥 Always sync main text
-                          setState(() {
-                            selectedCompLastPendency =
-                                selectedPregComplications.join(', ');
-                          });
-
-                        });
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    setState(() {}); // ✅ IMPORTANT
-                    Navigator.pop(context);
-                  },
-                  child: const Text("OK"),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void showPregCompDialog2() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setStateDialog) {
-            return AlertDialog(
-              title: const Text("Select Complications"),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: pregCompOptions.map((option) {
-                    return CheckboxListTile(
-                      title: Text(option, style: const TextStyle(fontSize: 15), // 🔥 smaller text if needed
-                      ),
-                      dense: true,                     // 🔥 reduces vertical height
-                      visualDensity: VisualDensity.compact, // 🔥 reduces padding
-                      contentPadding: EdgeInsets.zero, // 🔥 removes left/right padding
-                      controlAffinity: ListTileControlAffinity.leading, // checkbox on left
-                      value: selectedPregComplications.contains(option),
-                      onChanged: (checked) {
-                        setStateDialog(() {
-                          if (checked == true) {
-                            selectedPregComplications.add(option);
-                          } else {
-                            selectedPregComplications.remove(option);
-                          }
-
-                          // 🔥 Always sync main text
-                          setState(() {
-                            selectedCompLastPendency2 =
-                                selectedPregComplications.join(', ');
-                          });
-
-                        });
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    setState(() {}); // ✅ IMPORTANT
-                    Navigator.pop(context);
-                  },
-                  child: const Text("OK"),
-                ),
-              ],
-            );
-          },
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -1370,4 +970,190 @@ class _EcRegistrationState extends ConsumerState<PwRegistration> {
   }
 }
 
+class RegistrationRow extends StatelessWidget {
+  const RegistrationRow({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Container(
+        height: 80,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 1,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "lb_ecreg_regthru".tr(),
+                  style: AppStyles.mediumTextStyle.copyWith(
+                    fontSize: 14,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 40,
+                      margin: const EdgeInsets.only(right: 5),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFbb3a1d),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        "link_from_healthId".tr(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 40,
+                      margin: const EdgeInsets.only(right: 5),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF007f99),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        "create_from_healthId".tr(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class BankDetailsForm extends ConsumerStatefulWidget {
+  final TextEditingController bankNameCtr;
+  final TextEditingController branchNameCtr;
+  final TextEditingController accountNoCtr;
+  final TextEditingController ifscCodeCtr;
+  final Function(Map<String, dynamic>) onBankSelectionChanged;
+
+  const BankDetailsForm({
+    super.key,
+    required this.bankNameCtr,
+    required this.branchNameCtr,
+    required this.accountNoCtr,
+    required this.ifscCodeCtr,
+    required this.onBankSelectionChanged,
+  });
+
+  @override
+  ConsumerState<BankDetailsForm> createState() => _BankDetailsFormState();
+}
+
+class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
+  String? _hasBankAccount; // 'Yes' or 'No'
+
+  /// Notify parent widget when any value changes
+  void _updateParent() {
+    widget.onBankSelectionChanged({
+      'hasBankAccount': _hasBankAccount,
+      'bankName': widget.bankNameCtr.text,
+      'branchName': widget.branchNameCtr.text,
+      'accountNo': widget.accountNoCtr.text,
+      'ifscCode': widget.ifscCodeCtr.text,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(1.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ✅ Reusable Radio Group (Yes/No)
+          CustomRadioGroup(
+            label: "bank_details".tr(),
+            options: ["Yes", "No"],
+            selectedValue: _hasBankAccount,
+            onChanged: (val) {
+              setState(() {
+                _hasBankAccount = val;
+                if (val == "No") {
+                  // Clear fields if "No" selected
+                  widget.bankNameCtr.clear();
+                  widget.branchNameCtr.clear();
+                  widget.accountNoCtr.clear();
+                  widget.ifscCodeCtr.clear();
+                }
+              });
+              _updateParent();
+            },
+          ),
+
+          const SizedBox(height: 10),
+
+          // ✅ Show extra fields if "Yes"
+          if (_hasBankAccount == "Yes") ...[
+            BankSearchField(
+              controller: widget.bankNameCtr,
+              onChanged: (_) => _updateParent(),
+            ),
+            const SizedBox(height: 10),
+
+            CustomTextField(
+              label: "branch".tr(),
+              controller: widget.branchNameCtr,
+              onChanged: (_) => _updateParent(),
+            ),
+            const SizedBox(height: 10),
+
+            CustomTextField(
+              label: "account_no".tr(),
+              controller: widget.accountNoCtr,
+              onChanged: (_) => _updateParent(),
+            ),
+            const SizedBox(height: 10),
+
+            CustomTextField(
+              label: "lb_ecreg_ifsccode".tr(),
+              controller: widget.ifscCodeCtr,
+              onChanged: (_) => _updateParent(),
+            ),
+          ],
+
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+}

@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:anmol/models/get_nhm_response_pojo.dart';
+import 'package:easy_localization/easy_localization.dart';
+
 import 'package:dio/dio.dart';
 
 import 'package:flutter/foundation.dart';
@@ -9,9 +10,7 @@ import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';
 import '../models/get_master_block_pojo.dart';
 import '../models/get_master_block_res_pojo.dart';
-import '../models/get_master_facility_pojo.dart';
-import '../models/get_master_facility_res_pojo.dart';
-import '../models/get_nhm_pojo.dart';
+
 import '../sharedprefrence/my_secure_preferances.dart';
 import '../sync/base_service.dart';
 import '../utils/aes_util.dart';
@@ -26,7 +25,7 @@ class MasterBlockService implements BaseService {
   MasterBlockService(this.dioClient, this.db);
 
   @override
-  String get name => "HEALTH_BLOCK";
+  String get name => 'loading_master_data'.tr();
 
   @override
   int innerCount = 0; // HEALTH_BLOCK API has no inner loop, can be 1
@@ -34,7 +33,7 @@ class MasterBlockService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     final dat = await db.getVillageDetails1();
 
@@ -45,7 +44,7 @@ class MasterBlockService implements BaseService {
 
     await fetchMasterBlock(districtCode);
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   /// Fetch NHM details from API
@@ -71,7 +70,6 @@ class MasterBlockService implements BaseService {
 
     dioClient.dio.options.headers = {
       'Content-Type': 'application/json',
-      'Connection': 'close',
     };
     final response = await dioClient.dio.post(
       '${dotenv.env['HEALTH_BLOCK']}',
@@ -84,7 +82,7 @@ class MasterBlockService implements BaseService {
     );
     // Assuming response.data['data'] is a list of NHM records
     AppLogger.d('Decrypted::DATA1 ${response.data}', tag: name);
-    final decryptedResponse = AESUtil.getDecryptString(
+    final decryptedResponse = await AESUtil.decryptAsync(
       response.data['response'],
     );
 
@@ -108,7 +106,7 @@ class MasterBlockService implements BaseService {
       }
       AppLogger.d('Decrypted:: $decryptedResponse', tag: name);
 
-      final jsonData = jsonDecode(decryptedResponse);
+      final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
       AppLogger.d('Decrypted::jsonData $jsonData', tag: name);
 
@@ -121,7 +119,7 @@ class MasterBlockService implements BaseService {
       if (getMasterBlockResponsePojo.statusCode == '101') {
         try {
           if (getMasterBlockResponsePojo.data.isNotEmpty) {
-            db.deleteMasterBlock();
+            await db.deleteMasterBlock();
           }
           for (final detail in getMasterBlockResponsePojo.data) {
             final facilityDetail = Block(
@@ -141,19 +139,28 @@ class MasterBlockService implements BaseService {
             print('Error parsing NHM details: $e');
             print('stack: $stack');
           }
+          rethrow; // data not saved -> fail the step
         }
       } else {
         errorMessage = getMasterBlockResponsePojo.message;
         AppLogger.e('Error:Message $errorMessage', tag: name);
+        throw Exception(errorMessage ?? 'Server returned an error');
       }
     } else if (response.statusCode == 500 ||
         response.statusCode == 522 ||
         response.statusCode == 525) {
       CommonDialogBox.showAlertDialog(message: 'Facing connection issue');
+      throw Exception('Facing connection issue');
     } else {
       errorMessage =
           'Server down'; // Equivalent of getString(R.string.server_down)
       CommonDialogBox.showAlertDialog(message: errorMessage!);
+      throw Exception(errorMessage);
     }
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

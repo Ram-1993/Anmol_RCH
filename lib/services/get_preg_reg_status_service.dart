@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:easy_localization/easy_localization.dart';
 import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';
 import '../sync/base_service.dart';
@@ -12,7 +13,8 @@ class GetPregregSatusService implements BaseService {
   GetPregregSatusService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_BY_MODE";
+  String get name => 'lb_ma_lrcs'.tr();
+  String get tag => "GET_BY_MODE";
 
   String? errorMessage;
   String? messageEC;
@@ -23,20 +25,25 @@ class GetPregregSatusService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     try {
-      await db.updatePregRegStatus();
+      await db.updatepregRegStatus();
 
       innerCount = 1;
-      onProgress(1);
+      await onProgress(1);
 
     } catch (e, stack) {
       AppLogger.d('exception:outer $e', tag: name);
       AppLogger.d('stack: $stack', tag: name);
 
-      // errorMessage = e.toString();
+      rethrow; // fail the step so the coordinator stops and can resume
     }
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 
 

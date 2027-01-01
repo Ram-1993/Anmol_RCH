@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-class ReligionCode extends Table {
+class ReligionCodes extends Table {
   TextColumn get nameEn => text().named('Name_en')();
   IntColumn get id => integer().named('id')();
   TextColumn get nameHi => text().named('Name_hi')();

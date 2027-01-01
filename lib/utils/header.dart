@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../provider/ecs_provider.dart';
 import '../utils/app_styles.dart';
 import '../utils/app_utils.dart';
-import '../utils/show_toast_over_dialog.dart';
+
 
 /// ----------------- HEADER -----------------
 class Header extends ConsumerStatefulWidget implements PreferredSizeWidget {
@@ -67,8 +67,7 @@ class _HeaderState extends ConsumerState<Header> {
                   const SizedBox(height: 2),
                   Text(
                     ecsProvider.anmDetails.isNotEmpty &&
-                            (ecsProvider.anmDetails.first.ANM_ID.isNotEmpty ??
-                                false)
+                            (ecsProvider.anmDetails.first.ANM_ID.isNotEmpty)
                         ? "${ecsProvider.anmDetails.first.ANM_ID} | v5.0.20"
                         : "No ANM ID | v5.0.20",
                     style: AppStyles.drawerTextStyle.copyWith(

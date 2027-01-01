@@ -1,9 +1,9 @@
 import 'package:anmol/models/pw_row_model.dart';
-import 'package:anmol/screens/ect_due_list_row.dart';
+
 import 'package:anmol/screens/pw_due_list_row.dart';
 import 'package:anmol/screens/pw_registration.dart';
 import 'package:anmol/screens/sub_header_year_screen.dart';
-import 'package:anmol/screens/tracking_due.dart';
+
 import 'package:anmol/utils/app_colors.dart';
 import 'package:drift/drift.dart' show QueryRow;
 import 'package:flutter/material.dart';
@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import '../db_helper/app_database.dart';
-import '../models/ect_row_model.dart';
+
 import '../provider/ecs_provider.dart';
 import '../utils/app_bar_screen.dart';
 import '../utils/app_utils.dart';
@@ -45,7 +45,7 @@ class _PwDueListState extends ConsumerState<PwDueList> {
   late String id, n_id, ec_no, name, hname, age, hage, rchSrNo, address, whose_mobile, religion, caste, bpl, family_planning,
       adhar, hadhar, mobile, rch_id, survey_date, case_no, visit_no, financial_year, child, resources, ex_text2, village,
       HealthSubFacility_Code, subcenter, asha_id, wife_DOB, children_born_male, childern_born_female, pvtg_tagging,
-      HBsAg_Test, HBsAg_Date, HBsAg_Result, sent, healthIdNumber, healthId,jsy;
+      HBsAg_Test, HBsAg_Date, HBsAg_Result, sent, healthIdNumber, healthId;
 
   List<QueryRow> pwDueList = [];
 
@@ -239,7 +239,6 @@ class _PwDueListState extends ConsumerState<PwDueList> {
                 sent = item.read<String?>('sent') ?? '';
                 healthIdNumber = item.read<String?>('HealthIdNumber') ?? 'Not Available';
                 healthId = item.read<String?>('HealthId') ?? '';
-                jsy = item.read<String?>('jsy') ?? '';
 
                 return InkWell(
                   onTap: () {
@@ -285,8 +284,6 @@ class _PwDueListState extends ConsumerState<PwDueList> {
                     String sent = item.read<String?>('sent') ?? '';
                     String healthIdNumber = item.read<String?>('HealthIdNumber') ?? 'Not Available';
                     String healthId = item.read<String?>('HealthId') ?? '';
-                    String jsy = item.read<String?>('jsy') ?? '';
-                    print("getJsyPayment:: $jsy");
 
                     final pwRowModel = PwRowModel(id: id, n_id: n_id, ec_no: ec_no, name: name, hname: hname, age: age, hage: hage,
                         rchSrNo: rchSrNo, address: address, whose_mobile: whose_mobile, religion: religion, caste: caste, bpl: bpl,
@@ -295,10 +292,11 @@ class _PwDueListState extends ConsumerState<PwDueList> {
                         resources: resources, ex_text2: ex_text2, village: village, HealthSubFacility_Code: HealthSubFacility_Code,
                         subcenter: subcenter, asha_id: asha_id, wife_DOB: wife_DOB, children_born_male: children_born_male,
                         childern_born_female: childern_born_female, pvtg_tagging: pvtg_tagging, HBsAg_Test: HBsAg_Test, HBsAg_Date: HBsAg_Date,
-                        HBsAg_Result: HBsAg_Result, sent: sent, healthIdNumber: healthIdNumber, healthId: healthId,jsy: jsy);
+                        HBsAg_Result: HBsAg_Result, sent: sent, healthIdNumber: healthIdNumber, healthId: healthId);
 
                     debugPrint('$id → $n_id → $ec_no → $name → $hname → $mobile → $rch_id → $survey_date → $case_no → $visit_no → $child → '
-                        '$resources → $ex_text2 → $sent → $healthId → $healthIdNumber → $village → $asha_id → $financial_year → $wife_DOB -> $jsy');
+                        '$resources → $ex_text2 → $sent → $healthId → $healthIdNumber → $village → $asha_id → $financial_year → $wife_DOB');
+                    debugPrint("✅ Selected → SubCenter: $subCenterID | Village: $villageID | Year: $yearID",);
 
                 Navigator.push(context, MaterialPageRoute(builder: (context) => PwRegistration(pwRowModel: pwRowModel,)));
 
@@ -312,7 +310,7 @@ class _PwDueListState extends ConsumerState<PwDueList> {
                           resources: resources, ex_text2: ex_text2, village: village, HealthSubFacility_Code: HealthSubFacility_Code,
                           subcenter: subcenter, asha_id: asha_id, wife_DOB: wife_DOB, children_born_male: children_born_male,
                           childern_born_female: childern_born_female, pvtg_tagging: pvtg_tagging, HBsAg_Test: HBsAg_Test,
-                          HBsAg_Date: HBsAg_Date, HBsAg_Result: HBsAg_Result, sent: sent, healthIdNumber: healthIdNumber, healthId: healthId,jsy:jsy),
+                          HBsAg_Date: HBsAg_Date, HBsAg_Result: HBsAg_Result, sent: sent, healthIdNumber: healthIdNumber, healthId: healthId),
                       const Divider(
                         height: 1,
                         color: AppColors.grey,

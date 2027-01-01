@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -24,7 +25,8 @@ class GetPwRegService implements BaseService {
   GetPwRegService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_BY_MODE";
+  String get name => 'lb_ma_lprd'.tr();
+  String get tag => "GET_BY_MODE";
 
   String? errorMessage;
   String? messageEC;
@@ -40,7 +42,7 @@ class GetPwRegService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
 
     try{
@@ -76,6 +78,10 @@ class GetPwRegService implements BaseService {
       AppLogger.e('villageCount:121 $villageCount', tag: name);
 
       int pageIndex = AppUtils.pwRecallStatus;
+
+      pageSizeCount = 0.0;
+
+      errorMessage = null;
 
       final anmId = await MySecurePreferences.readString('AnmId');
       final stateCode = await MySecurePreferences.readString(
@@ -125,10 +131,9 @@ class GetPwRegService implements BaseService {
 
           dioClient.dio.options.headers = {
             'Content-Type': 'application/json',
-            'Connection': 'close',
           };
 
-          final decryptedResponse = AESUtil.getDecryptString(
+          final decryptedResponse = await AESUtil.decryptAsync(
             response.data['response'],
           );
 
@@ -137,7 +142,7 @@ class GetPwRegService implements BaseService {
               try {
                 db.insertServerResponse(
                   url: dotenv.env['API_BASE_URL']! + dotenv.env['GET_BY_MODE']!,
-                  envelope: '',
+                  envelope: innerCount.toString(),
                   id: '',
                   pwd: '',
                   requestData: requestPojo.toJson().toString(),
@@ -151,7 +156,7 @@ class GetPwRegService implements BaseService {
               }
             }
 
-            final jsonData = jsonDecode(decryptedResponse);
+            final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
             final data = PwResponsePojo.fromJson(jsonData);
 
@@ -203,7 +208,7 @@ class GetPwRegService implements BaseService {
 
                       // Split birth date
                       final birthDate =
-                          (motherRegistrationList.birthDate.isEmpty ?? true)
+                          (motherRegistrationList.birthDate.isEmpty)
                           ? ['']
                           : motherRegistrationList.birthDate.split('T');
 
@@ -289,31 +294,46 @@ class GetPwRegService implements BaseService {
               // morePages = pageIndex < pageSizeCount;
             } else {
               // morePages = false;
-              errorMessage = data.message!.msg;
+              errorMessage = data.message?.msg;
+              if (errorMessage == "No Data Found") {
+                pageSizeCount = 0; // nothing more to fetch for this village
+              } else {
+                throw Exception(errorMessage ?? 'Unexpected server response');
+              }
             }
           } else if (response.statusCode == 500 ||
               response.statusCode == 522 ||
               response.statusCode == 525) {
             AppUtils.pwRecallStatus = pageIndex - 1;
             CommonDialogBox.showAlertDialog(message: 'Facing connection issue');
+            throw Exception('Facing connection issue');
           } else if (response.statusCode == 401) {
             CommonDialogBox.showAlertDialog(
               message: "Session expired. Please login again.",
             );
             AppUtils.pwRecallStatus = pageIndex - 1;
             errorMessage = "401";
-            return;
+            throw Exception("401");
           } else {
             AppUtils.pwRecallStatus = pageIndex - 1;
             // morePages = false;
             errorMessage = "Error ${response.statusCode}";
+            throw Exception(errorMessage!);
           }
         } catch (e, stack) {
           AppLogger.d('exception: $e');
           AppLogger.d('stack: $stack');
           AppUtils.pwRecallStatus = pageIndex - 1;
           // morePages = false;
-          errorMessage = e.toString();
+          errorMessage = e.toString().replaceFirst('Exception: ', '');
+          try {
+            await handleECReg(
+              errorECReg: errorMessage,
+              messageEC: messageEC,
+              hitCount: 1,
+            );
+          } catch (_) {}
+          rethrow; // stop here, never move on to the next page/village
         }
       } while (pageIndex <= pageSizeCount);
 
@@ -333,10 +353,10 @@ class GetPwRegService implements BaseService {
   AppLogger.d('exception:outer $e', tag: name);
   AppLogger.d('stack: $stack',  tag: name);
 
-// errorMessage = e.toString();
+rethrow; // fail the step so the coordinator stops and can resume
 }
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   Future<void> handleECReg({
@@ -456,5 +476,10 @@ class GetPwRegService implements BaseService {
       "page_Size": pageSize,
       "mode": "$mode",
     };
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

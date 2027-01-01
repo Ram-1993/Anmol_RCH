@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:anmol/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -27,7 +28,9 @@ class ECRegService implements BaseService {
   ECRegService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_BY_MODE";
+  String get name => 'lb_ma_lecd'.tr();
+
+  String get tag => "GET_BY_MODE";
 
   @override
   int innerCount = 0;
@@ -40,25 +43,27 @@ class ECRegService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     // int totalCount = await db.getAllECRegCount();
     try {
-    final villageData = await getAllVillageList(db);
-    AppLogger.e('villageData: ${villageData.villageCodes}', tag: name);
-    int startIndex = 0;
-    String resumeVillageCode = await db.getResumeVillageCodeForEcReg(
-      villageData.villageCodes,
-    );
-    AppLogger.e('resumeVillageCode: $resumeVillageCode', tag: name);
-    startIndex = villageData.villageCodes.indexOf(resumeVillageCode);
-    AppLogger.e('startIndex: $startIndex', tag: name);
-    if (startIndex == -1) {
-      startIndex = 0;
-    } else {
-      villageCount = await db.getLoadedCountsForEcReg(villageData.villageCodes);
-      AppLogger.e('villageCount: $villageCount', tag: name);
-    }
+      final villageData = await getAllVillageList(db);
+      AppLogger.e('villageData: ${villageData.villageCodes}', tag: name);
+      int startIndex = 0;
+      String resumeVillageCode = await db.getResumeVillageCodeForEcReg(
+        villageData.villageCodes,
+      );
+      AppLogger.e('resumeVillageCode: $resumeVillageCode', tag: name);
+      startIndex = villageData.villageCodes.indexOf(resumeVillageCode);
+      AppLogger.e('startIndex: $startIndex', tag: name);
+      if (startIndex == -1) {
+        startIndex = 0;
+      } else {
+        villageCount = await db.getLoadedCountsForEcReg(
+          villageData.villageCodes,
+        );
+        AppLogger.e('villageCount: $villageCount', tag: name);
+      }
 
       for (int k = startIndex; k < villageData.villageCodes.length; k++) {
         String villageCode = villageData.villageCodes[k];
@@ -78,6 +83,10 @@ class ECRegService implements BaseService {
         AppLogger.e('villageCount:1 $villageCount', tag: name);
 
         int pageIndex = AppUtils.ecRecallStatus;
+
+        pageSizeCount = 0.0;
+
+        errorMessage = null;
         // bool morePages = true;
         final anmId = await MySecurePreferences.readString('AnmId');
         final stateCode = await MySecurePreferences.readString(
@@ -122,14 +131,16 @@ class ECRegService implements BaseService {
             // AppLogger.d('deel:: $deel');
             AppLogger.d('request:: ${requestPojo.toJson()}');
 
-            final response = await dioClient.dio.post('${dotenv.env['GET_BY_MODE']}', data: requestPojo.toJson());
+            final response = await dioClient.dio.post(
+              '${dotenv.env['GET_BY_MODE']}',
+              data: requestPojo.toJson(),
+            );
 
             dioClient.dio.options.headers = {
               'Content-Type': 'application/json',
-              'Connection': 'close',
             };
 
-            final decryptedResponse = AESUtil.getDecryptString(
+            final decryptedResponse = await AESUtil.decryptAsync(
               response.data['response'],
             );
 
@@ -145,7 +156,7 @@ class ECRegService implements BaseService {
                     url:
                         dotenv.env['API_BASE_URL']! +
                         dotenv.env['GET_BY_MODE']!,
-                    envelope: '',
+                    envelope: innerCount.toString(),
                     id: '',
                     pwd: '',
                     requestData: requestPojo.toJson().toString(),
@@ -159,23 +170,37 @@ class ECRegService implements BaseService {
                 }
               }
 
-              final jsonData = jsonDecode(decryptedResponse);
+              final dynamic jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
-              // AppLogger.e('DATA:data111 $jsonData', tag: name);
+              if (jsonData is! Map<String, dynamic>) {
+                throw const FormatException('Invalid API response format');
+              }
 
-              final data = EcRegistrationResponse.fromJson(jsonData);
+              final dynamic messageJson = jsonData['message'];
 
-              // AppLogger.e('DATA:data $data', tag: name);
-              //
-              AppLogger.e(
-                'DATA:ecRegistration ${data.data.ecRegistration}',
-                tag: name,
-              );
+              final String apiMessage = messageJson is Map
+                  ? (messageJson['msg']?.toString() ?? '')
+                  : '';
 
-              if (data.message.msg == "Data Found") {
-                int totalRecords =
-                    int.tryParse(data.result.totalRecords ?? "0") ?? 0;
-                int totalPageSize = int.tryParse(data.result.count ?? "0") ?? 1;
+              if (apiMessage == 'No Data Found') {
+                errorMessage = 'No Data Found';
+                pageSizeCount = 0.0;
+
+                AppLogger.e(
+                  'No records found for village: $villageCode',
+                  tag: name,
+                );
+              } else if (apiMessage == 'Data Found') {
+                // Keep your existing model parsing and database transaction here.
+                final data = EcRegistrationResponse.fromJson(jsonData);
+
+                AppLogger.e(
+                  'DATA:ecRegistration ${data.data.ecRegistration}',
+                  tag: name,
+                );
+
+                int totalRecords = int.tryParse(data.result.totalRecords) ?? 0;
+                int totalPageSize = int.tryParse(data.result.count) ?? 1;
                 double pageSize = totalRecords / totalPageSize;
                 pageSizeCount = pageSize;
                 await db.transaction(() async {
@@ -237,7 +262,8 @@ class ECRegService implements BaseService {
                         wifeMarryAge: ec.wifeMarryAge.toString(),
                         youngChildGender: ec.youngChildGender,
                         ecNo: await db.generateId(stateCode, anmId),
-                        healthSubFacilityCode: ec.healthSubFacilityCode.toString(),
+                        healthSubFacilityCode: ec.healthSubFacilityCode
+                            .toString(),
                         entryType: ec.entryType.toString(),
                         birthDate: birthDate[0],
                         pvtg: ec.isPvtg,
@@ -249,7 +275,7 @@ class ECRegService implements BaseService {
                       int caseLocal = int.tryParse(caseNo) ?? 0;
                       int caseServer = int.tryParse(ec.caseNo.toString()) ?? 0;
                       if (caseServer >= caseLocal) {
-                       await db.updateCaseNoEcs(
+                        await db.updateCaseNoEcs(
                           registrationNo: ec.registrationNo.toString(),
                           caseNo: ec.caseNo.toString(),
                           reReg: result,
@@ -268,11 +294,13 @@ class ECRegService implements BaseService {
                     // onProgress.call(currentCount, villageName);
                   }
                 });
-                // check if more pages
-                // morePages = pageIndex < pageSizeCount;
+                // Preserve the existing EC registration insert/update logic.
               } else {
-                // morePages = false;
-                errorMessage = data.message.msg;
+                errorMessage = apiMessage.isEmpty
+                    ? 'Unexpected server response'
+                    : apiMessage;
+
+                throw Exception(errorMessage);
               }
             } else if (response.statusCode == 500 ||
                 response.statusCode == 522 ||
@@ -281,24 +309,34 @@ class ECRegService implements BaseService {
               CommonDialogBox.showAlertDialog(
                 message: 'Facing connection issue',
               );
+              throw Exception('Facing connection issue');
             } else if (response.statusCode == 401) {
               CommonDialogBox.showAlertDialog(
                 message: "Session expired. Please login again.",
               );
               AppUtils.ecRecallStatus = pageIndex - 1;
               errorMessage = "401";
-              return;
+              throw Exception("401");
             } else {
               AppUtils.ecRecallStatus = pageIndex - 1;
               // morePages = false;
               errorMessage = "Error ${response.statusCode}";
+              throw Exception(errorMessage!);
             }
           } catch (e, stack) {
             AppLogger.d('exception: $e');
             AppLogger.d('stack: $stack');
             AppUtils.ecRecallStatus = pageIndex - 1;
             // morePages = false;
-            errorMessage = e.toString();
+            errorMessage = e.toString().replaceFirst('Exception: ', '');
+            try {
+              await handleECReg(
+                errorECReg: errorMessage,
+                messageEC: messageEC,
+                hitCount: 1,
+              );
+            } catch (_) {}
+            rethrow; // stop here, never move on to the next page/village
           }
         } while (pageIndex <= pageSizeCount);
 
@@ -316,12 +354,12 @@ class ECRegService implements BaseService {
       }
     } catch (e, stack) {
       AppLogger.d('exception:outer $e', tag: name);
-      AppLogger.d('stack: $stack',  tag: name);
+      AppLogger.d('stack: $stack', tag: name);
 
-      // errorMessage = e.toString();
+      rethrow; // fail the step so the coordinator stops and can resume
     }
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   Future<void> handleECReg({
@@ -341,9 +379,9 @@ class ECRegService implements BaseService {
       // Case 3: Process counts & Set FTD
       stopTimerTask();
 
-      int ecCount = await db.getTotalVillageBasedECCount("") ?? 1;
-      int pwCount = await db.getTotalVillageBasedPwCount("") ?? 1;
-      int childCount = await db.getTotalVillageBasedChildCount("") ?? 1;
+      int ecCount = await db.getTotalVillageBasedECCount("");
+      int pwCount = await db.getTotalVillageBasedPwCount("");
+      int childCount = await db.getTotalVillageBasedChildCount("");
 
       // String apiEndPoint = GlobalVariable.getNapixUrl() + AppUtils.ftd;
 
@@ -441,5 +479,10 @@ class ECRegService implements BaseService {
       "page_Size": pageSize,
       "mode": "$mode",
     };
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

@@ -15,6 +15,7 @@ import '../utils/app_utils.dart';
 import '../utils/common_class_db.dart';
 import '../utils/common_dialog_box.dart';
 import '../utils/set_xml_ftd.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class GetChildRegService implements BaseService {
   final DioClient dioClient;
@@ -23,7 +24,9 @@ class GetChildRegService implements BaseService {
   GetChildRegService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_BY_MODE";
+  String get name => 'lb_ma_lcrd'.tr();
+
+  String get tag => "GET_BY_MODE";
 
   String? errorMessage;
   String? messageEC;
@@ -40,7 +43,7 @@ class GetChildRegService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     try {
       final villageData = await getAllVillageList(db);
@@ -75,6 +78,10 @@ class GetChildRegService implements BaseService {
         AppLogger.e('villageCount:121 $villageCount', tag: name);
 
         int pageIndex = AppUtils.pncRecallStatus;
+
+        pageSizeCount = 0.0;
+
+        errorMessage = null;
 
         final anmId = await MySecurePreferences.readString('AnmId');
         final stateCode = await MySecurePreferences.readString(
@@ -127,10 +134,9 @@ class GetChildRegService implements BaseService {
 
             dioClient.dio.options.headers = {
               'Content-Type': 'application/json',
-              'Connection': 'close',
             };
 
-            final decryptedResponse = AESUtil.getDecryptString(
+            final decryptedResponse = await AESUtil.decryptAsync(
               response.data['response'],
             );
 
@@ -139,9 +145,9 @@ class GetChildRegService implements BaseService {
                 try {
                   db.insertServerResponse(
                     url:
-                        dotenv.env['API_BASE_URL']! +
+                    dotenv.env['API_BASE_URL']! +
                         dotenv.env['GET_BY_MODE']!,
-                    envelope: '',
+                    envelope: innerCount.toString(),
                     id: '',
                     pwd: '',
                     requestData: requestPojo.toJson().toString(),
@@ -155,208 +161,255 @@ class GetChildRegService implements BaseService {
                 }
               }
 
-              final jsonData = jsonDecode(decryptedResponse);
+              final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
-              final data = CRResponsePojo.fromJson(jsonData);
+              if (jsonData is! Map<String, dynamic>) {
+                throw const FormatException('Invalid API response format');
+              }
 
-              AppLogger.e('DATA:anc ${data.data!.childRegistration}', tag: name);
+              final dynamic messageJson = jsonData['message'];
 
-              if (data.message!.msg == "Data Found") {
-                int totalRecords = int.tryParse(data.result!.totalRecords) ?? 0;
-                int totalPageSize = int.tryParse(data.result!.count) ?? 1;
-                double pageSize = totalRecords / totalPageSize;
-                pageSizeCount = pageSize;
-                await db.transaction(() async {
-                  for (var reregistration in data.data!.childRegistration) {
-                    List<String> birthDate = safeSplit(
-                      reregistration.birthDate,
-                    );
-                    List<String> registrationDate = safeSplit(
-                      reregistration.registrationDate,
-                    );
-                    List<String> createdOnDate = safeSplit(
-                      reregistration.createdOn,
-                    );
-                    List<String> hbigDate = safeSplit(reregistration.hbigDate);
+              final String apiMessage = messageJson is Map
+                  ? (messageJson['msg']?.toString() ?? '')
+                  : '';
 
-                    final int caseNo1;
-                    final String id;
-                    String infantNo;
-                    bool childidPresent = false;
-                    final recordsList = await db.getBeneficiaryIdANCNew(
-                      reregistration.registrationNo, // Flutter getter style
-                      reregistration.caseNo,
-                    );
+              AppLogger.e('API message: $apiMessage', tag: name);
 
-                    if (recordsList.isNotEmpty) {
-                      childidPresent = true;
-                      caseNo1 = int.parse(recordsList[0]);
-                      id = recordsList[1];
-                      infantNo = recordsList[2];
-                      // You can use caseNo1, _id, ecId here
-                    } else {
-                      continue; // skip this iteration
-                    }
+              if (apiMessage == 'No Data Found') {
+                errorMessage = 'No Data Found';
+                pageSizeCount = 0.0;
+              } else if (apiMessage == 'Data Found') {
+                final data = CRResponsePojo.fromJson(jsonData);
 
-                    try {
-                      // Split dates safely
+                AppLogger.e(
+                  'DATA:anc ${data.data!.childRegistration}',
+                  tag: name,
+                );
 
-                      if (reregistration.deleteMother.toLowerCase() == "1") {
-                        deletedCHBeneficiaryList.add(
+                if (data.message!.msg == "Data Found") {
+                  int totalRecords = int.tryParse(data.result!.totalRecords) ??
+                      0;
+                  int totalPageSize = int.tryParse(data.result!.count) ?? 1;
+                  double pageSize = totalRecords / totalPageSize;
+                  pageSizeCount = pageSize;
+                  await db.transaction(() async {
+                    for (var reregistration in data.data!.childRegistration) {
+                      List<String> birthDate = safeSplit(
+                        reregistration.birthDate,
+                      );
+                      List<String> registrationDate = safeSplit(
+                        reregistration.registrationDate,
+                      );
+                      List<String> createdOnDate = safeSplit(
+                        reregistration.createdOn,
+                      );
+                      List<String> hbigDate = safeSplit(
+                          reregistration.hbigDate);
+
+                      String infantNo;
+                      bool childidPresent = false;
+                      final recordsList = await db.getBeneficiaryIdANCNew(
+                        reregistration.registrationNo, // Flutter getter style
+                        reregistration.caseNo,
+                      );
+
+                      if (recordsList.isNotEmpty) {
+                        childidPresent = true;
+                        int.parse(recordsList[0]);
+                        infantNo = recordsList[2];
+                        // You can use caseNo1, _id, ecId here
+                      } else {
+                        continue; // skip this iteration
+                      }
+
+                      try {
+                        // Split dates safely
+
+                        if (reregistration.deleteMother.toLowerCase() == "1") {
+                          deletedCHBeneficiaryList.add(
+                            reregistration.registrationNo,
+                          );
+                        }
+                        if (reregistration.qrCode.isNotEmpty) {
+                          await db.updatePregChildQR(
+                            reregistration.registrationNo,
+                            reregistration.qrCode,
+                          );
+                        }
+                        // await db
+                        infantNo = await db.getInfantNoIfNeeded(
+                          infantNo,
                           reregistration.registrationNo,
                         );
-                      }
-                      if (reregistration.qrCode.isNotEmpty) {
-                        await db.updatePregChildQR(reregistration.registrationNo, reregistration.qrCode);
-                      }
-                      // await db
-                      infantNo = await db.getInfantNoIfNeeded(
-                        infantNo,
-                        reregistration.registrationNo,
-                      );
 
-                      final childName = formatChildName(
-                        reregistration.nameChild,
-                        infantNo,
-                      );
+                        final childName = formatChildName(
+                          reregistration.nameChild,
+                          infantNo,
+                        );
 
-                      String hbigDateNew = '';
+                        String hbigDateNew = '';
 
-                      if (hbigDate.isNotEmpty) {
-                        String value = hbigDate[0].trim();
-                        if (value.contains('1900-01-01') ||
-                            value.contains('null') ||
-                            value.isEmpty) {
-                          hbigDateNew = '';
-                        } else {
-                          hbigDateNew = value;
+                        if (hbigDate.isNotEmpty) {
+                          String value = hbigDate[0].trim();
+                          if (value.contains('1900-01-01') ||
+                              value.contains('null') ||
+                              value.isEmpty) {
+                            hbigDateNew = '';
+                          } else {
+                            hbigDateNew = value;
+                          }
+                        }
+
+                        if (childidPresent) {
+                          await db.serverBirthReg(
+                            sNo: reregistration.registrationNo,
+                            stateCode: reregistration.stateCode,
+                            districtCode: reregistration.districtCode,
+                            ruralUrban: reregistration.ruralUrban,
+                            healthBlockCode: reregistration.healthBlockCode,
+                            talukaCode: reregistration.talukaCode,
+                            healthFacilityType: reregistration
+                                .healthFacilityType,
+                            healthFacilityCode: reregistration
+                                .healthFacilityCode,
+                            healthSubFacilityCode:
+                            reregistration.healthSubFacilityCode,
+                            villageCode: reregistration.villageCode,
+                            registrationNo: reregistration.registrationNo,
+                            financialYr: reregistration.financialYr,
+                            financialYear: reregistration.financialYear,
+                            registerSrNo: reregistration.registerSrno,
+                            registrationDate: registrationDate[0],
+                            nameChild: childName,
+                            gender: reregistration.gender,
+                            motherRegNo: reregistration.motherRegNo,
+                            motherIdNo: reregistration.motherIdNo,
+                            idNo: reregistration.idNo,
+                            nameMother: reregistration.nameMother,
+                            mobileNo: reregistration.mobileNo,
+                            address: reregistration.address,
+                            religionCode: reregistration.religionCode,
+                            caste: reregistration.caste,
+                            anmId: reregistration.anmId,
+                            ashaId: reregistration.ashaId,
+                            nameFather: reregistration.nameFather,
+                            mobileRelatesTo: reregistration.mobileRelatesTo,
+                            weight: reregistration.weight.toString(),
+                            mobileId: reregistration.mobileId,
+                            childAadharNo: reregistration.childAadharNo,
+                            birthCertificateNo: reregistration
+                                .birthCertificateNo,
+                            birthDate: birthDate[0],
+                            birthPlace: reregistration.birthPlace,
+                            createdOn: createdOnDate[0],
+                            deleteMother: reregistration.deleteMother,
+                            hbigDate: hbigDateNew,
+                          );
+                        }
+                        else {
+                          await db.insertBirthReg(
+                            sNo: reregistration.registrationNo,
+                            stateCode: reregistration.stateCode,
+                            districtCode: reregistration.districtCode,
+                            ruralUrban: reregistration.ruralUrban,
+                            healthBlockCode: reregistration.healthBlockCode,
+                            talukaCode: reregistration.talukaCode,
+                            healthFacilityType: reregistration
+                                .healthFacilityType,
+                            healthFaciltyCode: reregistration
+                                .healthFacilityCode,
+                            healthSubFacilityCode:
+                            reregistration.healthSubFacilityCode,
+                            villageCode: reregistration.villageCode,
+                            registrationNo: reregistration.registrationNo,
+                            financialYr: reregistration.financialYr,
+                            registerSrno: reregistration.registerSrno,
+                            registrationDate: reregistration.registrationDate,
+                            nameChild: reregistration.nameChild,
+                            gender: reregistration.gender,
+                            motherRegNo: reregistration.motherRegNo,
+                            motherIdNo: reregistration.motherIdNo,
+                            idNo: reregistration.idNo,
+                            nameMother: reregistration.nameMother,
+                            mobileNo: reregistration.mobileId,
+                            address: reregistration.address,
+                            religionCode: reregistration.religionCode,
+                            caste: reregistration.caste,
+                            anmId: reregistration.anmId,
+                            ashaId: reregistration.ashaId,
+                            nameFather: reregistration.nameFather,
+                            mobileRelatesTo: reregistration.mobileRelatesTo,
+                            weight: reregistration.weight.toString(),
+                            mobileId: reregistration.mobileId,
+                            childAadharNo: reregistration.childAadharNo,
+                            birthCertificateNo: reregistration
+                                .birthCertificateNo,
+                            birthDate: reregistration.birthDate,
+                            birthPlace: reregistration.birthPlace,
+                            createdOn: reregistration.createdOn,
+                            id_: reregistration.idNo,
+                            deleteMother: reregistration.deleteMother,
+                            entryType: reregistration.entryType,
+                            caseNo: reregistration.caseNo,
+                            hbigDate: reregistration.hbigDate,
+                          );
+                        }
+                      } catch (e) {
+                        if (kDebugMode) {
+                          print('Error processing delivery: $e');
                         }
                       }
-
-                      if (childidPresent) {
-                        await db.serverBirthReg(
-                          sNo: reregistration.registrationNo,
-                          stateCode: reregistration.stateCode,
-                          districtCode: reregistration.districtCode,
-                          ruralUrban: reregistration.ruralUrban,
-                          healthBlockCode: reregistration.healthBlockCode,
-                          talukaCode: reregistration.talukaCode,
-                          healthFacilityType: reregistration.healthFacilityType,
-                          healthFacilityCode: reregistration.healthFacilityCode,
-                          healthSubFacilityCode: reregistration.healthSubFacilityCode,
-                          villageCode: reregistration.villageCode,
-                          registrationNo: reregistration.registrationNo,
-                          financialYr: reregistration.financialYr,
-                          financialYear: reregistration.financialYear,
-                          registerSrNo: reregistration.registerSrno,
-                          registrationDate: registrationDate[0],
-                          nameChild: childName,
-                          gender: reregistration.gender,
-                          motherRegNo: reregistration.motherRegNo,
-                          motherIdNo: reregistration.motherIdNo,
-                          idNo: reregistration.idNo,
-                          nameMother: reregistration.nameMother,
-                          mobileNo: reregistration.mobileNo,
-                          address: reregistration.address,
-                          religionCode: reregistration.religionCode,
-                          caste: reregistration.caste,
-                          anmId: reregistration.anmId,
-                          ashaId: reregistration.ashaId,
-                          nameFather: reregistration.nameFather,
-                          mobileRelatesTo: reregistration.mobileRelatesTo,
-                          weight: reregistration.weight.toString(),
-                          mobileId: reregistration.mobileId,
-                          childAadharNo: reregistration.childAadharNo,
-                          birthCertificateNo: reregistration.birthCertificateNo,
-                          birthDate: birthDate[0],
-                          birthPlace: reregistration.birthPlace,
-                          createdOn: createdOnDate[0],
-                          deleteMother: reregistration.deleteMother,
-                          hbigDate: hbigDateNew,
-                        );
-                      }
-                      else {
-                        await db.insertBirthReg(
-                          sNo: reregistration.registrationNo,
-                          stateCode: reregistration.stateCode,
-                          districtCode: reregistration.districtCode,
-                          ruralUrban: reregistration.ruralUrban,
-                          healthBlockCode: reregistration.healthBlockCode,
-                          talukaCode: reregistration.talukaCode,
-                          healthFacilityType: reregistration.healthFacilityType,
-                          healthFaciltyCode: reregistration.healthFacilityCode,
-                          healthSubFacilityCode: reregistration.healthSubFacilityCode,
-                          villageCode: reregistration.villageCode,
-                          registrationNo: reregistration.registrationNo,
-                          financialYr: reregistration.financialYr,
-                          registerSrno: reregistration.registerSrno,
-                          registrationDate: reregistration.registrationDate,
-                          nameChild: reregistration.nameChild,
-                          gender: reregistration.gender,
-                          motherRegNo: reregistration.motherRegNo,
-                          motherIdNo: reregistration.motherIdNo,
-                          idNo: reregistration.idNo,
-                          nameMother: reregistration.nameMother,
-                          mobileNo: reregistration.mobileId,
-                          address: reregistration.address,
-                          religionCode: reregistration.religionCode,
-                          caste: reregistration.caste,
-                          anmId: reregistration.anmId,
-                          ashaId: reregistration.ashaId,
-                          nameFather: reregistration.nameFather,
-                          mobileRelatesTo: reregistration.mobileRelatesTo,
-                          weight: reregistration.weight.toString(),
-                          mobileId: reregistration.mobileId,
-                          childAadharNo: reregistration.childAadharNo,
-                          birthCertificateNo: reregistration.birthCertificateNo,
-                          birthDate: reregistration.birthDate,
-                          birthPlace: reregistration.birthPlace,
-                          createdOn: reregistration.createdOn,
-                          id_: reregistration.idNo,
-                          deleteMother: reregistration.deleteMother,
-                          entryType: reregistration.entryType,
-                          caseNo: reregistration.caseNo,
-                          hbigDate: reregistration.hbigDate
-                        );
-                      }
-                    } catch (e) {
-                      if (kDebugMode) {
-                        print('Error processing delivery: $e');
-                      }
                     }
+                    currentCount++;
+                  });
+                  // check if more pages
+                } else {
+                  // morePages = false;
+                  errorMessage = data.message?.msg;
+                  if (errorMessage == "No Data Found") {
+                    pageSizeCount = 0; // nothing more to fetch for this village
+                  } else {
+                    throw Exception(
+                        errorMessage ?? 'Unexpected server response');
                   }
-                  currentCount++;
-                });
-                // check if more pages
-              } else {
-                // morePages = false;
-                errorMessage = data.message!.msg;
+                }
               }
-            } else if (response.statusCode == 500 ||
+            }
+             else if (response.statusCode == 500 ||
                 response.statusCode == 522 ||
                 response.statusCode == 525) {
               AppUtils.pncRecallStatus = pageIndex - 1;
               CommonDialogBox.showAlertDialog(
                 message: 'Facing connection issue',
               );
+              throw Exception('Facing connection issue');
             } else if (response.statusCode == 401) {
               CommonDialogBox.showAlertDialog(
                 message: "Session expired. Please login again.",
               );
               AppUtils.pncRecallStatus = pageIndex - 1;
               errorMessage = "401";
-              return;
+              throw Exception("401");
             } else {
               AppUtils.pncRecallStatus = pageIndex - 1;
               // morePages = false;
               errorMessage = "Error ${response.statusCode}";
+              throw Exception(errorMessage!);
             }
           } catch (e, stack) {
             AppLogger.d('exception: $e');
             AppLogger.d('stack: $stack');
             AppUtils.pncRecallStatus = pageIndex - 1;
             // morePages = false;
-            errorMessage = e.toString();
+            errorMessage = e.toString().replaceFirst('Exception: ', '');
+            try {
+              await handleECReg(
+                errorECReg: errorMessage,
+                messageEC: messageEC,
+                hitCount: 1,
+              );
+            } catch (_) {}
+            rethrow; // stop here, never move on to the next page/village
           }
         } while (pageIndex <= pageSizeCount);
 
@@ -376,10 +429,10 @@ class GetChildRegService implements BaseService {
       AppLogger.d('exception:outer $e', tag: name);
       AppLogger.d('stack: $stack', tag: name);
 
-      // errorMessage = e.toString();
+      rethrow; // fail the step so the coordinator stops and can resume
     }
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   List<String> safeSplit(String? value) {
@@ -547,5 +600,10 @@ class GetChildRegService implements BaseService {
       "page_Size": pageSize,
       "mode": "$mode",
     };
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

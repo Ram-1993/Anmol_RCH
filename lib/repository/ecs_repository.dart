@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:path/path.dart';
 import '../db_helper/app_database.dart';
 
 class EcsRepository {
@@ -309,18 +308,18 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
         "subCenterName": row.data['subCenterName'] ?? '',
       };
     }).toList();
-    print("SubCenter List: $result"); // ✅ print
+
     return result; // ✅ return the list
   }
 
-/*  Future<List<Map<String, dynamic>>> getAllVillageNamesECS(
+  /*Future<List<Map<String, dynamic>>> getAllVillageNames(
       String subCenterCode,
       ) async {
     final query = await db
         .customSelect(
       '''
         SELECT _id, village_name, village_code, sub_center_code, sub_center_name
-        FROM village_dets
+        FROM village_dets 
         WHERE sub_center_code = ?
         ''',
       variables: [Variable.withString(subCenterCode)],
@@ -340,7 +339,7 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
 
   Future<List<Map<String, dynamic>>> getAllVillageNames(String? subCenterCode, bool allFlag) async {
     debugPrint("subCenterCode passed: $subCenterCode");
-
+    // If subCenterCode is null, empty, or "0", return only the default row
     if (subCenterCode == null || subCenterCode.trim().isEmpty || subCenterCode == "0") {
       return [
         {
@@ -352,29 +351,31 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
       ];
     }
 
-    final query = await db.customSelect(
-      '''
-    SELECT _id, village_name, village_code, sub_center_code, sub_center_name
-    FROM village_dets
-    WHERE sub_center_code = ?
-    AND village_name != 'MCTS'
-    ''',
+    // Otherwise, load villages for the given subCenterCode
+    final query = await db
+        .customSelect(
+      'SELECT _id, village_name, village_code, sub_center_code ,sub_center_name FROM village_dets where sub_center_code = ?',
       variables: [Variable.withString(subCenterCode)],
       readsFrom: {db.villageDets},
     ).get();
 
     final result = query.map((row) {
-      final data = row.data;
-
+      debugPrint('village_name: ${row.data['village_name']}');
+      debugPrint('village_code: ${row.data['village_code']}');
+      debugPrint('sub_center_code: ${row.data['sub_center_code']}');
+      debugPrint('sub_center_name: ${row.data['sub_center_name']}');
       return {
-        "villageName": data['village_name']?.toString() ?? '',
-        "villageCode": data['village_code']?.toString() ?? '',
-        "subCenterCode": data['sub_center_code']?.toString() ?? '',
-        "subCenterName": data['sub_center_name']?.toString() ?? '',
+        "villageName": row.data['village_name'] as String,
+        "villageCode": row.data['village_code'] as String,
+        "subCenterCode": row.data['sub_center_code'] as String,
+        "subCenterName": row.data['sub_center_name'] as String,
       };
     }).toList();
 
-    if (allFlag) {
+    debugPrint('allFlag village: $allFlag');
+
+    if(allFlag) {
+      // Insert "All" at index 0
       result.insert(0, {
         "villageName": "All",
         "villageCode": "0",
@@ -823,8 +824,6 @@ SELECT p.sent,e.* from preg_reg e LEFT OUTER JOIN pend_web_nic p ON e._id=p.mobi
     }
 
     if (villageCode != null && villageCode.isNotEmpty && villageCode != '0') {
-
-
       query.write(' AND e.village = ?');
       variables.add(Variable.withString(villageCode));
     }

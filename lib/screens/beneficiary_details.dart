@@ -1,10 +1,10 @@
 import 'package:anmol/utils/app_colors.dart';
 import 'package:anmol/utils/app_styles.dart';
 import 'package:anmol/utils/app_utils.dart';
-import 'package:anmol/utils/profile_images.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
+
 import 'package:easy_localization/easy_localization.dart';
 
 /// Created By Nawab Singh Koli

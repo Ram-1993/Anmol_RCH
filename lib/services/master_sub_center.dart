@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:anmol/models/get_master_village_pojo.dart';
 import 'package:anmol/models/get_master_village_res_pojo.dart';
 
@@ -26,19 +27,23 @@ class MasterSubCenterService implements BaseService {
   MasterSubCenterService(this.dioClient, this.db);
 
   @override
-  String get name => "HEALTH_SUBFACILITY";
+  String get name => 'loading_master_data'.tr();
 
   @override
   int innerCount = 0; // NHM API has no inner loop, can be 1
 
   int restSubFacilityData = 0;
 
+  // old sub-centres are cleared once per run (not once per facility call)
+  bool _cleared = false;
+
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     // NHM API usually has no inner loop, so just one call
+    _cleared = false;
 
     final dat = await db.getVillageDetails1();
 
@@ -57,11 +62,11 @@ class MasterSubCenterService implements BaseService {
         print('Processing facility code: $facilityCode');
       }
 
-      fetchMasterSubCenterDetails(districtCode, facilityCode);
+      await fetchMasterSubCenterDetails(districtCode, facilityCode);
     }
 
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   /// Fetch NHM details from API
@@ -91,7 +96,6 @@ class MasterSubCenterService implements BaseService {
 
     dioClient.dio.options.headers = {
       'Content-Type': 'application/json',
-      'Connection': 'close',
     };
     final response = await dioClient.dio.post(
       '${dotenv.env['HEALTH_SUBFACILITY']}',
@@ -104,7 +108,7 @@ class MasterSubCenterService implements BaseService {
     );
     // Assuming response.data['data'] is a list of NHM records
     AppLogger.d('Decrypted::DATA ${response.data}',tag: name);
-    final decryptedResponse = AESUtil.getDecryptString(
+    final decryptedResponse = await AESUtil.decryptAsync(
       response.data['response'],
     );
 
@@ -130,17 +134,16 @@ class MasterSubCenterService implements BaseService {
 
       AppLogger.d('Decrypted:: $decryptedResponse', tag: name);
 
-      final jsonData = jsonDecode(decryptedResponse);
+      final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
       final getMasterSubFacilityResponsePojo =
           GetMasterSubFacilityResPojo.fromJson(jsonData);
-      var restVillageData = 0;
       if (getMasterSubFacilityResponsePojo.statusCode == '101') {
         try {
-          if (restVillageData == 0 &&
+          if (!_cleared &&
               getMasterSubFacilityResponsePojo.data.isNotEmpty) {
             await db.deleteMasterSubCenter(); // custom function to clear old villages
-            restVillageData++;
+            _cleared = true;
           }
 
           for (final detail in getMasterSubFacilityResponsePojo.data) {
@@ -158,19 +161,28 @@ class MasterSubCenterService implements BaseService {
             print('Error parsing master sub center details: $e');
             print('Stack: subCenter $stack');
           }
+          rethrow; // data not saved -> fail the step
         }
       } else {
         errorMessage = getMasterSubFacilityResponsePojo.message;
         AppLogger.e('Error:Message $errorMessage',tag: name);
+        throw Exception(errorMessage ?? 'Server returned an error');
       }
     } else if (response.statusCode == 500 ||
         response.statusCode == 522 ||
         response.statusCode == 525) {
       CommonDialogBox.showAlertDialog(message: 'Facing connection issue');
+      throw Exception('Facing connection issue');
     } else {
       errorMessage =
           'Server down'; // Equivalent of getString(R.string.server_down)
       CommonDialogBox.showAlertDialog(message: errorMessage!);
+      throw Exception(errorMessage);
     }
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

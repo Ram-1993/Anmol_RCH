@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:anmol/models/get_nhm_response_pojo.dart';
 import 'package:dio/dio.dart';
 
@@ -8,11 +9,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';
 import '../models/get_immu_master_pojo.dart';
-import '../models/get_master_block_pojo.dart';
-import '../models/get_master_block_res_pojo.dart';
-import '../models/get_master_facility_pojo.dart';
-import '../models/get_master_facility_res_pojo.dart';
-import '../models/get_nhm_pojo.dart';
+
 import '../models/immu_master_pojo.dart';
 import '../sharedprefrence/my_secure_preferances.dart';
 import '../sync/base_service.dart';
@@ -28,7 +25,7 @@ class ImmuMasterService implements BaseService {
   ImmuMasterService(this.dioClient, this.db);
 
   @override
-  String get name => "IMMUNIZATION";
+  String get name => 'loading_immu_master_data'.tr();
 
   @override
   int innerCount = 0; // HEALTH_BLOCK API has no inner loop, can be 1
@@ -36,11 +33,11 @@ class ImmuMasterService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     await fetchImmuMaster();
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   /// Fetch NHM details from API
@@ -59,7 +56,6 @@ class ImmuMasterService implements BaseService {
 
     dioClient.dio.options.headers = {
       'Content-Type': 'application/json',
-      'Connection': 'close',
     };
     final response = await dioClient.dio.post(
       '${dotenv.env['IMMUNIZATION']}',
@@ -72,7 +68,7 @@ class ImmuMasterService implements BaseService {
     );
     // Assuming response.data['data'] is a list of NHM records
     AppLogger.d('Decrypted::DATA1 ${response.data}', tag: name);
-    final decryptedResponse = AESUtil.getDecryptString(
+    final decryptedResponse = await AESUtil.decryptAsync(
       response.data['response'],
     );
 
@@ -96,7 +92,7 @@ class ImmuMasterService implements BaseService {
       }
       AppLogger.d('Decrypted:: $decryptedResponse', tag: name);
 
-      final jsonData = jsonDecode(decryptedResponse);
+      final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
       AppLogger.d('Decrypted::jsonData $jsonData', tag: name);
 
@@ -129,19 +125,28 @@ class ImmuMasterService implements BaseService {
             print('Error parsing NHM details: $e');
             print('stack: $stack');
           }
+          rethrow; // data not saved -> fail the step
         }
       } else {
         errorMessage = getImmuMasterResponsePojo.message;
         AppLogger.e('Error:Message $errorMessage', tag: name);
+        throw Exception(errorMessage ?? 'Server returned an error');
       }
     } else if (response.statusCode == 500 ||
         response.statusCode == 522 ||
         response.statusCode == 525) {
       CommonDialogBox.showAlertDialog(message: 'Facing connection issue');
+      throw Exception('Facing connection issue');
     } else {
       errorMessage =
           'Server down'; // Equivalent of getString(R.string.server_down)
       CommonDialogBox.showAlertDialog(message: errorMessage!);
+      throw Exception(errorMessage);
     }
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

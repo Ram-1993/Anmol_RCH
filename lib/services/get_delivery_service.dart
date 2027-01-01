@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -23,7 +24,8 @@ class GetDeliveryService implements BaseService {
   GetDeliveryService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_BY_MODE";
+  String get name => 'lb_ma_ldd'.tr();
+  String get tag => "GET_BY_MODE";
 
   String? errorMessage;
   String? messageEC;
@@ -40,7 +42,7 @@ class GetDeliveryService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     try {
     final DateTime now = DateTime.now();
@@ -83,6 +85,10 @@ class GetDeliveryService implements BaseService {
       AppLogger.e('villageCount:121 $villageCount', tag: name);
 
       int pageIndex = AppUtils.deliveryRecallStatus;
+
+      pageSizeCount = 0.0;
+
+      errorMessage = null;
 
       final anmId = await MySecurePreferences.readString('AnmId');
       final stateCode = await MySecurePreferences.readString(
@@ -135,10 +141,9 @@ class GetDeliveryService implements BaseService {
 
           dioClient.dio.options.headers = {
             'Content-Type': 'application/json',
-            'Connection': 'close',
           };
 
-          final decryptedResponse = AESUtil.getDecryptString(
+          final decryptedResponse = await AESUtil.decryptAsync(
             response.data['response'],
           );
 
@@ -147,7 +152,7 @@ class GetDeliveryService implements BaseService {
               try {
                 db.insertServerResponse(
                   url: dotenv.env['API_BASE_URL']! + dotenv.env['GET_BY_MODE']!,
-                  envelope: '',
+                  envelope: innerCount.toString(),
                   id: '',
                   pwd: '',
                   requestData: requestPojo.toJson().toString(),
@@ -161,7 +166,7 @@ class GetDeliveryService implements BaseService {
               }
             }
 
-            final jsonData = jsonDecode(decryptedResponse);
+            final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
             final data = DeliveryResponsePojo.fromJson(jsonData);
 
@@ -174,9 +179,7 @@ class GetDeliveryService implements BaseService {
               pageSizeCount = pageSize;
               await db.transaction(() async {
                 for (var motherDelivery in data.data!.motherDelivery) {
-                  final int caseNo1;
                   final String id;
-                  final String ecId;
                   // Call the Drift method
                   final recordsList = await db.getBeneficiaryIdANCNew(
                     motherDelivery.registrationNo, // Flutter getter style
@@ -184,9 +187,8 @@ class GetDeliveryService implements BaseService {
                   );
 
                   if (recordsList.isNotEmpty) {
-                    caseNo1 = int.parse(recordsList[0]);
+                    int.parse(recordsList[0]);
                     id = recordsList[1];
-                    ecId = recordsList[2];
 
                     // You can use caseNo1, _id, ecId here
                   } else {
@@ -336,30 +338,45 @@ class GetDeliveryService implements BaseService {
             else {
               // morePages = false;
               errorMessage = data.message?.msg;
+              if (errorMessage == "No Data Found") {
+                pageSizeCount = 0; // nothing more to fetch for this village
+              } else {
+                throw Exception(errorMessage ?? 'Unexpected server response');
+              }
             }
           } else if (response.statusCode == 500 ||
               response.statusCode == 522 ||
               response.statusCode == 525) {
             AppUtils.deliveryRecallStatus = pageIndex - 1;
             CommonDialogBox.showAlertDialog(message: 'Facing connection issue');
+            throw Exception('Facing connection issue');
           } else if (response.statusCode == 401) {
             CommonDialogBox.showAlertDialog(
               message: "Session expired. Please login again.",
             );
             AppUtils.deliveryRecallStatus = pageIndex - 1;
             errorMessage = "401";
-            return;
+            throw Exception("401");
           } else {
             AppUtils.deliveryRecallStatus = pageIndex - 1;
             // morePages = false;
             errorMessage = "Error ${response.statusCode}";
+            throw Exception(errorMessage!);
           }
         } catch (e, stack) {
           AppLogger.d('exception: $e');
           AppLogger.d('stack: $stack');
           AppUtils.deliveryRecallStatus = pageIndex - 1;
           // morePages = false;
-          errorMessage = e.toString();
+          errorMessage = e.toString().replaceFirst('Exception: ', '');
+          try {
+            await handleECReg(
+              errorECReg: errorMessage,
+              messageEC: messageEC,
+              hitCount: 1,
+            );
+          } catch (_) {}
+          rethrow; // stop here, never move on to the next page/village
         }
       } while (pageIndex <= pageSizeCount);
 
@@ -379,10 +396,10 @@ class GetDeliveryService implements BaseService {
       AppLogger.d('exception:outer $e',tag: name);
       AppLogger.d('stack: $stack', tag: name);
 
-      // errorMessage = e.toString();
+      rethrow; // fail the step so the coordinator stops and can resume
     }
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   Future<void> handleECReg({
@@ -502,5 +519,10 @@ class GetDeliveryService implements BaseService {
       "page_Size": pageSize,
       "mode": "$mode",
     };
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

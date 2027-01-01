@@ -67,8 +67,7 @@ class _HeaderState extends ConsumerState<HeaderEc> {
                   const SizedBox(height: 2),
                   Text(
                     ecsProvider.anmDetails.isNotEmpty &&
-                        (ecsProvider.anmDetails.first.ANM_ID.isNotEmpty ??
-                            false)
+                        (ecsProvider.anmDetails.first.ANM_ID.isNotEmpty)
                         ? "${ecsProvider.anmDetails.first.ANM_ID} | v5.0.20"
                         : "No ANM ID | v5.0.20",
                     style: AppStyles.drawerTextStyle.copyWith(

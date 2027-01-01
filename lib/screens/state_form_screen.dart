@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'dart:math';
+
 
 import 'package:anmol/models/generate_mobile_otp_response_pojo.dart';
-import 'package:anmol/repository/api_repository.dart';
+
 import 'package:anmol/sharedprefrence/my_secure_preferances.dart';
 
 import 'package:anmol/utils/app_logger.dart';
@@ -16,21 +16,18 @@ import '../db_helper/app_database.dart';
 
 import '../models/generate_mobile_otp_request_pojo.dart';
 import '../models/get_anm_auth_req_pojo.dart';
-import '../models/get_nhm_pojo.dart';
-import '../models/get_nhm_response_pojo.dart';
+
 import '../models/request_pojo.dart';
 import '../models/verify_mobile_otp_request_pojo .dart';
 import '../models/verify_mobile_otp_response_pojo.dart';
-import '../repository/state_repository.dart';
+
 import '../repository/user_repository.dart';
 import '../sync/sync_progress_screen.dart';
 import '../sync/syncnotifer_provider.dart';
 import '../utils/aes_util.dart';
 import '../utils/app_utils.dart';
 import '../utils/custom_progress_dialog.dart';
-import '../utils/progress_dialog_screen.dart';
-import '../utils/provider.dart';
-import '../utils/start_api_process.dart';
+
 import '../utils/sync_state.dart';
 
 
@@ -253,10 +250,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
       // ref.read(loadingProvider.notifier).state = true;
 
       //get health provider mobile
-      final response = await userRepo.getHealthProviderMobile(
-        requestPojo,
-        RequestType.ANM_AUTH_STATUS,
-      );
+      final response = await userRepo.getHealthProviderMobile(requestPojo, RequestType.ANM_AUTH_STATUS,);
 
       if (response.status && response.data.isNotEmpty) {
         final status = response.data[0].status;
@@ -420,8 +414,6 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
           // // await syncNotifier.startSync(startStep: lastStep);
           // await syncNotifier.startSync(context, ref, startStep: lastStep);
 
-
-
           break;
 
         case 'OTP Expired':
@@ -453,11 +445,7 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
     }
   }
 
-  Future<VerifyMobileOtpResponsePojo?> verifyOtp(
-    String anmId,
-    String mobile,
-    String otp,
-  ) async {
+  Future<VerifyMobileOtpResponsePojo?> verifyOtp(String anmId, String mobile, String otp) async {
     final int timeMillis = DateTime.now().millisecondsSinceEpoch;
 
     final requestPojo = RequestPojo(
@@ -494,161 +482,6 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
     return VerifyMobileOtpResponsePojo.fromJson(responseData);
   }
 
-  // Future<GetNhmResponsePojo?> fetchAnmHierarchy(String anmId, String stateCode) async {
-  //   final int timeMillis = DateTime.now().millisecondsSinceEpoch;
-  //
-  //   final requestPojo = RequestPojo(keel: AESUtil.generateInput(timeMillis.toString(),
-  //                                   jsonEncode(GetNHMPojo(anmId: anmId, stateCode: stateCode,
-  //                                   timeStamp: '').toJson())),
-  //                                   deel: AESUtil.getDeelHashKey(timeMillis.toString()));
-  //
-  //  // AppLogger.d('Request:: $requestPojo');
-  //
-  //   final response = await userRepo.anmHierarchy(
-  //     requestPojo,
-  //     selectedStateCode.toString(),
-  //     RequestType.GetNHMdetail,
-  //   );
-  //
-  //   AppLogger.d("response:: ${response?.response}");
-  //   final encryptedResponse = response?.response;
-  //
-  //   if (encryptedResponse == null) {
-  //     throw Exception("ANM Hierarchy encrypted response is null or empty");
-  //   }
-  //
-  //   final decryptedJson = AESUtil.getDecryptString(encryptedResponse.toString());
-  //   if (decryptedJson.isEmpty) throw Exception("Decryption failed");
-  //
-  //   final Map<String, dynamic> responseData = jsonDecode(decryptedJson);
-  //   AppLogger.d("ANM Hierarchy Response: $responseData");
-  //
-  //   final result = GetNhmResponsePojo.fromJson(responseData);
-  //   AppLogger.d('ANM Hierarchy: $result');
-  //   return null;
-  // }
-
-  // Future<void> otpVerification(String anmId, String mobile, String otp) async {
-  //   // opt verify api
-  //
-  //   // raise request for otp verification
-  //   final int timeMillis = DateTime.now().millisecondsSinceEpoch;
-  //
-  //   final verifyMobileOtpRequestPojo = VerifyMobileOtpRequestPojo(
-  //     mobileNo: mobile,
-  //     userId: int.parse(anmId),
-  //     otpCode: otp,
-  //   );
-  //
-  //   final String jsonPayload = jsonEncode(verifyMobileOtpRequestPojo.toJson());
-  //   final String keel = AESUtil.generateInput(
-  //     timeMillis.toString(),
-  //     jsonPayload,
-  //   );
-  //   final String deel = AESUtil.getDeelHashKey(timeMillis.toString());
-  //   final requestPojo = RequestPojo(keel: keel, deel: deel);
-  //
-  //   // opt verification response
-  //   final response = await userRepo.verifyMobileOtp(
-  //     requestPojo,
-  //     selectedStateCode.toString(),
-  //     RequestType.VERIFY_OTP,
-  //   );
-  //
-  //   final encryptedResponse = response?.response;
-  //
-  //   if (encryptedResponse == null || encryptedResponse.toString().isEmpty) {
-  //     throw Exception("Encrypted response is null or empty");
-  //   }
-  //
-  //   final decryptedJsonString = AESUtil.getDecryptString(encryptedResponse);
-  //
-  //   if (decryptedJsonString.isEmpty) {
-  //     throw Exception("Decryption failed or returned empty data");
-  //   }
-  //
-  //   // Step 3: Convert decrypted JSON string into Map
-  //   final Map<String, dynamic> responseData = jsonDecode(decryptedJsonString);
-  //
-  //   AppLogger.d("Decrypted Data:otpagain $responseData");
-  //
-  //   final result = VerifyMobileOtpResponsePojo.fromJson(responseData);
-  //
-  //   final String status = result.status.toString();
-  //   final String? statusCode = result.statusCode;
-  //   final String? message = result.data?.message;
-  //   final String? validation = result.validation?.toString();
-  //
-  //   AppLogger.d('status::101 $status');
-  //   AppLogger.d('statusCode::message $message');
-  //   AppLogger.d('statusCode::101 $statusCode');
-  //   AppLogger.d('validation::111 $validation');
-  //
-  //   // Navigator.of(context).pop();
-  //
-  //   // Future.delayed(Duration(milliseconds: 100), () {
-  //   _showErrorDialog(message.toString());
-  //   // });
-  //   if (message == 'OTP Matched') {
-  //     Navigator.pop(context);
-  //     // await MySecurePreferences.writeBoolean(isLoggedIn, true);
-  //     //  show pop up for ANMHierarchy
-  //
-  //     final int timeMillis = DateTime.now().millisecondsSinceEpoch;
-  //
-  //     final getNHMPojo = GetNHMPojo(
-  //       anmId: anmId,
-  //       stateCode: otp,
-  //       timeStamp: '',
-  //     );
-  //
-  //     final String jsonPayload = jsonEncode(getNHMPojo.toJson());
-  //     final String keel = AESUtil.generateInput(
-  //       timeMillis.toString(),
-  //       jsonPayload,
-  //     );
-  //     final String deel = AESUtil.getDeelHashKey(timeMillis.toString());
-  //     final requestPojo = RequestPojo(keel: keel, deel: deel);
-  //
-  //     // ANMHierarchy response
-  //     final encryptedResponse = await userRepo.anmHierarchy(
-  //       requestPojo,
-  //       selectedStateCode.toString(),
-  //       RequestType.GetNHMdetail,
-  //     );
-  //
-  //     if (encryptedResponse == null || encryptedResponse.toString().isEmpty) {
-  //       throw Exception("Encrypted response is null or empty");
-  //     }
-  //
-  //     final decryptedJsonString = AESUtil.getDecryptString(
-  //       encryptedResponse.toString(),
-  //     );
-  //
-  //     if (decryptedJsonString.isEmpty) {
-  //       throw Exception("Decryption failed or returned empty data");
-  //     }
-  //
-  //     // Step 3: Convert decrypted JSON string into Map
-  //     final Map<String, dynamic> responseData = jsonDecode(decryptedJsonString);
-  //
-  //     AppLogger.d("Decrypted Data:otpagain $responseData");
-  //
-  //     final result = GetNhmResponsePojo.fromJson(responseData);
-  //
-  //     AppLogger.d('ANM Hirarchy: $result');
-  //   }
-  //
-  //   if (message == 'OTP Expired') {
-  //     setState(() {
-  //       showOtpField = false;
-  //       otpController.clear();
-  //     });
-  //   }
-  //
-  //   //
-  // }
-
   void _showErrorDialog(String message) {
 
     CustomProgressDialog.showSafeDialog(
@@ -667,8 +500,6 @@ class _StateFormWidgetState extends ConsumerState<StateFormWidget> {
     );
 
   }
-
-
 
 
   void showGlobalSnackBar(BuildContext context, String message) {

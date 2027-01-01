@@ -6,7 +6,6 @@ import '../models/ipnc_response_pojo.dart';
 import '../sync/base_service.dart';
 import '../utils/app_logger.dart';
 
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -14,7 +13,7 @@ import '../models/request_pojo.dart';
 import '../sharedprefrence/my_secure_preferances.dart';
 
 import '../utils/aes_util.dart';
-
+import 'package:easy_localization/easy_localization.dart';
 import '../utils/app_utils.dart';
 import '../utils/common_class_db.dart';
 import '../utils/common_dialog_box.dart';
@@ -27,7 +26,9 @@ class GetChildPncService implements BaseService {
   GetChildPncService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_BY_MODE";
+  String get name => 'lb_ma_lcpd'.tr();
+
+  String get tag => "GET_BY_MODE";
 
   String? errorChildPnc;
   String? messageEC;
@@ -42,7 +43,7 @@ class GetChildPncService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     try {
       final villageData = await getAllVillageList(db);
@@ -79,6 +80,10 @@ class GetChildPncService implements BaseService {
         AppLogger.e('villageCount:121 $villageCount', tag: name);
 
         int pageIndex = AppUtils.pncRecallStatus;
+
+        pageSizeCount = 0.0;
+
+        errorChildPnc = null;
 
         final anmId = await MySecurePreferences.readString('AnmId');
         final stateCode = await MySecurePreferences.readString(
@@ -131,10 +136,9 @@ class GetChildPncService implements BaseService {
 
             dioClient.dio.options.headers = {
               'Content-Type': 'application/json',
-              'Connection': 'close',
             };
 
-            final decryptedResponse = AESUtil.getDecryptString(
+            final decryptedResponse = await AESUtil.decryptAsync(
               response.data['response'],
             );
 
@@ -145,7 +149,7 @@ class GetChildPncService implements BaseService {
                     url:
                         dotenv.env['API_BASE_URL']! +
                         dotenv.env['GET_BY_MODE']!,
-                    envelope: '',
+                    envelope: innerCount.toString(),
                     id: '',
                     pwd: '',
                     requestData: requestPojo.toJson().toString(),
@@ -159,85 +163,132 @@ class GetChildPncService implements BaseService {
                 }
               }
 
-              final jsonData = jsonDecode(decryptedResponse);
+              final dynamic jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
-              final data = IPNCResponsePojo.fromJson(jsonData);
+              if (jsonData is! Map<String, dynamic>) {
+                throw const FormatException('Invalid API response format');
+              }
 
-              AppLogger.e('DATA:anc ${data.data!.infantPnc}', tag: name);
+              final dynamic messageJson = jsonData['message'];
 
-              if (data.message!.msg == "Data Found") {
-                int totalRecords = int.tryParse(data.result!.totalRecords) ?? 0;
-                int totalPageSize = int.tryParse(data.result!.count) ?? 1;
-                double pageSize = totalRecords / totalPageSize;
-                pageSizeCount = pageSize;
-                await db.transaction(() async {
-                  for (var infantPnc in data.data!.infantPnc) {
-                    final int caseNo1;
-                    final String id;
-                    final String ecId;
-                    final String infantNo;
-                    // Call the Drift method
-                    final recordsList = await db.getBeneficiaryIdANCNew(
-                      infantPnc.registrationNo, // Flutter getter style
-                      infantPnc.caseNo);
+              final String apiMessage = messageJson is Map
+                  ? (messageJson['msg']?.toString() ?? '')
+                  : '';
 
-                    if (recordsList.isNotEmpty) {
-                      caseNo1 = int.parse(recordsList[0]);
-                      id = recordsList[1];
-                      ecId = recordsList[2];
-                      infantNo = recordsList[3];
+              AppLogger.e('API message: $apiMessage', tag: name);
 
-                      // You can use caseNo1, _id, ecId here
-                    } else {
-                      continue; // skip this iteration
-                    }
+              if (apiMessage == 'No Data Found') {
+                errorChildPnc = 'No Data Found';
+                pageSizeCount = 0.0;
 
-                    try {
-                      List<String> pncDate = (infantPnc.pncDate.isEmpty)
-                          ? ['']
-                          : infantPnc.pncDate.split('T');
+                AppLogger.e(
+                  'No infant PNC records found for village: $villageCode',
+                  tag: name,
+                );
+              } else if (apiMessage == 'Data Found') {
+                final data = IPNCResponsePojo.fromJson(jsonData);
 
-                      await db.serverChildPnc(
-                        infantRegistration: infantPnc.registrationNo,
-                        infantDeath: infantPnc.infantDeath,
-                        pncNo: infantPnc.pncNo,
+                // Validate all required response fields before accessing them.
+                if (data.message == null ||
+                    data.data == null ||
+                    data.result == null) {
+                  throw const FormatException(
+                    'Incomplete API response: message, data, or result is null',
+                  );
+                }
+
+                final infantPncList = data.data!.infantPnc;
+                final totalRecords =
+                    int.tryParse(data.result!.totalRecords) ?? 0;
+                final totalPageSize = int.tryParse(data.result!.count) ?? 1;
+
+                AppLogger.e(
+                  'Infant PNC records: ${infantPncList.length}',
+                  tag: name,
+                );
+
+                pageSizeCount = totalPageSize > 0
+                    ? totalRecords / totalPageSize
+                    : 0.0;
+
+                AppLogger.e('DATA:anc ${data.data!.infantPnc}', tag: name);
+
+                if (data.message!.msg == "Data Found") {
+                  int totalRecords =
+                      int.tryParse(data.result!.totalRecords) ?? 0;
+                  int totalPageSize = int.tryParse(data.result!.count) ?? 1;
+                  double pageSize = totalRecords / totalPageSize;
+                  pageSizeCount = pageSize;
+                  await db.transaction(() async {
+                    for (var infantPnc in data.data!.infantPnc) {
+                      final String id;
+                      final String infantNo;
+                      // Call the Drift method
+                      final recordsList = await db.getBeneficiaryIdANCNew(
+                        infantPnc.registrationNo, // Flutter getter style
+                        infantPnc.caseNo,
                       );
 
-                      await db.updateInsertPncInfant(
-                        ashaId: infantPnc.ashaId,
-                        mobileId: id,
-                        villageCode: infantPnc.villageCode,
-                        anmId: infantPnc.anmId,
-                        rchId: infantPnc.registrationNo,
-                        childRchId: infantPnc.infantRegistration,
-                        pnc: infantPnc.pncType,
-                        pncVisit: infantPnc.pncNo,
-                        pncDate1: pncDate.toString(),
-                        bWeight: infantPnc.infantWeight,
-                        dangerSign1: infantPnc.dangerSignInfant,
-                        signOther: infantPnc.dangerSignInfantOther,
-                        refer1: infantPnc.referralFacilityInfant,
-                        referOther: infantPnc.referralLocationOtherInfant,
-                        infantDeath2: infantPnc.infantDeath,
-                        deathDate1: infantPnc.infantDeathDate,
-                        deathCause1: infantPnc.infantDeathReason,
-                        deathCOther: infantPnc.infantDeathReasonOther,
-                        placeDeath1: infantPnc.placeOfDeath,
-                        remark: infantPnc.remarks,
-                        infantNo: infantNo,
-                      );
-                    } catch (e) {
-                      if (kDebugMode) {
-                        print('Error processing delivery: $e');
+                      if (recordsList.isNotEmpty) {
+                        int.parse(recordsList[0]);
+                        id = recordsList[1];
+                        infantNo = recordsList[3];
+
+                        // You can use caseNo1, _id, ecId here
+                      } else {
+                        continue; // skip this iteration
+                      }
+
+                      try {
+                        List<String> pncDate = (infantPnc.pncDate.isEmpty)
+                            ? ['']
+                            : infantPnc.pncDate.split('T');
+
+                        await db.serverChildPnc(
+                          infantRegistration: infantPnc.registrationNo,
+                          infantDeath: infantPnc.infantDeath,
+                          pncNo: infantPnc.pncNo,
+                        );
+
+                        await db.updateInsertPncInfant(
+                          ashaId: infantPnc.ashaId,
+                          mobileId: id,
+                          villageCode: infantPnc.villageCode,
+                          anmId: infantPnc.anmId,
+                          rchId: infantPnc.registrationNo,
+                          childRchId: infantPnc.infantRegistration,
+                          pnc: infantPnc.pncType,
+                          pncVisit: infantPnc.pncNo,
+                          pncDate1: pncDate.toString(),
+                          bWeight: infantPnc.infantWeight,
+                          dangerSign1: infantPnc.dangerSignInfant,
+                          signOther: infantPnc.dangerSignInfantOther,
+                          refer1: infantPnc.referralFacilityInfant,
+                          referOther: infantPnc.referralLocationOtherInfant,
+                          infantDeath2: infantPnc.infantDeath,
+                          deathDate1: infantPnc.infantDeathDate,
+                          deathCause1: infantPnc.infantDeathReason,
+                          deathCOther: infantPnc.infantDeathReasonOther,
+                          placeDeath1: infantPnc.placeOfDeath,
+                          remark: infantPnc.remarks,
+                          infantNo: infantNo,
+                        );
+                      } catch (e) {
+                        if (kDebugMode) {
+                          print('Error processing delivery: $e');
+                        }
                       }
                     }
-                  }
-                  currentCount++;
-                });
-                // check if more pages
-              } else {
-                // morePages = false;
-                errorChildPnc = data.message?.msg;
+                    currentCount++;
+                  });
+                  // check if more pages
+                } else {
+                  errorChildPnc = apiMessage.isEmpty
+                      ? 'Unexpected server response'
+                      : apiMessage;
+
+                  throw Exception(errorChildPnc);
+                }
               }
             } else if (response.statusCode == 500 ||
                 response.statusCode == 522 ||
@@ -246,24 +297,34 @@ class GetChildPncService implements BaseService {
               CommonDialogBox.showAlertDialog(
                 message: 'Facing connection issue',
               );
+              throw Exception('Facing connection issue');
             } else if (response.statusCode == 401) {
               CommonDialogBox.showAlertDialog(
                 message: "Session expired. Please login again.",
               );
               AppUtils.pncRecallStatus = pageIndex - 1;
               errorChildPnc = "401";
-              return;
+              throw Exception("401");
             } else {
               AppUtils.pncRecallStatus = pageIndex - 1;
               // morePages = false;
               errorChildPnc = "Error ${response.statusCode}";
+              throw Exception(errorChildPnc!);
             }
           } catch (e, stack) {
             AppLogger.d('exception: $e');
             AppLogger.d('stack: $stack');
             AppUtils.pncRecallStatus = pageIndex - 1;
             // morePages = false;
-            errorChildPnc = e.toString();
+            errorChildPnc = e.toString().replaceFirst('Exception: ', '');
+            try {
+              await handleECReg(
+                errorECReg: errorChildPnc,
+                messageEC: messageEC,
+                hitCount: 1,
+              );
+            } catch (_) {}
+            rethrow; // stop here, never move on to the next page/village
           }
         } while (pageIndex <= pageSizeCount);
 
@@ -283,13 +344,11 @@ class GetChildPncService implements BaseService {
       AppLogger.d('exception:outer $e', tag: name);
       AppLogger.d('stack: $stack', tag: name);
 
-      // errorMessage = e.toString();
+      rethrow; // fail the step so the coordinator stops and can resume
     }
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
-
-
 
   String? cleanDate(String? input) {
     if (input == null ||
@@ -419,5 +478,10 @@ class GetChildPncService implements BaseService {
       "page_Size": pageSize,
       "mode": "$mode",
     };
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

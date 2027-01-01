@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:dio/dio.dart';
 
 import 'package:flutter/foundation.dart';
@@ -26,7 +27,7 @@ class GetVillageWiseRecordsService implements BaseService {
   GetVillageWiseRecordsService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_VILLAGEWISE_RECORD";
+  String get name => 'lb_ma_lvp'.tr();
 
   String? errorMessage = '';
 
@@ -36,7 +37,7 @@ class GetVillageWiseRecordsService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     AppLogger.e('execute:', tag: name);
 
@@ -53,6 +54,7 @@ class GetVillageWiseRecordsService implements BaseService {
     innerCount = villageData.villageCodes.length;
 
     final futures = <Future<void>>[];
+    final failures = <Object>[];
     // less then 50 village
     for (var i = 0; i < villageData.villageCodes.length; i++) {
       final subCenterCode = i < villageData.subCenterCodes.length
@@ -72,12 +74,22 @@ class GetVillageWiseRecordsService implements BaseService {
         ).catchError((e, stack) {
           AppLogger.e('Failed village $i: $e');
           AppLogger.e('stack: $stack');
-          return null; // continue others
+          failures.add(e); // remember it, other villages still finish
+          return null;
         }),
       );
     }
 
     await Future.wait(futures);
+
+    // any failed village fails the whole step (nothing is silently skipped)
+    if (failures.isNotEmpty) {
+      throw Exception(
+        'Village wise record failed for ${failures.length} of '
+        '${villageData.villageCodes.length} villages: ${failures.first}',
+      );
+    }
+    await onProgress(innerCount);
 
     /*more then 50 villages*/
     // const batchSize = 5;
@@ -255,7 +267,7 @@ class GetVillageWiseRecordsService implements BaseService {
     );
 
     AppLogger.d('Decrypted::DATA4 ${response.data}', tag: name);
-    final decryptedResponse = AESUtil.getDecryptString(
+    final decryptedResponse = await AESUtil.decryptAsync(
       response.data['response'],
     );
     AppLogger.d('Decrypted::4 $decryptedResponse', tag: name);
@@ -280,7 +292,7 @@ class GetVillageWiseRecordsService implements BaseService {
           }
         }
       }
-      final jsonData = jsonDecode(decryptedResponse);
+      final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
       final getVillageWiseRecordResPojo = GetVillageWiseRecordResPojo.fromJson(
         jsonData,
@@ -293,10 +305,13 @@ class GetVillageWiseRecordsService implements BaseService {
           final getVillageData = getVillageWiseRecordResPojo.data;
 
           final villageData = getVillageData!.records;
+          if (villageData == null || villageData.isEmpty) {
+            return; // nothing to update for this village
+          }
           // print('vieData details:     $villageData');
 
           List<String> createdOn =
-              (villageData!.first.createdOn?.isEmpty ?? true)
+              (villageData.first.createdOn?.isEmpty ?? true)
               ? [""]
               : villageData.first.createdOn!.split("T");
 
@@ -342,20 +357,29 @@ class GetVillageWiseRecordsService implements BaseService {
             print('Error parsing Village details: $e');
             print(stack);
           }
+          rethrow; // data not saved -> fail the step
         }
       } else {
         AppLogger.d('Decrypted::error $errorMessage', tag: name);
         errorMessage = getVillageWiseRecordResPojo.message;
+        throw Exception(errorMessage ?? 'Server returned an error');
       }
     } else if (response.statusCode == 500 ||
         response.statusCode == 522 ||
         response.statusCode == 525) {
       CommonDialogBox.showAlertDialog(message: 'Facing connection issue');
+      throw Exception('Facing connection issue');
     } else {
       errorMessage =
           'Server down'; // Equivalent of getString(R.string.server_down)
       CommonDialogBox.showAlertDialog(message: errorMessage!);
+      throw Exception(errorMessage);
     }
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 
 
@@ -382,8 +406,7 @@ class GetVillageWiseRecordsService implements BaseService {
   //
   //   dioClient.dio.options.headers = {
   //     'Content-Type': 'application/json',
-  //     'Connection': 'close',
-  //   };
+  //  //   };
   //   final response = await dioClient.dio.post(
   //     '${dotenv.env['GET_VILLAGEWISE_RECORD']}',
   //     data: requestBody,
@@ -395,12 +418,12 @@ class GetVillageWiseRecordsService implements BaseService {
   //   );
   //   // Assuming response.data['data'] is a list of NHM records
   //   AppLogger.d('Decrypted::DATA1 ${response.data}');
-  //   final decryptedResponse = AESUtil.getDecryptString(
+  //   final decryptedResponse = await AESUtil.decryptAsync(
   //     response.data['response'],
   //   );
   //   AppLogger.d('Decrypted:: $decryptedResponse');
   //
-  //   final jsonData = jsonDecode(decryptedResponse);
+  //   final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
   //
   //   try {
   //     final List<dynamic>? dataList = jsonData['data'];

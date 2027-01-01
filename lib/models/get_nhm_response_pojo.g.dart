@@ -21,36 +21,8 @@ Map<String, dynamic> _$GetNhmResponsePojoToJson(GetNhmResponsePojo instance) =>
       'status': instance.status,
       'status_code': instance.statusCode,
       'message': instance.message,
-      'data': instance.data.map((e) => e.toJson()).toList(),
+      'data': instance.data,
     };
-
-NhmDetail _$NhmDetailFromJson(Map<String, dynamic> json) => NhmDetail(
-      stateCode: (json['State_Code'] as num).toInt(),
-      StateName: json['StateName'] as String,
-      districtCode: (json['District_Code'] as num).toInt(),
-      districtNameEng: json['DIST_NAME_ENG'] as String,
-      District_MDDSCode: (json['District_MDDSCode'] as num).toInt(),
-      Rural_Urban: json['Rural_Urban'] as String,
-      HealthBlock_Code: (json['HealthBlock_Code'] as num).toInt(),
-      Block_Name_E: json['Block_Name_E'] as String,
-      HealthFacility_Type: (json['HealthFacility_Type'] as num).toInt(),
-      HealthFacilty_Code: (json['HealthFacilty_Code'] as num).toInt(),
-      PHC_NAME: json['PHC_NAME'] as String,
-      Taluka_Code: json['Taluka_Code'] as String,
-      Taluka_Name: json['Taluka_Name'] as String,
-      HealthSubFacility_Code: (json['HealthSubFacility_Code'] as num).toInt(),
-      SUBPHC_NAME_E: json['SUBPHC_NAME_E'] as String,
-      Village_Code: (json['Village_Code'] as num).toInt(),
-      Village_Name: json['Village_Name'] as String,
-      Name: json['Name'] as String,
-      Contact_No: json['Contact_No'] as String,
-      Aadhaar_No: (json['Aadhaar_No'] as num).toInt(),
-      HealthSubFacilityMapped: (json['HealthSubFacilityMapped'] as num).toInt(),
-      TotalVillageMapped: json['TotalVillageMapped'] as String,
-      type_id: (json['type_id'] as num).toInt(),
-      HPRID: json['HPRID'] as String?,
-      Gender: json['Gender'] as String,
-    );
 
 Map<String, dynamic> _$NhmDetailToJson(NhmDetail instance) => <String, dynamic>{
       'State_Code': instance.stateCode,
@@ -76,6 +48,7 @@ Map<String, dynamic> _$NhmDetailToJson(NhmDetail instance) => <String, dynamic>{
       'HealthSubFacilityMapped': instance.HealthSubFacilityMapped,
       'TotalVillageMapped': instance.TotalVillageMapped,
       'type_id': instance.type_id,
+      'message': instance.message,
       'HPRID': instance.HPRID,
       'Gender': instance.Gender,
     };

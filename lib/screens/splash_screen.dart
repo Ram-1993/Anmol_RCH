@@ -1,14 +1,17 @@
+import 'package:anmol/screens/dashboard.dart';
+import 'package:anmol/screens/setpindialog.dart';
 import 'package:anmol/screens/state_form_screen.dart';
 
 import 'package:anmol/utils/sync_state.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/network/native_config.dart';
 import '../sync/sync_progress_screen.dart';
 import '../sync/syncnotifer_provider.dart';
-
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -18,9 +21,35 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
+
+  Future<bool>? _loginStatusFuture;
+  bool _isHandlingLogin = false;
+
   @override
   void initState() {
     super.initState();
+
+    // Read login status in the background.
+    // This avoids starting the read after the button is clicked.
+    _loginStatusFuture = SyncState.isLoggedIn();
+
+    testNativeConnection();
+  }
+
+  Future<void> testNativeConnection() async {
+    try {
+      if (kDebugMode) {
+        print('Native X: ${NativeConfig.getX()}');
+        print('Native Y: ${NativeConfig.getY()}');
+        print('NAPIX URL: ${NativeConfig.getBaseRchUrl()}');
+        print('NAPIX shapin: ${NativeConfig.getSha256Pin()}');
+      }
+
+    } catch (e) {
+      if (kDebugMode) {
+        print('Native connection error: $e');
+      }
+    }
   }
 
   @override
@@ -51,97 +80,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       const SizedBox(width: 6),
                       _customButton(
                         text: 'anm_login'.tr(), // Default text
-                        onPressed: () async {
-                          // Navigator.pushNamed(context, "dashboard");
-
-                          final loggedIn = await SyncState.isLoggedIn();
-                          final syncState = ref.read(syncNotifierProvider);
-
-                          if (loggedIn) {
-                            // if (syncState.isSyncing) {
-                            //   // Sync is already running
-                            //   ScaffoldMessenger.of(context).showSnackBar(
-                            //     const SnackBar(content: Text("Sync is already in progress.")),
-                            //   );
-                            //   return;
-                            // }
-
-                            if (syncState.isCompleted=='1') {
-                              // Optional: Prevent starting again
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text("All APIs are already synced.")),
-                              );
-                              return;
-                            }
-
-                            // Start sync
-                            ref.read(syncNotifierProvider.notifier).startSync();
-
-                            // Show dialog for progress
-                            showDialog(
-                              context: context,
-                              barrierDismissible: false,
-                              builder: (_) => const SyncProgressDialog(),
-                            );
-                          }
-
-                          // if (loggedIn) {
-                          //
-                          //   ref.read(syncNotifierProvider.notifier).startSync();
-                          //   showDialog(
-                          //     context: context,
-                          //     barrierDismissible: false, // User cannot dismiss by tapping outside
-                          //     builder: (_) => const SyncProgressDialog(),
-                          //   );
-                            // Navigator.push(
-                            //   context,
-                            //   MaterialPageRoute(builder: (context) => SyncProgressScreen()),
-                            // );
-                            // final syncNotifier = ref.read(syncProvider(RequestType.GET_NHM_DETAIL).notifier);
-                            // final lastStep = await syncNotifier.getLastCompletedStep();
-                            // // await syncNotifier.startSync(startStep: lastStep);
-                            // await syncNotifier.startSync(context, ref, startStep: lastStep);
-                            // await syncNotifier.startSync(startStep: lastStep);
-
-                            // final lastStep = await SyncState.getLastStep();
-                            // final totalSteps = await SyncState.getTotalSteps();
-
-                            // if (lastStep < totalSteps) {
-                            //   // Change button label to Continue
-                            //   // final step = await SyncState.getProgress();
-                            //   await ref.read(userRepositoryProvider).startSyncProcess(startFromStep: totalSteps);
-                            //   // Navigator.push(
-                            //   //   context,
-                            //   //   MaterialPageRoute(
-                            //   //     builder: (_) => SyncResumeScreen(startFrom: lastStep),
-                            //   //   ),
-                            //   // );
-                            // }
-                            // else {
-                            //   // Sync completed → Go to home screen
-                            //   Navigator.pushReplacement(
-                            //     context,
-                            //     MaterialPageRoute(builder: (_) => HomeScreen()),
-                            //   );
-                            // }
-                          // }
-                          else {
-                            // Fresh OTP flow
-                            showDialog(
-                              context: context,
-                              barrierDismissible: false,
-                              builder: (context) => AlertDialog(
-                                backgroundColor: Color(0xFF7fa124),
-                                content: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 200,
-                                  ),
-                                  child: const StateFormWidget(),
-                                ),
-                              ),
-                            );
-                          }
-                        },
+                        onPressed: _handleAnmLogin,
                       ),
                     ],
                   ),
@@ -196,7 +135,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   ),
                 ),
                 isExpanded: true,
-                value: selected,
+                initialValue: selected,
                 items: const [
                   DropdownMenuItem(
                     value: Locale('en'),
@@ -262,11 +201,102 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         style: TextStyle(fontSize: 14),
       ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.white.withOpacity(0.9),
+        backgroundColor: Colors.white.withValues(alpha: 0.9),
         foregroundColor: Colors.black,
         fixedSize: const Size(160, 55),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
     );
   }
+
+
+
+  Future<void> _handleAnmLogin() async {
+    if (_isHandlingLogin || !mounted) return;
+
+    _isHandlingLogin = true;
+
+    try {
+      // Use the background-preloaded result on first click.
+      // Future clicks read the latest login status.
+      final loginFuture = _loginStatusFuture;
+      _loginStatusFuture = null;
+
+      final loggedIn = await (loginFuture ?? SyncState.isLoggedIn());
+
+      if (!mounted) return;
+
+      // 1. OTP Login
+      if (!loggedIn) {
+        await showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => AlertDialog(
+            backgroundColor: const Color(0xFF7fa124),
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 200),
+              child: const StateFormWidget(),
+            ),
+          ),
+        );
+
+        return;
+      }
+
+      // 2. Check FTD completion
+      final ftdCompleted = await SyncState.isFtdCompleted();
+
+      if (!mounted) return;
+
+      if (!ftdCompleted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => const SyncProgressDialog(),
+        );
+
+        await ref.read(syncNotifierProvider.notifier).startSync();
+        return;
+      }
+
+      // 3. Check PIN status
+      final pinSet = await SyncState.isPinSet();
+
+      if (!mounted) return;
+
+      if (!pinSet) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => const SetPinDialog(),
+        );
+
+        return;
+      }
+
+      // 4. Navigate to Dashboard
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => const Dashboard(),
+        ),
+            (route) => false,
+      );
+
+    } catch (e, stackTrace) {
+      debugPrint('ANM Login Error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to process login. Please try again.'),
+          ),
+        );
+      }
+    } finally {
+      _isHandlingLogin = false;
+    }
+  }
+
+
 }

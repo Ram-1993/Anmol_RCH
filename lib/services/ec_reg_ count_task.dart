@@ -232,4 +232,9 @@ class EcReqCountService implements BaseService {
         break;
     }
   }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
+  }
 }

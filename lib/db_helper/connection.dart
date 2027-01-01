@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/open.dart'; // For open.overrideFor
+import 'package:sqlite3/open.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 
@@ -53,6 +53,13 @@ LazyDatabase connect() {
       file,
       setup: (db) {
         db.execute("PRAGMA key = 'tjh951I9kFCbxxbY';");
+        // Performance: WAL + relaxed fsync make bulk sync inserts and
+        // concurrent UI reads much faster; still crash-safe in WAL mode.
+        db.execute('PRAGMA journal_mode = WAL;');
+        db.execute('PRAGMA synchronous = NORMAL;');
+        db.execute('PRAGMA temp_store = MEMORY;');
+        db.execute('PRAGMA cache_size = -16000;'); // ~16 MB page cache
+        db.execute('PRAGMA busy_timeout = 5000;');
         final version = db.select('PRAGMA cipher_version;').toList();
         if (kDebugMode) {
           print('✅ SQLCipher Active Version: $version');

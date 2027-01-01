@@ -1,6 +1,6 @@
 import 'package:anmol/utils/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+
 
 /// Created By Nawab Singh Koli
 class EctServicesList extends StatelessWidget {

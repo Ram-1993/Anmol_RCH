@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:anmol/models/get_urban_village_details_pojo.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
@@ -17,10 +19,14 @@ class GetAnmMappedWithSubCentreService implements BaseService {
   final DioClient dioClient;
   final AppDatabase db;
 
-  GetAnmMappedWithSubCentreService(this.dioClient, this.db);
+  /// Java runs VillageDetailsForUrban only when VillageDetails asks for it
+  /// (it is a condition, not a fixed step). Return false to skip this step.
+  final FutureOr<bool> Function()? shouldRun;
+
+  GetAnmMappedWithSubCentreService(this.dioClient, this.db, {this.shouldRun});
 
   @override
-  String get name => "GET_ANM_MAPPED_WITH_SUBCENTRE";
+  String get name => 'lb_ma_lvd'.tr();
 
   @override
   int innerCount = 0; // NHM API has no inner loop, can be 1
@@ -28,12 +34,17 @@ class GetAnmMappedWithSubCentreService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
+    if (shouldRun != null && !(await shouldRun!())) {
+      innerCount = 1;
+      await onProgress(1); // not needed for this ANM, mark as done
+      return;
+    }
     // NHM API usually has no inner loop, so just one call
     await fetchAnmMappedWithSubCentre();
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   /// Fetch NHM details from API
@@ -57,7 +68,6 @@ class GetAnmMappedWithSubCentreService implements BaseService {
 
     dioClient.dio.options.headers = {
       'Content-Type': 'application/json',
-      'Connection': 'close',
     };
     final response = await dioClient.dio.post(
       '${dotenv.env['GET_ANM_MAPPED_WITH_SUBCENTRE']}',
@@ -70,12 +80,12 @@ class GetAnmMappedWithSubCentreService implements BaseService {
     );
     // Assuming response.data['data'] is a list of NHM records
     AppLogger.d('Decrypted::DATA3 $response',tag: name);
-    final decryptedResponse = AESUtil.getDecryptString(
+    final decryptedResponse = await AESUtil.decryptAsync(
       response.data['response'],
     );
     AppLogger.d('Decrypted:: $decryptedResponse',tag: name);
 
-    final jsonData = jsonDecode(decryptedResponse);
+    final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
     try {
       final List<dynamic>? dataList = jsonData['data'];
@@ -122,10 +132,16 @@ class GetAnmMappedWithSubCentreService implements BaseService {
       if (kDebugMode) {
         print(stack);
       }
+      rethrow;
     }
   }
 
   Value<String> safeString(String? val) => Value(val ?? '');
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
+  }
 }
 
 

@@ -1,5 +1,7 @@
 
+import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'aes_crypt.dart';
 
 class AESUtil {
@@ -59,4 +61,18 @@ class AESUtil {
     return deel ?? '';
   }
 
+  /// Decrypts off the UI thread for big payloads (AES on a large page can
+  /// block the UI for hundreds of ms). Small payloads run inline.
+  static Future<String> decryptAsync(String deelData) {
+    if (deelData.length < 20000) return Future.value(getDecryptString(deelData));
+    return compute(getDecryptString, deelData);
+  }
+
+  /// jsonDecode off the UI thread for big payloads.
+  static Future<dynamic> jsonDecodeAsync(String source) {
+    if (source.length < 20000) return Future.value(jsonDecode(source));
+    return compute(_jsonDecodeTop, source);
+  }
 }
+
+dynamic _jsonDecodeTop(String s) => jsonDecode(s);

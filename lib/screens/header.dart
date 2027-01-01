@@ -5,7 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../provider/ecs_provider.dart';
 import '../utils/app_styles.dart';
 import '../utils/app_utils.dart';
-import '../utils/show_toast_over_dialog.dart';
+
 
 /// ----------------- HEADER -----------------
 class Header extends ConsumerStatefulWidget implements PreferredSizeWidget {
@@ -83,9 +83,8 @@ class _HeaderState extends ConsumerState<Header> {
                   const SizedBox(height: 2),
                   Text(
                     ecsProvider.anmDetails.isNotEmpty &&
-                        (ecsProvider.anmDetails.first.ANM_ID?.isNotEmpty ??
-                            false)
-                        ? "${ecsProvider.anmDetails.first.ANM_ID!} | $version"
+                        (ecsProvider.anmDetails.first.ANM_ID.isNotEmpty)
+                        ? "${ecsProvider.anmDetails.first.ANM_ID} | $version"
                         : "No ANM ID | $version",
                     style: AppStyles.drawerTextStyle.copyWith(
                       fontSize: 14,

@@ -4,7 +4,7 @@ import 'package:anmol/models/ir_response_pojo.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-
+import 'package:easy_localization/easy_localization.dart';
 import '../ApiClient/dio_client.dart';
 import '../db_helper/app_database.dart';
 import '../models/request_pojo.dart';
@@ -24,7 +24,8 @@ class GetInfantService implements BaseService {
   GetInfantService(this.dioClient, this.db);
 
   @override
-  String get name => "GET_BY_MODE";
+  String get name => 'lb_ma_lid'.tr();
+  String get tag => "GET_BY_MODE";
 
   String? errorMessage;
   String? messageEC;
@@ -39,7 +40,7 @@ class GetInfantService implements BaseService {
   @override
   Future<void> execute(
     int startInnerIndex,
-    void Function(int innerIndex) onProgress,
+    Future<void> Function(int innerIndex) onProgress,
   ) async {
     try {
       final DateTime now = DateTime.now();
@@ -82,6 +83,10 @@ class GetInfantService implements BaseService {
         AppLogger.e('villageCount:121 $villageCount', tag: name);
 
         int pageIndex = AppUtils.irRecallStatus;
+
+        pageSizeCount = 0.0;
+
+        errorMessage = null;
 
         final anmId = await MySecurePreferences.readString('AnmId');
         final stateCode = await MySecurePreferences.readString(
@@ -134,10 +139,9 @@ class GetInfantService implements BaseService {
 
             dioClient.dio.options.headers = {
               'Content-Type': 'application/json',
-              'Connection': 'close',
             };
 
-            final decryptedResponse = AESUtil.getDecryptString(
+            final decryptedResponse = await AESUtil.decryptAsync(
               response.data['response'],
             );
 
@@ -148,7 +152,7 @@ class GetInfantService implements BaseService {
                     url:
                         dotenv.env['API_BASE_URL']! +
                         dotenv.env['GET_BY_MODE']!,
-                    envelope: '',
+                    envelope: innerCount.toString(),
                     id: '',
                     pwd: '',
                     requestData: requestPojo.toJson().toString(),
@@ -162,7 +166,7 @@ class GetInfantService implements BaseService {
                 }
               }
 
-              final jsonData = jsonDecode(decryptedResponse);
+              final jsonData = await AESUtil.jsonDecodeAsync(decryptedResponse);
 
               final data = IRResponsePojo.fromJson(jsonData);
 
@@ -299,6 +303,11 @@ class GetInfantService implements BaseService {
               } else {
                 // morePages = false;
                 errorMessage = data.message?.msg;
+                if (errorMessage == "No Data Found") {
+                  pageSizeCount = 0; // nothing more to fetch for this village
+                } else {
+                  throw Exception(errorMessage ?? 'Unexpected server response');
+                }
               }
             } else if (response.statusCode == 500 ||
                 response.statusCode == 522 ||
@@ -307,24 +316,34 @@ class GetInfantService implements BaseService {
               CommonDialogBox.showAlertDialog(
                 message: 'Facing connection issue',
               );
+              throw Exception('Facing connection issue');
             } else if (response.statusCode == 401) {
               CommonDialogBox.showAlertDialog(
                 message: "Session expired. Please login again.",
               );
               AppUtils.irRecallStatus = pageIndex - 1;
               errorMessage = "401";
-              return;
+              throw Exception("401");
             } else {
               AppUtils.irRecallStatus = pageIndex - 1;
               // morePages = false;
               errorMessage = "Error ${response.statusCode}";
+              throw Exception(errorMessage!);
             }
           } catch (e, stack) {
             AppLogger.d('exception: $e');
             AppLogger.d('stack: $stack');
             AppUtils.irRecallStatus = pageIndex - 1;
             // morePages = false;
-            errorMessage = e.toString();
+            errorMessage = e.toString().replaceFirst('Exception: ', '');
+            try {
+              await handleECReg(
+                errorECReg: errorMessage,
+                messageEC: messageEC,
+                hitCount: 1,
+              );
+            } catch (_) {}
+            rethrow; // stop here, never move on to the next page/village
           }
         } while (pageIndex <= pageSizeCount);
 
@@ -344,10 +363,10 @@ class GetInfantService implements BaseService {
       AppLogger.d('exception:outer $e', tag: name);
       AppLogger.d('stack: $stack', tag: name);
 
-      // errorMessage = e.toString();
+      rethrow; // fail the step so the coordinator stops and can resume
     }
     innerCount = 1;
-    onProgress(1);
+    await onProgress(1);
   }
 
   String? cleanDate(String? input) {
@@ -478,5 +497,10 @@ class GetInfantService implements BaseService {
       "page_Size": pageSize,
       "mode": "$mode",
     };
+  }
+
+  @override
+  void cancel() {
+    // TODO: implement cancel
   }
 }

@@ -2,16 +2,13 @@ import 'dart:convert';
 
 import 'package:anmol/models/ect_row_model.dart';
 import 'package:anmol/screens/sub_header_asha_screen_new.dart';
-import 'package:drift/drift.dart' show QueryRow, Value;
+import 'package:drift/drift.dart' show QueryRow;
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 
 import '../db_helper/app_database.dart';
-import '../handler/my_handler.dart';
 import '../models/ect_visit_request_pojo.dart';
 import '../models/request_pojo.dart';
 import '../provider/ecs_provider.dart';
@@ -19,14 +16,10 @@ import '../utils/aes_util.dart';
 import '../utils/age_calculator.dart';
 import '../utils/app_bar_screen.dart';
 import '../utils/app_colors.dart';
-import '../utils/app_logger.dart';
 import '../utils/app_styles.dart';
 import '../utils/app_utils.dart';
 import '../utils/custom_date_text_field.dart';
 import '../utils/custom_text_field.dart';
-import '../utils/date_utils.dart';
-import '../utils/sub_header_asha_screen.dart';
-import '../utils/sync_data_entry.dart';
 import 'beneficiary_details.dart';
 import 'ect_services_list.dart';
 import 'ect_services_list_header.dart';
@@ -557,8 +550,8 @@ class _TrackingDueState extends ConsumerState<TrackingDue> {
                       CustomDateTextField(
                         label: 'lb_vlhl_dov'.tr(),
                         controller: ectDateController,
-                        //firstDate: ectFirstDate,
-                       // lastDate: ectLastDate,
+                        firstDate: ectFirstDate,
+                        lastDate: ectLastDate,
                       ),
                       SizedBox(height: 4,),
                       CustomTextField(
@@ -810,8 +803,8 @@ class _TrackingDueState extends ConsumerState<TrackingDue> {
                                         CustomDateTextField(
                                           label: 'service_date'.tr(),
                                           controller: serviceDateController,
-                                        //  firstDate: serviceDateFirstDate,
-                                         // lastDate: serviceDateLastDate,
+                                          firstDate: serviceDateFirstDate,
+                                          lastDate: serviceDateLastDate,
                                         ),
                                         SizedBox(
                                           height: 4,

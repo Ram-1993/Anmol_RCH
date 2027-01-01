@@ -1,9 +1,12 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:anmol/sharedprefrence/my_secure_preferances.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'dart:io';
@@ -12,7 +15,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'custom_date_picker.dart';
+
 
 class AppUtils {
   static final List<String> months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -95,6 +98,7 @@ class AppUtils {
       }
     } catch (e) {
       // Handle or log exception if needed
+
     }
     return '';
   }
@@ -303,6 +307,44 @@ class AppUtils {
     }
 
     return false; // safe text
+  }
+
+
+
+  static Future<bool> isNetworkAvailable() async {
+    final connectivityResult =
+    await Connectivity().checkConnectivity();
+
+    return connectivityResult.any(
+          (result) =>
+      result == ConnectivityResult.mobile ||
+          result == ConnectivityResult.wifi ||
+          result == ConnectivityResult.ethernet,
+    );
+  }
+
+
+
+  static const MethodChannel _deviceChannel =
+  MethodChannel('anmol/device_info');
+
+  static Future<String> getImeiNumberSim1() async {
+    try {
+      final String? androidId =
+      await _deviceChannel.invokeMethod<String>('getAndroidId');
+
+      if (androidId == null || androidId.isEmpty) {
+        throw Exception('Android ID is empty or unavailable');
+      }
+
+      debugPrint('Android ID: $androidId');
+
+      return androidId;
+    } catch (e, stackTrace) {
+      debugPrint('Android ID error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+      rethrow;
+    }
   }
 
 }

@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../provider/ecs_provider.dart';
 import '../utils/app_styles.dart';
 
+/// Created By Nawab Singh Koli
 class SubHeaderAshaScreenNew extends ConsumerStatefulWidget {
   final String subCenter;
   final String village;
   final String asha;
-  final List<Map<String, String>> villageListWithCode;
-  final void Function(String?, String?, String?) callbackFunction;
+  final List<Map<String, String>> villageListWithCode; // ✅ villages with codes
+  final void Function(String?, String?, String?) callbackFunction; // 👈 typed callback
 
   const SubHeaderAshaScreenNew({
     super.key,
@@ -22,120 +23,102 @@ class SubHeaderAshaScreenNew extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<SubHeaderAshaScreenNew> createState() =>
-      _SubHeaderAshaScreenNewState();
+  ConsumerState<SubHeaderAshaScreenNew> createState() => _SubHeaderAshaScreenNewState();
 }
 
-class _SubHeaderAshaScreenNewState
-    extends ConsumerState<SubHeaderAshaScreenNew> {
+class _SubHeaderAshaScreenNewState extends ConsumerState<SubHeaderAshaScreenNew> {
+  String? selectedSubCenter;     // SubCenter
+  String? selectedVillage;    // Village
+  String? selectedAsha;     // ASHA
 
-  String? selectedSubCenter;
-  String? selectedVillage;
-  String? selectedAsha;
+  late EcsProvider ecsProvider;
 
   void _onSelectionChange() {
-    widget.callbackFunction(
-      selectedSubCenter,
-      selectedVillage,
-      selectedAsha,
-    );
+    debugPrint("Header:- SubCenter: $selectedSubCenter | Village: $selectedVillage | Asha: $selectedAsha",);
+    /*if (selectedSubCenter != null && selectedVillage != null && selectedAsha != null) {
+      widget.callbackFunction(selectedSubCenter!, selectedVillage!, selectedAsha!,);
+    }*/
+    widget.callbackFunction(selectedSubCenter, selectedVillage, selectedAsha,);
   }
 
   @override
   void initState() {
     super.initState();
+    ecsProvider = ref.read(ecsProviderProvider);
 
-    selectedSubCenter = widget.subCenter;
-    selectedVillage = widget.village;
-    selectedAsha = widget.asha;
+    /*debugPrint("widget.subCenter: ${widget.subCenter}");
+    debugPrint("widget.village: ${widget.village}");
+    debugPrint("widget.asha: ${widget.asha}");
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    selectedSubCenter = widget.subCenter;*/
 
-      final ecsProvider = ref.read(ecsProviderProvider);
-
+    /*WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ecsProvider.getSubCentersWithoutAll();
-
-      if (selectedSubCenter != null && selectedSubCenter!.isNotEmpty) {
-        await ecsProvider.getAllVillageNames(selectedSubCenter!, false);
-
-        if (selectedVillage != null && selectedVillage!.isNotEmpty) {
-          await ecsProvider.fetchAshaDetails(selectedVillage!);
-        }
-      }
-
-      if (mounted) {
-        setState(() {});
-      }
-
-      _onSelectionChange();
-    });
+      await ecsProvider.getAllVillageNames('0', false);
+    });*/
   }
 
   @override
   Widget build(BuildContext context) {
-
-    final ecsProvider = ref.watch(ecsProviderProvider);
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(4.0),
       child: Column(
         children: [
-
-          /// ---------------- SUBCENTER + VILLAGE ----------------
-
+          /// -------- SubCenter + Village Row --------
           SizedBox(
             height: 40,
             child: Row(
               children: [
-
-                /// SUBCENTER
+                /// SubCenter Dropdown
                 Expanded(
+                  flex: 1,
                   child: Row(
                     children: [
-
                       SizedBox(
                         width: 55,
                         child: Text(
                           'subcenter'.tr(),
                           style: AppStyles.drawerTextStyle.copyWith(
-                              fontSize: 14, color: Colors.black),
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
                         ),
                       ),
 
+                      /// Dropdown
                       Expanded(
                         child: DropdownButtonFormField<String>(
-
-                          /// 🔹 SAFE VALUE CHECK
-                          value: ecsProvider.subCenterWithoutAll.any(
-                                  (e) =>
-                              e['subCenterCode'] == selectedSubCenter)
-                              ? selectedSubCenter
-                              : null,
-
-                          hint: Text('lb_dd_ssc'.tr()),
-
+                          value: selectedSubCenter,
+                          hint: Text(
+                            'lb_dd_ssc'.tr(),
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
                           isExpanded: true,
-
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                            contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 5,
+                            ),
                           ),
-
                           items: ecsProvider.subCenterWithoutAll.map((e) {
                             return DropdownMenuItem<String>(
                               value: e['subCenterCode'],
                               child: Text(
                                 e['subCenterName'] ?? '',
-                                style: AppStyles.normalTextStyle
-                                    .copyWith(fontSize: 14),
+                                style: AppStyles.normalTextStyle.copyWith(
+                                  fontSize: 14,
+                                ),
                               ),
                             );
                           }).toList(),
-
-                          onChanged: (value) async {
-
+                          onChanged: (value) {
                             setState(() {
                               selectedSubCenter = value;
                               selectedVillage = null;
@@ -143,9 +126,10 @@ class _SubHeaderAshaScreenNewState
                             });
 
                             if (value != null) {
-                              await ecsProvider.getAllVillageNames(value, false);
+                              ecsProvider.getAllVillageNames(value, false);
                             }
 
+                            debugPrint('🏡 Selected subCenterCode: $value');
                             _onSelectionChange();
                           },
                         ),
@@ -156,63 +140,64 @@ class _SubHeaderAshaScreenNewState
 
                 const SizedBox(width: 10),
 
-                /// ---------------- VILLAGE ----------------
-
+                /// Village Dropdown (depends on SubCenter)
                 Expanded(
+                  flex: 1,
                   child: Row(
                     children: [
-
                       SizedBox(
                         width: 55,
                         child: Text(
                           'village'.tr(),
                           style: AppStyles.drawerTextStyle.copyWith(
-                              fontSize: 14, color: Colors.black),
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
                         ),
                       ),
-
                       Expanded(
                         child: DropdownButtonFormField<String>(
-
-                          /// 🔹 SAFE VALUE CHECK
-                          value: ecsProvider.villagesList.any(
-                                  (e) => e['villageCode'] == selectedVillage)
-                              ? selectedVillage
-                              : null,
-
-                          hint: Text('lb_wp_svl'.tr()),
-
+                          value: selectedVillage,
+                          hint: Text(
+                            'lb_wp_svl'.tr(),
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
                           isExpanded: true,
-
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                            contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 5,
+                            ),
                           ),
-
                           items: ecsProvider.villagesList.map((e) {
                             return DropdownMenuItem<String>(
                               value: e['villageCode'],
                               child: Text(
                                 e['villageName'] ?? '',
-                                style: AppStyles.normalTextStyle
-                                    .copyWith(fontSize: 14),
+                                style: AppStyles.normalTextStyle.copyWith(
+                                  fontSize: 14,
+                                ),
                               ),
                             );
                           }).toList(),
-
-                          onChanged: (value) async {
-
+                          onChanged: (value) {
                             setState(() {
                               selectedVillage = value;
-                              selectedAsha = null;
+                              selectedAsha = null; // ✅ Reset ASHA dropdown when village changes
                             });
 
                             if (value != null) {
-                              await ecsProvider.fetchAshaDetails(value);
+                              _fetchAshaDetails(value); // ✅ call once when user selects
                             }
 
+                            debugPrint('🏡 Selected Village Code: $value');
                             _onSelectionChange();
                           },
                         ),
@@ -226,62 +211,63 @@ class _SubHeaderAshaScreenNewState
 
           const SizedBox(height: 8),
 
-          /// ---------------- ASHA ----------------
-
+          /// -------- ASHA Dropdown --------
           SizedBox(
             height: 40,
             child: Row(
               children: [
-
                 Expanded(
+                  flex: 1,
                   child: Row(
                     children: [
-
                       SizedBox(
                         width: 55,
                         child: Text(
                           'lb_ad_asha'.tr(),
                           style: AppStyles.drawerTextStyle.copyWith(
-                              fontSize: 14, color: Colors.black),
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
                         ),
                       ),
 
+                      // Expanded so dropdown takes remaining space
                       Expanded(
                         child: DropdownButtonFormField<String>(
-
-                          value: ecsProvider.ashaList.any(
-                                  (e) => e['ashaCode'] == selectedAsha)
-                              ? selectedAsha
-                              : null,
-
-                          hint: Text('lb_wp_sas'.tr()),
-
+                          value: selectedAsha,
+                          hint: Text(
+                            'lb_wp_sas'.tr(),
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
                           isExpanded: true,
-
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                            contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 5,
+                            ),
                           ),
-
                           items: ecsProvider.ashaList.map((e) {
                             return DropdownMenuItem<String>(
-                              value: e['ashaCode'],
+                              value: e['ashaCode'], // ✅ store only code
                               child: Text(
-                                "${e['ashaName']} (${e['ashaCode']})",
-                                style: AppStyles.normalTextStyle
-                                    .copyWith(fontSize: 14),
+                                "${e['ashaName']} (${e['ashaCode']})", // ✅ show name + code
+                                style: AppStyles.normalTextStyle.copyWith(
+                                  fontSize: 14,
+                                ),
                               ),
                             );
                           }).toList(),
-
                           onChanged: (value) {
-
                             setState(() {
                               selectedAsha = value;
                             });
-
                             _onSelectionChange();
                           },
                         ),
@@ -291,12 +277,16 @@ class _SubHeaderAshaScreenNewState
                 ),
 
                 const SizedBox(width: 10),
-                const Expanded(child: SizedBox()),
+                const Expanded(flex: 1, child: SizedBox()),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _fetchAshaDetails(String villageCode) async {
+    await ref.read(ecsProviderProvider).fetchAshaDetails(villageCode);
   }
 }
